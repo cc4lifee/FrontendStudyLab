@@ -1,0 +1,2278 @@
+{
+  "version": 1,
+  "questionProgress": {},
+  "lessons": {},
+  "drafts": {
+    "find-duplicate-elements::typescript": "function solve(numbers: number[]): number[] {\n \n const seen = new Set<number>();\n const duplicates = new Set<number>();\n\n for(const number of numbers){\n  if(seen.has(number)){\n    duplicates.add(number)\n  }else{\n    seen.add(number);\n  }\n }\n\n return [...duplicates]\n\n}\n",
+    "remove-duplicate-elements::typescript": "function solve(values: number[]): number[] {\n// const seen = new Set<number>();\n// const duplicates = new Set<number>();\n\n// for(const value of values){\n//   if(seen.has(value)){\n//     duplicates.add(value)\n//   }else{\n// seen.add(value);\n//   }\n// }\n\n// console.log([...seen])\n\n// return [...seen]\n\n\nreturn [...new Set(values)]\n\n}\n",
+    "reverse-a-string::typescript": "function solve(text: string): string {\n  return Array.from(text).reverse().join('')\n}\n",
+    "reverse-an-array::typescript": "function solve<T>(values: T[]): T[] {\n  return [...values].reverse();\n}\n",
+    "count-character-occurrences::typescript": "function solve(text: string): Record<string, number> {\n  const counts: Record<string, number> = {};\n\n  for (const char of text) {\n    counts[char] = (counts[char] ?? 0) + 1;\n  }\n\n  return counts\n}\n"
+  },
+  "attempts": [
+    {
+      "id": "0405dfee-2842-4900-9fea-ecf1cc5dcb9d",
+      "challengeId": "find-duplicate-elements",
+      "code": "function solve(input: number[]): number[] {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:00:14.123Z",
+      "durationMs": 0.5,
+      "passed": 0,
+      "total": 2,
+      "submitted": false,
+      "verified": false,
+      "result": {
+        "status": "runtime-error",
+        "results": [
+          {
+            "id": "find-duplicate-elements-0",
+            "label": "Example 1",
+            "passed": false,
+            "expected": [
+              2,
+              3
+            ],
+            "actual": "Not implemented",
+            "error": "Not implemented",
+            "durationMs": 0.5,
+            "hidden": false
+          },
+          {
+            "id": "find-duplicate-elements-1",
+            "label": "Example 2",
+            "passed": false,
+            "expected": [],
+            "actual": "Not implemented",
+            "error": "Not implemented",
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.5,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "e1346c55-3ab2-4383-8725-48a29ef8a27d",
+      "challengeId": "find-duplicate-elements",
+      "code": "function solve(numbers: number[]): number[] {\n \n const seen = new Set<number>();\n const duplicates = new Set<number>();\n\n for(const number of numbers){\n  if(seen.has(number)){\n    duplicates.add(number)\n  }else{\n    seen.add(number);\n  }\n }\n\n return [...duplicates]\n\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:05:24.924Z",
+      "durationMs": 0.5,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "find-duplicate-elements-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              2,
+              3
+            ],
+            "actual": [
+              2,
+              3
+            ],
+            "durationMs": 0.39999985694885254,
+            "hidden": false
+          },
+          {
+            "id": "find-duplicate-elements-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.5,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "1fb6d955-2829-4023-99db-313b00c26f1a",
+      "challengeId": "find-duplicate-elements",
+      "code": "function solve(numbers: number[]): number[] {\n \n const seen = new Set<number>();\n const duplicates = new Set<number>();\n\n for(const number of numbers){\n  if(seen.has(number)){\n    duplicates.add(number)\n  }else{\n    seen.add(number);\n  }\n }\n\n return [...duplicates]\n\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:05:37.002Z",
+      "durationMs": 0.5999999046325684,
+      "passed": 5,
+      "total": 5,
+      "submitted": true,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "find-duplicate-elements-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              2,
+              3
+            ],
+            "actual": [
+              2,
+              3
+            ],
+            "durationMs": 0.39999985694885254,
+            "hidden": false
+          },
+          {
+            "id": "find-duplicate-elements-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0.10000014305114746,
+            "hidden": false
+          },
+          {
+            "id": "find-duplicate-elements-2",
+            "label": "Edge case 1",
+            "passed": true,
+            "expected": [
+              1
+            ],
+            "actual": [
+              1
+            ],
+            "durationMs": 0.09999990463256836,
+            "hidden": true
+          },
+          {
+            "id": "find-duplicate-elements-3",
+            "label": "Edge case 2",
+            "passed": true,
+            "expected": [
+              2,
+              3
+            ],
+            "actual": [
+              2,
+              3
+            ],
+            "durationMs": 0,
+            "hidden": true
+          },
+          {
+            "id": "find-duplicate-elements-4",
+            "label": "Edge case 3",
+            "passed": true,
+            "expected": [
+              -2,
+              0
+            ],
+            "actual": [
+              -2,
+              0
+            ],
+            "durationMs": 0,
+            "hidden": true
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.5999999046325684,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bdba206c-dc28-480b-9b0c-8022e3a43e91",
+      "challengeId": "remove-duplicate-elements",
+      "code": "function solve(values: number[]): number[] {\nconst seen = new Set<number>();\nconst duplicates = new Set<number>();\n\nfor(const value of values){\n  if(seen.has(value)){\n    duplicates.add(value)\n  }else{\nseen.add(value);\n  }\n}\n\nreturn [...seen]\n\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:36:40.595Z",
+      "durationMs": 0.40000009536743164,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "remove-duplicate-elements-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              1,
+              2,
+              3
+            ],
+            "actual": [
+              1,
+              2,
+              3
+            ],
+            "durationMs": 0.2999999523162842,
+            "hidden": false
+          },
+          {
+            "id": "remove-duplicate-elements-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0.10000014305114746,
+            "hidden": false
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.40000009536743164,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "6a85ba4a-f429-4f8a-aa94-97c4ac1a7c52",
+      "challengeId": "remove-duplicate-elements",
+      "code": "function solve(values: number[]): number[] {\nconst seen = new Set<number>();\nconst duplicates = new Set<number>();\n\nfor(const value of values){\n  if(seen.has(value)){\n    duplicates.add(value)\n  }else{\nseen.add(value);\n  }\n}\n\nreturn [...seen]\n\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:36:47.636Z",
+      "durationMs": 0.39999985694885254,
+      "passed": 4,
+      "total": 4,
+      "submitted": true,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "remove-duplicate-elements-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              1,
+              2,
+              3
+            ],
+            "actual": [
+              1,
+              2,
+              3
+            ],
+            "durationMs": 0.39999985694885254,
+            "hidden": false
+          },
+          {
+            "id": "remove-duplicate-elements-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0,
+            "hidden": false
+          },
+          {
+            "id": "remove-duplicate-elements-2",
+            "label": "Edge case 1",
+            "passed": true,
+            "expected": [
+              0
+            ],
+            "actual": [
+              0
+            ],
+            "durationMs": 0,
+            "hidden": true
+          },
+          {
+            "id": "remove-duplicate-elements-3",
+            "label": "Edge case 2",
+            "passed": true,
+            "expected": [
+              -1,
+              2
+            ],
+            "actual": [
+              -1,
+              2
+            ],
+            "durationMs": 0,
+            "hidden": true
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.39999985694885254,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "c7536aab-1c16-4431-8b1e-f8126fdb1697",
+      "challengeId": "remove-duplicate-elements",
+      "code": "function solve(values: number[]): number[] {\nconst seen = new Set<number>();\nconst duplicates = new Set<number>();\n\nfor(const value of values){\n  if(seen.has(value)){\n    duplicates.add(value)\n  }else{\nseen.add(value);\n  }\n}\n\nconsole.log(seen)\n\nreturn [...seen]\n\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:37:00.114Z",
+      "durationMs": 0.6000001430511475,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "remove-duplicate-elements-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              1,
+              2,
+              3
+            ],
+            "actual": [
+              1,
+              2,
+              3
+            ],
+            "durationMs": 0.6000001430511475,
+            "hidden": false
+          },
+          {
+            "id": "remove-duplicate-elements-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "[[1,1],[2,2],[3,3]]",
+          "[]"
+        ],
+        "durationMs": 0.6000001430511475,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "91b22d87-ba23-4d6b-909d-fed92be17a63",
+      "challengeId": "remove-duplicate-elements",
+      "code": "function solve(values: number[]): number[] {\nconst seen = new Set<number>();\nconst duplicates = new Set<number>();\n\nfor(const value of values){\n  if(seen.has(value)){\n    duplicates.add(value)\n  }else{\nseen.add(value);\n  }\n}\n\nconsole.log([...seen])\n\nreturn [...seen]\n\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:37:09.559Z",
+      "durationMs": 0.39999985694885254,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "remove-duplicate-elements-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              1,
+              2,
+              3
+            ],
+            "actual": [
+              1,
+              2,
+              3
+            ],
+            "durationMs": 0.39999985694885254,
+            "hidden": false
+          },
+          {
+            "id": "remove-duplicate-elements-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "[1,2,3]",
+          "[]"
+        ],
+        "durationMs": 0.39999985694885254,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "a3e8a00c-9b59-488c-a4c1-2d810e3effc9",
+      "challengeId": "remove-duplicate-elements",
+      "code": "function solve(values: number[]): number[] {\nconst seen = new Set<number>();\nconst duplicates = new Set<number>();\n\nfor(const value of values){\n  if(seen.has(value)){\n    duplicates.add(value)\n  }else{\nseen.add(value);\n  }\n}\n\nconsole.log([...seen])\n\nreturn [...seen]\n\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:37:31.166Z",
+      "durationMs": 0.5,
+      "passed": 4,
+      "total": 4,
+      "submitted": true,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "remove-duplicate-elements-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              1,
+              2,
+              3
+            ],
+            "actual": [
+              1,
+              2,
+              3
+            ],
+            "durationMs": 0.40000009536743164,
+            "hidden": false
+          },
+          {
+            "id": "remove-duplicate-elements-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0.09999990463256836,
+            "hidden": false
+          },
+          {
+            "id": "remove-duplicate-elements-2",
+            "label": "Edge case 1",
+            "passed": true,
+            "expected": [
+              0
+            ],
+            "actual": [
+              0
+            ],
+            "durationMs": 0,
+            "hidden": true
+          },
+          {
+            "id": "remove-duplicate-elements-3",
+            "label": "Edge case 2",
+            "passed": true,
+            "expected": [
+              -1,
+              2
+            ],
+            "actual": [
+              -1,
+              2
+            ],
+            "durationMs": 0,
+            "hidden": true
+          }
+        ],
+        "logs": [
+          "[1,2,3]",
+          "[]",
+          "[0]",
+          "[-1,2]"
+        ],
+        "durationMs": 0.5,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "e6f94aa9-7cdf-4d82-b649-9d3c182e39e7",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n  console.log(text)\n\n  const arrayText:string[] = text.split('').reverse();\n\n  console.log(arrayText)\n\n  return ''\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:39:07.111Z",
+      "durationMs": 0.5,
+      "passed": 1,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": false,
+            "expected": "olleh",
+            "actual": "",
+            "durationMs": 0.40000009536743164,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0.09999990463256836,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "hello",
+          "[\"o\",\"l\",\"l\",\"e\",\"h\"]",
+          "",
+          "[]"
+        ],
+        "durationMs": 0.5,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "7a7832b2-0ff4-4a6e-b35c-0e007fb79100",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n  console.log(text)\n\n  const arrayText:string[] = text.split('').reverse();\n\n  const reversed:string = arrayText.toString()\n\n  console.log(reversed)\n\n  return ''\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:41:46.904Z",
+      "durationMs": 0.40000009536743164,
+      "passed": 1,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": false,
+            "expected": "olleh",
+            "actual": "",
+            "durationMs": 0.40000009536743164,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "hello",
+          "o,l,l,e,h",
+          "",
+          ""
+        ],
+        "durationMs": 0.40000009536743164,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "51bdc760-a8b1-4cab-b289-f49662bc0c60",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n  console.log(text)\n\n  const arrayText:string[] = text.split('').reverse();\n\n  const reversed:string = arrayText.join(',')\n\n  console.log(reversed)\n\n  return ''\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:42:29.168Z",
+      "durationMs": 0.2999999523162842,
+      "passed": 1,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": false,
+            "expected": "olleh",
+            "actual": "",
+            "durationMs": 0.2999999523162842,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "hello",
+          "o,l,l,e,h",
+          "",
+          ""
+        ],
+        "durationMs": 0.2999999523162842,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "a123482a-38be-4aaa-9df1-9b66018640f4",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n  console.log(text)\n\n  const arrayText:string[] = text.split('').reverse();\n   console.log('arrayText',arrayText)\n\n  const reversed:string = arrayText.join(',')\n\n  console.log(reversed)\n\n  return ''\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:42:52.173Z",
+      "durationMs": 0.5,
+      "passed": 1,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": false,
+            "expected": "olleh",
+            "actual": "",
+            "durationMs": 0.5,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "hello",
+          "arrayText [\"o\",\"l\",\"l\",\"e\",\"h\"]",
+          "o,l,l,e,h",
+          "",
+          "arrayText []",
+          ""
+        ],
+        "durationMs": 0.5,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "6284f4b6-05f4-4ec1-aa5c-82e29f00f015",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n  console.log(text)\n\n  const arrayText:string[] = text.split('').reverse();\n   console.log('arrayText',arrayText)\n\n  const reversed:string = arrayText.join()\n\n  console.log(reversed)\n\n  return ''\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:43:32.989Z",
+      "durationMs": 0.39999985694885254,
+      "passed": 1,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": false,
+            "expected": "olleh",
+            "actual": "",
+            "durationMs": 0.39999985694885254,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "hello",
+          "arrayText [\"o\",\"l\",\"l\",\"e\",\"h\"]",
+          "o,l,l,e,h",
+          "",
+          "arrayText []",
+          ""
+        ],
+        "durationMs": 0.39999985694885254,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "4efd71ec-a689-4d66-88a4-063b153c6754",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n  console.log(text)\n\n  const arrayText:string[] = text.split('').reverse();\n   console.log('arrayText',arrayText)\n\n  const reversed:string = arrayText.join()\n\n  console.log(reversed)\n\n  return ''\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:45:32.088Z",
+      "durationMs": 0.40000009536743164,
+      "passed": 1,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": false,
+            "expected": "olleh",
+            "actual": "",
+            "durationMs": 0.40000009536743164,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "hello",
+          "arrayText [\"o\",\"l\",\"l\",\"e\",\"h\"]",
+          "o,l,l,e,h",
+          "",
+          "arrayText []",
+          ""
+        ],
+        "durationMs": 0.40000009536743164,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "a4e3577e-75d2-456a-ac6d-5a6bc8df4649",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n  console.log(text)\n\n  const arrayText:string[] = text.split('').reverse();\n   console.log('arrayText',arrayText)\n\n  const reversed:string = arrayText.join(\"\")\n\n  console.log(reversed)\n\n  return ''\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:45:38.066Z",
+      "durationMs": 0.5999999046325684,
+      "passed": 1,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": false,
+            "expected": "olleh",
+            "actual": "",
+            "durationMs": 0.39999985694885254,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0.10000014305114746,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "hello",
+          "arrayText [\"o\",\"l\",\"l\",\"e\",\"h\"]",
+          "olleh",
+          "",
+          "arrayText []",
+          ""
+        ],
+        "durationMs": 0.5999999046325684,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "c5b0a36b-9eb7-4c8b-be66-cc9088d8f30f",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n  console.log(text)\n\n  const arrayText:string[] = text.split('').reverse();\n   console.log('arrayText',arrayText)\n\n  const reversed:string = arrayText.join(\"\")\n\n  console.log(reversed)\n\n  return reversed;\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:45:55.586Z",
+      "durationMs": 0.40000009536743164,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": "olleh",
+            "actual": "olleh",
+            "durationMs": 0.3000001907348633,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0.09999990463256836,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "hello",
+          "arrayText [\"o\",\"l\",\"l\",\"e\",\"h\"]",
+          "olleh",
+          "",
+          "arrayText []",
+          ""
+        ],
+        "durationMs": 0.40000009536743164,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "f2d7c63f-8483-4eb4-8fd7-6baf0d6c854a",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n  console.log(text)\n\n  const arrayText:any = text.split('').reverse().join('')\n  \n\n  return arrayText;\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:46:21.866Z",
+      "durationMs": 0.5,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": "olleh",
+            "actual": "olleh",
+            "durationMs": 0.40000009536743164,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0.09999990463256836,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "hello",
+          ""
+        ],
+        "durationMs": 0.5,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "8a62f325-f70e-4fdc-b3ea-511f76b52829",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n  console.log(text)\n\n  const arrayText:string[] = text.split('').reverse().join('')\n   console.log('arrayText',arrayText)\n\n  const reversed:string = arrayText.join(\"\")\n\n  console.log(reversed)\n\n  return reversed;\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:46:36.657Z",
+      "durationMs": 0,
+      "passed": 0,
+      "total": 2,
+      "submitted": false,
+      "verified": false,
+      "result": {
+        "status": "type-error",
+        "results": [],
+        "logs": [],
+        "durationMs": 0,
+        "diagnostics": [
+          "TS2322 · line 4, column 9: Type 'string' is not assignable to type 'string[]'."
+        ]
+      }
+    },
+    {
+      "id": "d50d664b-40cb-412a-840d-92ecd88f2115",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n  console.log(text)\n\n  const arrayText:string[] = text.split('').reverse();\n   console.log('arrayText',arrayText)\n\n  const reversed:string = arrayText.join(\"\")\n\n  console.log(reversed)\n\n  return reversed;\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:46:42.614Z",
+      "durationMs": 0.40000009536743164,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": "olleh",
+            "actual": "olleh",
+            "durationMs": 0.2999999523162842,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0.10000014305114746,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "hello",
+          "arrayText [\"o\",\"l\",\"l\",\"e\",\"h\"]",
+          "olleh",
+          "",
+          "arrayText []",
+          ""
+        ],
+        "durationMs": 0.40000009536743164,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "57960e28-741e-4762-b2ca-b3f207e32a88",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n\n  const arrayText: string[] = text.split('').reverse();\n\n  return arrayText.join(\"\");\n\n \n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:47:03.936Z",
+      "durationMs": 0.39999985694885254,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": "olleh",
+            "actual": "olleh",
+            "durationMs": 0.39999985694885254,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.39999985694885254,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "c7cd09e1-cb91-43a9-969a-2d315173f477",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n\n  const arrayText: string[] = text.split('').reverse();\n\n console.log(Array.from(text))\n  return arrayText.join(\"\");\n\n \n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:48:11.347Z",
+      "durationMs": 0.39999985694885254,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": "olleh",
+            "actual": "olleh",
+            "durationMs": 0.39999985694885254,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "[\"h\",\"e\",\"l\",\"l\",\"o\"]",
+          "[]"
+        ],
+        "durationMs": 0.39999985694885254,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "39f5a388-cdfd-44a9-a55e-4ffbd53682f5",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n\n  const arrayText: string[] = text.split('').reverse();\n\n console.log(Array.from(text))\n  return arrayText.join(\"\");\n\n \n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:48:14.065Z",
+      "durationMs": 0.40000009536743164,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": "olleh",
+            "actual": "olleh",
+            "durationMs": 0.2999999523162842,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0.10000014305114746,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "[\"h\",\"e\",\"l\",\"l\",\"o\"]",
+          "[]"
+        ],
+        "durationMs": 0.40000009536743164,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "b2ebcfa2-1c90-4600-a5f6-065393e3e795",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n\n  const arrayText: string[] = text.split('').reverse();\n\n console.log(Array.from(text).reverse())\n  return arrayText.join(\"\");\n\n \n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:48:37.692Z",
+      "durationMs": 0.5,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": "olleh",
+            "actual": "olleh",
+            "durationMs": 0.5,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "[\"o\",\"l\",\"l\",\"e\",\"h\"]",
+          "[]"
+        ],
+        "durationMs": 0.5,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "877bb94a-9f8b-4ab7-bb43-617b80db8570",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n\n  const arrayText: string[] = text.split('').reverse();\n\n console.log(Array.from(text).reverse().join(''))\n  return arrayText.join(\"\");\n\n \n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:48:44.873Z",
+      "durationMs": 0.5,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": "olleh",
+            "actual": "olleh",
+            "durationMs": 0.39999985694885254,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "olleh",
+          ""
+        ],
+        "durationMs": 0.5,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "03d2b47c-90e4-4547-a9b7-08e087f71ff9",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n  return Array.from(text).reverse().join('')\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:48:59.492Z",
+      "durationMs": 0.40000009536743164,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": "olleh",
+            "actual": "olleh",
+            "durationMs": 0.2999999523162842,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0.10000014305114746,
+            "hidden": false
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.40000009536743164,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "a8ba0c95-0867-4c1e-a66a-66bd1f5fcaba",
+      "challengeId": "reverse-a-string",
+      "code": "function solve(text: string): string {\n  return Array.from(text).reverse().join('')\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:49:00.091Z",
+      "durationMs": 0.40000009536743164,
+      "passed": 4,
+      "total": 4,
+      "submitted": true,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-a-string-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": "olleh",
+            "actual": "olleh",
+            "durationMs": 0.2999999523162842,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": "",
+            "actual": "",
+            "durationMs": 0.10000014305114746,
+            "hidden": false
+          },
+          {
+            "id": "reverse-a-string-2",
+            "label": "Edge case 1",
+            "passed": true,
+            "expected": "b😀a",
+            "actual": "b😀a",
+            "durationMs": 0,
+            "hidden": true
+          },
+          {
+            "id": "reverse-a-string-3",
+            "label": "Edge case 2",
+            "passed": true,
+            "expected": "x",
+            "actual": "x",
+            "durationMs": 0,
+            "hidden": true
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.40000009536743164,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "85a5f5e4-385a-4d4c-ab33-f36e281f123a",
+      "challengeId": "reverse-an-array",
+      "code": "function solve<T>(values: T[]): T[] {\n  console.log(values)\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:49:43.122Z",
+      "durationMs": 0,
+      "passed": 0,
+      "total": 2,
+      "submitted": false,
+      "verified": false,
+      "result": {
+        "status": "type-error",
+        "results": [],
+        "logs": [],
+        "durationMs": 0,
+        "diagnostics": [
+          "TS2355 · line 1, column 33: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value."
+        ]
+      }
+    },
+    {
+      "id": "e875f9d9-4bbf-44c7-a6ee-8ef8a8647d15",
+      "challengeId": "reverse-an-array",
+      "code": "function solve<T>(values: T[]): T[] {\n  console.log(values)\n\n  return []\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:49:50.752Z",
+      "durationMs": 0.5,
+      "passed": 1,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-an-array-0",
+            "label": "Example 1",
+            "passed": false,
+            "expected": [
+              3,
+              2,
+              1
+            ],
+            "actual": [],
+            "durationMs": 0.5,
+            "hidden": false
+          },
+          {
+            "id": "reverse-an-array-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "[1,2,3]",
+          "[]"
+        ],
+        "durationMs": 0.5,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cc6d2436-4f81-45a2-9bc9-d64961b8328c",
+      "challengeId": "reverse-an-array",
+      "code": "function solve<T>(values: T[]): T[] {\n  const reversed = values.reverse()\n\n  console.log(reversed)\n\n  return []\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:50:34.818Z",
+      "durationMs": 0.39999985694885254,
+      "passed": 1,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-an-array-0",
+            "label": "Example 1",
+            "passed": false,
+            "expected": [
+              3,
+              2,
+              1
+            ],
+            "actual": [],
+            "durationMs": 0.39999985694885254,
+            "hidden": false
+          },
+          {
+            "id": "reverse-an-array-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "[3,2,1]",
+          "[]"
+        ],
+        "durationMs": 0.39999985694885254,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "285b33dd-0a25-4c33-a6f3-f96aa55e4182",
+      "challengeId": "reverse-an-array",
+      "code": "function solve<T>(values: T[]): T[] {\n  const reversed = values.reverse()\n\n  console.log(reversed)\n\n  return reversed\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:50:45.253Z",
+      "durationMs": 0.5,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-an-array-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              3,
+              2,
+              1
+            ],
+            "actual": [
+              3,
+              2,
+              1
+            ],
+            "durationMs": 0.5,
+            "hidden": false
+          },
+          {
+            "id": "reverse-an-array-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "[3,2,1]",
+          "[]"
+        ],
+        "durationMs": 0.5,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "9ae312c7-6926-42b8-8ab3-f3347b15c2d3",
+      "challengeId": "reverse-an-array",
+      "code": "function solve<T>(values: T[]): T[] {\n  const reversed = values.reverse()\n\n  console.log(reversed)\n\n  return reversed\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:50:48.048Z",
+      "durationMs": 0.7000000476837158,
+      "passed": 4,
+      "total": 4,
+      "submitted": true,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-an-array-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              3,
+              2,
+              1
+            ],
+            "actual": [
+              3,
+              2,
+              1
+            ],
+            "durationMs": 0.6000001430511475,
+            "hidden": false
+          },
+          {
+            "id": "reverse-an-array-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0,
+            "hidden": false
+          },
+          {
+            "id": "reverse-an-array-2",
+            "label": "Edge case 1",
+            "passed": true,
+            "expected": [
+              7
+            ],
+            "actual": [
+              7
+            ],
+            "durationMs": 0,
+            "hidden": true
+          },
+          {
+            "id": "reverse-an-array-3",
+            "label": "Edge case 2",
+            "passed": true,
+            "expected": [
+              2,
+              1,
+              1
+            ],
+            "actual": [
+              2,
+              1,
+              1
+            ],
+            "durationMs": 0,
+            "hidden": true
+          }
+        ],
+        "logs": [
+          "[3,2,1]",
+          "[]",
+          "[7]",
+          "[2,1,1]"
+        ],
+        "durationMs": 0.7000000476837158,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "3b0b14b6-928b-4887-8ace-fbb4250c80d2",
+      "challengeId": "reverse-an-array",
+      "code": "function solve<T>(values: T[]): T[] {\n  return values.reverse()\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:50:59.333Z",
+      "durationMs": 0.40000009536743164,
+      "passed": 4,
+      "total": 4,
+      "submitted": true,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-an-array-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              3,
+              2,
+              1
+            ],
+            "actual": [
+              3,
+              2,
+              1
+            ],
+            "durationMs": 0.40000009536743164,
+            "hidden": false
+          },
+          {
+            "id": "reverse-an-array-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0,
+            "hidden": false
+          },
+          {
+            "id": "reverse-an-array-2",
+            "label": "Edge case 1",
+            "passed": true,
+            "expected": [
+              7
+            ],
+            "actual": [
+              7
+            ],
+            "durationMs": 0,
+            "hidden": true
+          },
+          {
+            "id": "reverse-an-array-3",
+            "label": "Edge case 2",
+            "passed": true,
+            "expected": [
+              2,
+              1,
+              1
+            ],
+            "actual": [
+              2,
+              1,
+              1
+            ],
+            "durationMs": 0,
+            "hidden": true
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.40000009536743164,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "a006d844-cd31-4d1f-9c7a-7d1b3f07fa33",
+      "challengeId": "reverse-an-array",
+      "code": "function solve<T>(values: T[]): T[] {\n  return [...values].reverse()\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:54:02.075Z",
+      "durationMs": 0.5,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-an-array-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              3,
+              2,
+              1
+            ],
+            "actual": [
+              3,
+              2,
+              1
+            ],
+            "durationMs": 0.40000009536743164,
+            "hidden": false
+          },
+          {
+            "id": "reverse-an-array-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.5,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "a35a6b4c-1392-44be-bad8-2190c6fbef5d",
+      "challengeId": "reverse-an-array",
+      "code": "function solve<T>(values: T[]): T[] {\n  return [...values].reverse()\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:54:03.186Z",
+      "durationMs": 0.5,
+      "passed": 4,
+      "total": 4,
+      "submitted": true,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-an-array-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              3,
+              2,
+              1
+            ],
+            "actual": [
+              3,
+              2,
+              1
+            ],
+            "durationMs": 0.40000009536743164,
+            "hidden": false
+          },
+          {
+            "id": "reverse-an-array-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0,
+            "hidden": false
+          },
+          {
+            "id": "reverse-an-array-2",
+            "label": "Edge case 1",
+            "passed": true,
+            "expected": [
+              7
+            ],
+            "actual": [
+              7
+            ],
+            "durationMs": 0,
+            "hidden": true
+          },
+          {
+            "id": "reverse-an-array-3",
+            "label": "Edge case 2",
+            "passed": true,
+            "expected": [
+              2,
+              1,
+              1
+            ],
+            "actual": [
+              2,
+              1,
+              1
+            ],
+            "durationMs": 0.09999990463256836,
+            "hidden": true
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.5,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "f328cdb2-c9a7-4c13-a28b-7809f6ea9ddb",
+      "challengeId": "reverse-an-array",
+      "code": "function solve<T>(values: T[]): T[] {\n  return [...values].reverse();\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:57:07.914Z",
+      "durationMs": 0.39999985694885254,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-an-array-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              3,
+              2,
+              1
+            ],
+            "actual": [
+              3,
+              2,
+              1
+            ],
+            "durationMs": 0.39999985694885254,
+            "hidden": false
+          },
+          {
+            "id": "reverse-an-array-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.39999985694885254,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "8af50d0c-5af9-4cbe-aaaa-3a8816f420c9",
+      "challengeId": "reverse-an-array",
+      "code": "function solve<T>(values: T[]): T[] {\n  return [...values].reverse();\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T03:57:08.743Z",
+      "durationMs": 0.40000009536743164,
+      "passed": 4,
+      "total": 4,
+      "submitted": true,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "reverse-an-array-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              3,
+              2,
+              1
+            ],
+            "actual": [
+              3,
+              2,
+              1
+            ],
+            "durationMs": 0.40000009536743164,
+            "hidden": false
+          },
+          {
+            "id": "reverse-an-array-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0,
+            "hidden": false
+          },
+          {
+            "id": "reverse-an-array-2",
+            "label": "Edge case 1",
+            "passed": true,
+            "expected": [
+              7
+            ],
+            "actual": [
+              7
+            ],
+            "durationMs": 0,
+            "hidden": true
+          },
+          {
+            "id": "reverse-an-array-3",
+            "label": "Edge case 2",
+            "passed": true,
+            "expected": [
+              2,
+              1,
+              1
+            ],
+            "actual": [
+              2,
+              1,
+              1
+            ],
+            "durationMs": 0,
+            "hidden": true
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.40000009536743164,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "59a26483-7488-441f-aa77-121adb943974",
+      "challengeId": "count-character-occurrences",
+      "code": "function solve(text: string): Record<string, number> {\n  const counts: Record<string,number>={};\n\n  for(const char of text){\n    counts[char] = (counts[char] ?? 0) +1;\n  }\n\n  return counts\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T04:20:52.940Z",
+      "durationMs": 0.40000009536743164,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "count-character-occurrences-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": {
+              "b": 1,
+              "a": 3,
+              "n": 2
+            },
+            "actual": {
+              "b": 1,
+              "a": 3,
+              "n": 2
+            },
+            "durationMs": 0.40000009536743164,
+            "hidden": false
+          },
+          {
+            "id": "count-character-occurrences-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": {},
+            "actual": {},
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.40000009536743164,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "d95291ac-26d8-433b-9446-71942327d803",
+      "challengeId": "count-character-occurrences",
+      "code": "function solve(text: string): Record<string, number> {\n  console.log(text)\n  const counts: Record<string,number>={};\n\n  for(const char of text){\n    counts[char] = (counts[char] ?? 0) +1;\n  }\n\n  return counts\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T04:22:14.863Z",
+      "durationMs": 0.40000009536743164,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "count-character-occurrences-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": {
+              "b": 1,
+              "a": 3,
+              "n": 2
+            },
+            "actual": {
+              "b": 1,
+              "a": 3,
+              "n": 2
+            },
+            "durationMs": 0.40000009536743164,
+            "hidden": false
+          },
+          {
+            "id": "count-character-occurrences-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": {},
+            "actual": {},
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "banana",
+          ""
+        ],
+        "durationMs": 0.40000009536743164,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "30d598a2-53f7-4928-a31f-186ff08fe25b",
+      "challengeId": "count-character-occurrences",
+      "code": "function solve(text: string): Record<string, number> {\n  console.log(text)\n  const counts: Record<string,number>={};\n\n  for(const char of text){\n    console.log(char)\n    counts[char] = (counts[char] ?? 0) +1;\n  }\n\n  return counts\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T04:22:24.525Z",
+      "durationMs": 0.5,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "count-character-occurrences-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": {
+              "b": 1,
+              "a": 3,
+              "n": 2
+            },
+            "actual": {
+              "b": 1,
+              "a": 3,
+              "n": 2
+            },
+            "durationMs": 0.40000009536743164,
+            "hidden": false
+          },
+          {
+            "id": "count-character-occurrences-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": {},
+            "actual": {},
+            "durationMs": 0.09999990463256836,
+            "hidden": false
+          }
+        ],
+        "logs": [
+          "banana",
+          "b",
+          "a",
+          "n",
+          "a",
+          "n",
+          "a",
+          ""
+        ],
+        "durationMs": 0.5,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "ff045576-1bf2-48e0-8be7-4d8ba7f2257c",
+      "challengeId": "count-character-occurrences",
+      "code": "function solve(text: string): Record<string, number> {\n  const counts: Record<string, number> = {};\n\n  for (const char of text) {\n    counts[char] = (counts[char] ?? 0) + 1;\n  }\n\n  return counts\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T04:28:23.095Z",
+      "durationMs": 0.5999999046325684,
+      "passed": 4,
+      "total": 4,
+      "submitted": true,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "count-character-occurrences-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": {
+              "b": 1,
+              "a": 3,
+              "n": 2
+            },
+            "actual": {
+              "b": 1,
+              "a": 3,
+              "n": 2
+            },
+            "durationMs": 0.39999985694885254,
+            "hidden": false
+          },
+          {
+            "id": "count-character-occurrences-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": {},
+            "actual": {},
+            "durationMs": 0.10000014305114746,
+            "hidden": false
+          },
+          {
+            "id": "count-character-occurrences-2",
+            "label": "Edge case 1",
+            "passed": true,
+            "expected": {
+              "a": 2,
+              " ": 1
+            },
+            "actual": {
+              "a": 2,
+              " ": 1
+            },
+            "durationMs": 0,
+            "hidden": true
+          },
+          {
+            "id": "count-character-occurrences-3",
+            "label": "Edge case 2",
+            "passed": true,
+            "expected": {
+              "😀": 2,
+              "x": 1
+            },
+            "actual": {
+              "😀": 2,
+              "x": 1
+            },
+            "durationMs": 0.09999990463256836,
+            "hidden": true
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.5999999046325684,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "89610bdd-c068-408d-bf23-ce3f94ba3d0d",
+      "challengeId": "count-character-occurrences",
+      "code": "function solve(text: string): Record<string, number> {\n  const counts: Record<string, number> = {};\n\n  for (const char of text) {\n    counts[char] = (counts[char] ?? 0) + 1;\n  }\n\n  return counts\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T04:28:25.213Z",
+      "durationMs": 0.5,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "count-character-occurrences-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": {
+              "b": 1,
+              "a": 3,
+              "n": 2
+            },
+            "actual": {
+              "b": 1,
+              "a": 3,
+              "n": 2
+            },
+            "durationMs": 0.40000009536743164,
+            "hidden": false
+          },
+          {
+            "id": "count-character-occurrences-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": {},
+            "actual": {},
+            "durationMs": 0.09999990463256836,
+            "hidden": false
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.5,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "65d0bb9c-ef44-4709-911d-bcb72b6d1e61",
+      "challengeId": "count-character-occurrences",
+      "code": "function solve(text: string): Record<string, number> {\n  const counts: Record<string, number> = {};\n\n  for (const char of text) {\n    counts[char] = (counts[char] ?? 0) + 1;\n  }\n\n  return counts\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T04:28:27.296Z",
+      "durationMs": 0.40000009536743164,
+      "passed": 4,
+      "total": 4,
+      "submitted": true,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "count-character-occurrences-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": {
+              "b": 1,
+              "a": 3,
+              "n": 2
+            },
+            "actual": {
+              "b": 1,
+              "a": 3,
+              "n": 2
+            },
+            "durationMs": 0.3000001907348633,
+            "hidden": false
+          },
+          {
+            "id": "count-character-occurrences-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": {},
+            "actual": {},
+            "durationMs": 0.09999990463256836,
+            "hidden": false
+          },
+          {
+            "id": "count-character-occurrences-2",
+            "label": "Edge case 1",
+            "passed": true,
+            "expected": {
+              "a": 2,
+              " ": 1
+            },
+            "actual": {
+              "a": 2,
+              " ": 1
+            },
+            "durationMs": 0,
+            "hidden": true
+          },
+          {
+            "id": "count-character-occurrences-3",
+            "label": "Edge case 2",
+            "passed": true,
+            "expected": {
+              "😀": 2,
+              "x": 1
+            },
+            "actual": {
+              "😀": 2,
+              "x": 1
+            },
+            "durationMs": 0,
+            "hidden": true
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.40000009536743164,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "7d3b42fb-b7c1-4ca7-a671-e90935493c48",
+      "challengeId": "remove-duplicate-elements",
+      "code": "function solve(values: number[]): number[] {\n// const seen = new Set<number>();\n// const duplicates = new Set<number>();\n\n// for(const value of values){\n//   if(seen.has(value)){\n//     duplicates.add(value)\n//   }else{\n// seen.add(value);\n//   }\n// }\n\n// console.log([...seen])\n\n// return [...seen]\n\n\nreturn [...new Set(values)]\n\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T04:29:34.514Z",
+      "durationMs": 0.2999999523162842,
+      "passed": 2,
+      "total": 2,
+      "submitted": false,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "remove-duplicate-elements-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              1,
+              2,
+              3
+            ],
+            "actual": [
+              1,
+              2,
+              3
+            ],
+            "durationMs": 0.2999999523162842,
+            "hidden": false
+          },
+          {
+            "id": "remove-duplicate-elements-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0,
+            "hidden": false
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.2999999523162842,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "0a6d4e95-be64-43c8-b551-a47954737022",
+      "challengeId": "remove-duplicate-elements",
+      "code": "function solve(values: number[]): number[] {\n// const seen = new Set<number>();\n// const duplicates = new Set<number>();\n\n// for(const value of values){\n//   if(seen.has(value)){\n//     duplicates.add(value)\n//   }else{\n// seen.add(value);\n//   }\n// }\n\n// console.log([...seen])\n\n// return [...seen]\n\n\nreturn [...new Set(values)]\n\n}\n",
+      "language": "typescript",
+      "at": "2026-12-15T04:29:36.072Z",
+      "durationMs": 0.5,
+      "passed": 4,
+      "total": 4,
+      "submitted": true,
+      "verified": true,
+      "result": {
+        "status": "completed",
+        "results": [
+          {
+            "id": "remove-duplicate-elements-0",
+            "label": "Example 1",
+            "passed": true,
+            "expected": [
+              1,
+              2,
+              3
+            ],
+            "actual": [
+              1,
+              2,
+              3
+            ],
+            "durationMs": 0.40000009536743164,
+            "hidden": false
+          },
+          {
+            "id": "remove-duplicate-elements-1",
+            "label": "Example 2",
+            "passed": true,
+            "expected": [],
+            "actual": [],
+            "durationMs": 0.09999990463256836,
+            "hidden": false
+          },
+          {
+            "id": "remove-duplicate-elements-2",
+            "label": "Edge case 1",
+            "passed": true,
+            "expected": [
+              0
+            ],
+            "actual": [
+              0
+            ],
+            "durationMs": 0,
+            "hidden": true
+          },
+          {
+            "id": "remove-duplicate-elements-3",
+            "label": "Edge case 2",
+            "passed": true,
+            "expected": [
+              -1,
+              2
+            ],
+            "actual": [
+              -1,
+              2
+            ],
+            "durationMs": 0,
+            "hidden": true
+          }
+        ],
+        "logs": [],
+        "durationMs": 0.5,
+        "diagnostics": []
+      }
+    }
+  ],
+  "reviews": {},
+  "sessions": [],
+  "notes": [],
+  "bookmarks": [],
+  "stories": [],
+  "interviews": [],
+  "guidedCompleted": []
+}
