@@ -33,6 +33,32 @@ import {
   starterCode,
 } from '../../core/utils/challenge-code';
 import { Icon } from '../../shared/components/icon/icon';
+
+type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
+
+function formatExampleValue(value: JsonValue, indent = ''): string {
+  const childIndent = indent + '  ';
+
+  if (Array.isArray(value)) {
+    const items = value.map((item) => formatExampleValue(item, childIndent));
+    if (items.some((item) => item.includes('\n'))) {
+      return `[\n${childIndent}${items.join(`,\n${childIndent}`)}\n${indent}]`;
+    }
+    return `[${items.join(', ')}]`;
+  }
+
+  if (value !== null && typeof value === 'object') {
+    const properties = Object.entries(value).map(
+      ([key, item]) => `${JSON.stringify(key)}: ${formatExampleValue(item, childIndent)}`,
+    );
+    return properties.length
+      ? `{\n${childIndent}${properties.join(`,\n${childIndent}`)}\n${indent}}`
+      : '{}';
+  }
+
+  return JSON.stringify(value);
+}
+
 @Component({
   selector: 'lab-playground',
   imports: [RouterLink, CodeEditor, CodeBlock, Icon, CdkDrag],
@@ -126,9 +152,30 @@ export class Playground {
   readonly visibleTests = computed(
     () => this.challenge()?.tests.filter((test) => !test.hidden) ?? [],
   );
-  readonly solution = computed(() =>
-    this.solutionTab() === 'optimized' ? this.challenge()?.optimized : this.challenge()?.basic,
-  );
+  readonly hasDistinctSolutions = computed(() => {
+    const challenge = this.challenge();
+    if (!challenge) return false;
+
+    const { basic, optimized } = challenge;
+    const basicFiles = Object.entries(basic.files ?? {});
+    const optimizedFiles = optimized.files ?? {};
+    const optimizedFileCount = Object.keys(optimizedFiles).length;
+    if (basicFiles.length || optimizedFileCount) {
+      return (
+        basicFiles.length !== optimizedFileCount ||
+        basicFiles.some(([name, code]) => optimizedFiles[name] !== code)
+      );
+    }
+
+    const language = this.language();
+    return solutionCode(basic, language) !== solutionCode(optimized, language);
+  });
+  readonly solution = computed(() => {
+    const challenge = this.challenge();
+    return this.hasDistinctSolutions() && this.solutionTab() === 'basic'
+      ? challenge?.basic
+      : challenge?.optimized;
+  });
   readonly solutionCode = computed(() => {
     const selected = this.solution();
     return selected ? solutionCode(selected, this.language()) : '';
@@ -230,6 +277,10 @@ export class Playground {
   }
   json(value: unknown): string {
     return JSON.stringify(value, null, 2) ?? 'undefined';
+  }
+  exampleJson(value: unknown): string {
+    const json = JSON.stringify(value);
+    return json === undefined ? 'undefined' : formatExampleValue(JSON.parse(json) as JsonValue);
   }
   pretty(value: unknown): string {
     return value === undefined

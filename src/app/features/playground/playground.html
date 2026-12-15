@@ -54,9 +54,13 @@
           @for (test of visibleTests(); track test.id) {
             <div class="example">
               <strong>{{ test.label }}</strong>
-              <lab-code-block [code]="json(test.args)" language="json" label="Input arguments" />
               <lab-code-block
-                [code]="json(test.expectedError ?? test.expected)"
+                [code]="exampleJson(test.args)"
+                language="json"
+                label="Input arguments"
+              />
+              <lab-code-block
+                [code]="exampleJson(test.expectedError ?? test.expected)"
                 language="json"
                 [label]="test.expectedError ? 'Expected error' : 'Expected result'"
               />
@@ -156,19 +160,21 @@
             </div>
           }
           @if (revealed()) {
-            <div class="tabs">
-              <button
-                [class.active]="solutionTab() === 'optimized'"
-                (click)="solutionTab.set('optimized')"
-              >
-                Optimized</button
-              ><button
-                [class.active]="solutionTab() === 'basic'"
-                (click)="solutionTab.set('basic')"
-              >
-                Basic
-              </button>
-            </div>
+            @if (hasDistinctSolutions()) {
+              <div class="tabs">
+                <button
+                  [class.active]="solutionTab() === 'optimized'"
+                  (click)="solutionTab.set('optimized')"
+                >
+                  Optimized</button
+                ><button
+                  [class.active]="solutionTab() === 'basic'"
+                  (click)="solutionTab.set('basic')"
+                >
+                  Basic
+                </button>
+              </div>
+            }
             @if (solution(); as solution) {
               @if (solutionFiles().length) {
                 @for (file of solutionFiles(); track file.name) {

@@ -686,8 +686,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     language: 'typescript',
     origin: 'common-interview',
     description: 'Return a reversed copy of the array without changing the input.',
-    descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Copy once, then swap symmetric positions with two pointers. The unshift baseline shifts earlier items on each insertion.',
+    descriptionEs: 'Devuelve una copia del array en orden inverso sin modificar el original.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -698,9 +697,9 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Boundary values and output order.',
     ],
     hints: [
-      'Copy once, then swap symmetric positions with two pointers',
-      'Write down an invariant before changing the data structure.',
-      'Check whether a repeated scan can be replaced by a keyed lookup.',
+      'Start by creating a shallow copy of the input.',
+      'Think of an array method that reverses elements in place.',
+      'Apply that method to the copy and return it.',
     ],
     starter:
       "function solve<T>(values: T[]): T[] {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -739,66 +738,65 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       },
     ],
     basic: {
-      code: 'function solve<T>(values: T[]): T[] {\n  const result: T[] = [];\n  for (const value of values) result.unshift(value);\n  return result;\n}\n',
+      code: 'function solve<T>(values: T[]): T[] {\n  const result = [...values];\n  for (let left = 0, right = result.length - 1; left < right; left++, right--) {\n    [result[left], result[right]] = [result[right], result[left]];\n  }\n  return result;\n}\n',
       steps: [
-        'Prepend each element to a fresh array.',
-        'The input stays unchanged, but shifting existing elements repeatedly can take quadratic time.',
-      ],
-      time: 'O(n²)',
-      space: 'O(n)',
-      explanation:
-        'Prepend each element to a fresh array. The input stays unchanged, but shifting existing elements repeatedly can take quadratic time.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
-      javascriptCode:
-        '/**\n * @template T\n * @param {T[]} values\n * @returns {T[]}\n */\nfunction solve(values) {\n  /** @type {T[]} */\n  const result = [];\n  for (const value of values) result.unshift(value);\n  return result;\n}\n',
-      stepsEs: [
-        'Crea un array de salida vacío.',
-        'Recorre los elementos originales y agrégalos al inicio con unshift.',
-        'Devuelve el array nuevo sin modificar el original.',
-        'Cada unshift desplaza elementos, por eso el enfoque puede costar O(n²).',
-      ],
-      explanationEs:
-        'Crea un array de salida vacío. Cada unshift desplaza elementos, por eso el enfoque puede costar O(n²).',
-      structures: [
-        {
-          name: 'Local values',
-          purpose: 'Uses the input and explicit local state to produce the result.',
-          purposeEs:
-            'Usa la entrada y variables locales para construir el resultado; sigue los pasos descritos abajo.',
-        },
-      ],
-    },
-    optimized: {
-      code: 'function solve<T>(values: T[]): T[] {\n  const result: T[] = [...values];\n  for (let l = 0, r = result.length - 1; l < r; l++, r--)\n    [result[l], result[r]] = [result[r], result[l]];\n  return result;\n}\n',
-      steps: [
-        'Copy once, then swap symmetric positions with two pointers.',
-        'The unshift baseline shifts earlier items on each insertion.',
-        'This implementation preserves the specified order and input contract.',
+        'Create a shallow copy of the input.',
+        'Swap the elements at the left and right indices, starting at the ends.',
+        'Move both indices toward the center and return the copy when they meet or cross.',
       ],
       time: 'O(n)',
       space: 'O(n)',
       explanation:
-        'Copy once, then swap symmetric positions with two pointers. The unshift baseline shifts earlier items on each insertion. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'Each swap reverses one pair of positions in the copy. An odd-length array keeps its middle element in place.',
+      alternatives: ['Use Array.prototype.reverse() on the copy when built-in methods are allowed.'],
       javascriptCode:
-        '/**\n * @template T\n * @param {T[]} values\n * @returns {T[]}\n */\nfunction solve(values) {\n  /** @type {T[]} */\n  const result = [...values];\n  for (let l = 0, r = result.length - 1; l < r; l++, r--)\n    [result[l], result[r]] = [result[r], result[l]];\n  return result;\n}\n',
+        '/**\n * @template T\n * @param {T[]} values\n * @returns {T[]}\n */\nfunction solve(values) {\n  const result = [...values];\n  for (let left = 0, right = result.length - 1; left < right; left++, right--) {\n    [result[left], result[right]] = [result[right], result[left]];\n  }\n  return result;\n}\n',
       stepsEs: [
-        'Copia el array con spread para conservar el input original.',
-        'Coloca un índice en cada extremo e intercambia esos elementos.',
-        'Acerca los índices hasta que se encuentren y devuelve la copia invertida.',
+        'Crea una copia superficial del array original.',
+        'Coloca un índice en cada extremo e intercambia los elementos en esas posiciones.',
+        'Acerca los índices al centro y devuelve la copia cuando se encuentren o crucen.',
       ],
       explanationEs:
-        'Copia el array con spread para conservar el input original. Acerca los índices hasta que se encuentren y devuelve la copia invertida.',
+        'Cada intercambio invierte dos posiciones de la copia. Si el array tiene una longitud impar, el elemento central conserva su posición.',
       structures: [
         {
-          name: 'Local values',
-          purpose: 'Uses the input and explicit local state to produce the result.',
-          purposeEs:
-            'Usa la entrada y variables locales para construir el resultado; sigue los pasos descritos abajo.',
+          name: 'Two pointers',
+          purpose: 'The left and right indices identify the next pair of positions to swap.',
+          purposeEs: 'Los índices izquierdo y derecho indican el siguiente par que se intercambia.',
+        },
+      ],
+    },
+    optimized: {
+      code: 'function solve<T>(values: T[]): T[] {\n  return [...values].reverse();\n}\n',
+      steps: [
+        'Create a shallow copy with array spread.',
+        'Call reverse() on the copy and return it.',
+      ],
+      time: 'O(n)',
+      space: 'O(n)',
+      explanation:
+        'Array spread creates a new array. Calling reverse() on that copy changes its order and preserves the original. Copying and reversing take linear time, and the copy uses linear space.',
+      alternatives: [
+        'If built-in reversal is disallowed, use the two-pointer loop in the Basic solution.',
+      ],
+      javascriptCode:
+        '/**\n * @template T\n * @param {T[]} values\n * @returns {T[]}\n */\nfunction solve(values) {\n  return [...values].reverse();\n}\n',
+      stepsEs: [
+        'Crea una copia superficial con el operador spread.',
+        'Aplica reverse() a la copia y devuélvela.',
+      ],
+      explanationEs:
+        'El operador spread crea un array nuevo. reverse() invierte el orden de la copia y el original conserva el suyo. Copiar e invertir toma tiempo lineal y la copia ocupa espacio lineal.',
+      structures: [
+        {
+          name: 'Array spread',
+          purpose: 'Creates a new array with the same elements in their original order.',
+          purposeEs: 'Crea un array nuevo con los mismos elementos en su orden original.',
+        },
+        {
+          name: 'Array.prototype.reverse()',
+          purpose: 'Reverses the order of the elements in the copy and returns it.',
+          purposeEs: 'Invierte el orden de los elementos en la copia y la devuelve.',
         },
       ],
     },
@@ -808,7 +806,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'How would the contract change for a larger or streaming input?',
     ],
     englishExplanation:
-      'Copy once, then swap symmetric positions with two pointers. The unshift baseline shifts earlier items on each insertion.',
+      'I copy the input before calling reverse() because reverse() changes the array it runs on. This gives me a reversed copy in O(n) time and O(n) space.',
     mistakes: [
       'Ignoring the documented output order or mutation contract.',
       'Missing an empty-input or boundary case.',
@@ -1000,7 +998,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     origin: 'common-interview',
     description: 'Return the first code point occurring exactly once, or null if none exists.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Count first, then scan in original order. Returning the first Map key with count one is also valid because insertion order is preserved.',
+      'Devuelve el primer punto de código que aparece una sola vez, o null si no existe.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -1011,9 +1009,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Boundary values and output order.',
     ],
     hints: [
-      'Count first, then scan in original order',
-      'Write down an invariant before changing the data structure.',
-      'Check whether a repeated scan can be replaced by a keyed lookup.',
+      'Count each code point before looking for a unique one.',
+      'Which structure keeps distinct keys in order of first appearance?',
     ],
     starter:
       "function solve(text: string): string | null {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -1095,28 +1092,24 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'function solve(text: string): string | null {\n  const counts = new Map<string, number>();\n  for (const char of text)\n    counts.set(char, (counts.get(char) ?? 0) + 1);\n  for (const char of text)\n    if (counts.get(char) === 1) return char;\n  return null;\n}\n',
+      code: 'function solve(text: string): string | null {\n  const counts = new Map<string, number>();\n  for (const char of text)\n    counts.set(char, (counts.get(char) ?? 0) + 1);\n  for (const [char, count] of counts) {\n    if (count === 1) return char;\n  }\n  return null;\n}\n',
       steps: [
-        'Count first, then scan in original order.',
-        'Returning the first Map key with count one is also valid because insertion order is preserved.',
-        'This implementation preserves the specified order and input contract.',
+        'Count Unicode code points in a Map.',
+        'Return the first Map entry with frequency one, or null if none exists.',
       ],
       time: 'Expected O(n)',
       space: 'O(k) distinct characters',
       explanation:
-        'Count first, then scan in original order. Returning the first Map key with count one is also valid because insertion order is preserved. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'Map keeps keys in first-appearance order, so the second pass only visits distinct code points.',
+      alternatives: [],
       javascriptCode:
-        '/**\n * @param {string} text\n * @returns {string | null}\n */\nfunction solve(text) {\n  const counts = new Map();\n  for (const char of text)\n    counts.set(char, (counts.get(char) ?? 0) + 1);\n  for (const char of text)\n    if (counts.get(char) === 1) return char;\n  return null;\n}\n',
+        '/**\n * @param {string} text\n * @returns {string | null}\n */\nfunction solve(text) {\n  const counts = new Map();\n  for (const char of text)\n    counts.set(char, (counts.get(char) ?? 0) + 1);\n  for (const [char, count] of counts) {\n    if (count === 1) return char;\n  }\n  return null;\n}\n',
       stepsEs: [
-        'Cuenta todas las apariciones con Map<string, number>.',
-        'Vuelve a recorrer el texto en su orden original.',
-        'Devuelve el primer carácter cuyo contador sea uno; si ninguno cumple, devuelve null.',
+        'Cuenta los puntos de código Unicode en un Map.',
+        'Devuelve el primer carácter del Map con frecuencia uno, o null si no existe.',
       ],
       explanationEs:
-        'Cuenta todas las apariciones con Map<string, number>. Devuelve el primer carácter cuyo contador sea uno; si ninguno cumple, devuelve null.',
+        'El Map conserva el orden de aparición. El segundo recorrido solo visita los caracteres distintos.',
       structures: [
         {
           name: 'Map<string, number> · counts',
@@ -1131,7 +1124,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'How would the contract change for a larger or streaming input?',
     ],
     englishExplanation:
-      'Count first, then scan in original order. Returning the first Map key with count one is also valid because insertion order is preserved.',
+      'I count code points in a Map, then scan the distinct keys in insertion order for the first frequency of one.',
     mistakes: [
       'Ignoring the documented output order or mutation contract.',
       'Missing an empty-input or boundary case.',
@@ -1483,7 +1476,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Return whether two case-sensitive strings have equal Unicode code-point frequencies.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Frequency counting avoids sorting and handles repeated code points. Every decrement must match an available occurrence.',
+      'Comprueba si dos strings tienen las mismas frecuencias de puntos de código Unicode. Distingue mayúsculas y minúsculas.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -1494,9 +1487,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Boundary values and output order.',
     ],
     hints: [
-      'Frequency counting avoids sorting and handles repeated code points',
-      'Write down an invariant before changing the data structure.',
-      'Check whether a repeated scan can be replaced by a keyed lookup.',
+      'Count how many times each code point appears in the first string.',
+      'Check whether the second string consumes exactly those occurrences.',
     ],
     starter:
       "function solve(a: string, b: string): boolean {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -1586,28 +1578,28 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'function solve(a: string, b: string): boolean {\n  const counts = new Map<string, number>();\n  for (const c of a) counts.set(c, (counts.get(c) ?? 0) + 1);\n  for (const c of b) {\n    if (!counts.get(c)!) return false;\n    counts.set(c, counts.get(c)! - 1);\n  }\n  return [...counts.values()].every((n) => n === 0);\n}\n',
+      code: 'function solve(a: string, b: string): boolean {\n  const counts = new Map<string, number>();\n  for (const c of a) counts.set(c, (counts.get(c) ?? 0) + 1);\n  for (const char of b) {\n    const count = counts.get(char);\n    if (count === undefined) return false;\n    if (count === 1) counts.delete(char);\n    else counts.set(char, count - 1);\n  }\n  return counts.size === 0;\n}\n',
       steps: [
-        'Frequency counting avoids sorting and handles repeated code points.',
-        'Every decrement must match an available occurrence.',
-        'This implementation preserves the specified order and input contract.',
+        'Count the code points of the first string.',
+        'Consume one occurrence for each code point of the second string and delete exhausted counts.',
+        'Check whether the Map is empty.',
       ],
       time: 'Expected O(n + m)',
       space: 'O(k) distinct characters',
       explanation:
-        'Frequency counting avoids sorting and handles repeated code points. Every decrement must match an available occurrence. This implementation preserves the specified order and input contract.',
+        'The Map holds only unmatched occurrences. A missing key signals an extra code point in the second string. An empty Map means every occurrence matched.',
       alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
+        'Sorting Unicode code points gives a compact baseline when extra time is acceptable.',
       ],
       javascriptCode:
-        '/**\n * @param {string} a\n * @param {string} b\n * @returns {boolean}\n */\nfunction solve(a, b) {\n  const counts = new Map();\n  for (const c of a) counts.set(c, (counts.get(c) ?? 0) + 1);\n  for (const c of b) {\n    if (!counts.get(c)) return false;\n    counts.set(c, counts.get(c) - 1);\n  }\n  return [...counts.values()].every((n) => n === 0);\n}\n',
+        '/**\n * @param {string} a\n * @param {string} b\n * @returns {boolean}\n */\nfunction solve(a, b) {\n  const counts = new Map();\n  for (const c of a) counts.set(c, (counts.get(c) ?? 0) + 1);\n  for (const char of b) {\n    const count = counts.get(char);\n    if (count === undefined) return false;\n    if (count === 1) counts.delete(char);\n    else counts.set(char, count - 1);\n  }\n  return counts.size === 0;\n}\n',
       stepsEs: [
-        'Cuenta los puntos de código del primer string en un Map.',
-        'Recorre el segundo string y resta su frecuencia; un carácter inexistente o agotado implica false.',
-        'Comprueba que todos los contadores terminaron en cero. El contrato distingue mayúsculas y minúsculas.',
+        'Cuenta los puntos de código del primer texto.',
+        'Descuenta los del segundo texto y elimina cada clave cuando su frecuencia llega a cero.',
+        'Comprueba que el Map quedó vacío.',
       ],
       explanationEs:
-        'Cuenta los puntos de código del primer string en un Map. Comprueba que todos los contadores terminaron en cero. El contrato distingue mayúsculas y minúsculas.',
+        'El Map solo guarda las apariciones pendientes. Una clave ausente indica que el segundo texto tiene un carácter de más.',
       structures: [
         {
           name: 'Map<string, number> · counts',
@@ -1622,7 +1614,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'How would the contract change for a larger or streaming input?',
     ],
     englishExplanation:
-      'Frequency counting avoids sorting and handles repeated code points. Every decrement must match an available occurrence.',
+      'I track unmatched code points with a Map. A match consumes one count, and deleting exhausted entries makes the final check constant time.',
     mistakes: [
       'Ignoring the documented output order or mutation contract.',
       'Missing an empty-input or boundary case.',
@@ -2031,7 +2023,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Flatten nested arrays of primitive values to any depth; preserve left-to-right order. Inputs are acyclic.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. An explicit stack avoids recursion-depth limits. Push nested elements in reverse so popping preserves their original order.',
+      'Aplana arrays anidados de valores primitivos a cualquier profundidad. Conserva el orden de izquierda a derecha. La entrada es acíclica.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -2042,12 +2034,10 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Boundary values and output order.',
     ],
     hints: [
-      'An explicit stack avoids recursion-depth limits',
-      'Write down an invariant before changing the data structure.',
-      'Check whether a repeated scan can be replaced by a keyed lookup.',
+      'Think about keeping track of your position at each active array level.',
+      'Use a stack to resume the parent array after finishing a nested array.',
     ],
-    starter:
-      "type NestedNumber = number | NestedNumber[];\nfunction solve(values: NestedNumber[]): number[] {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
+    starter: "type Primitive = string | number | boolean | bigint | symbol | null | undefined;\ntype NestedValue = Primitive | NestedValue[];\nfunction solve(values: NestedValue[]): Primitive[] {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
     tests: [
       {
         id: 'flatten-nested-arrays-0',
@@ -2083,27 +2073,24 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       },
     ],
     basic: {
-      code: 'type NestedNumber = number | NestedNumber[];\nfunction solve(values: NestedNumber[]): number[] {\n  const items: unknown[] = values;\n  return items.flat(Infinity) as number[];\n}\n',
+      code: 'type Primitive = string | number | boolean | bigint | symbol | null | undefined;\ntype NestedValue = Primitive | NestedValue[];\nfunction solve(values: NestedValue[]): Primitive[] {\n  const items: unknown[] = values;\n  return items.flat(Infinity) as Primitive[];\n}\n',
       steps: [
-        'Delegate to flat(Infinity) to flatten every level.',
-        'Widening the recursive input to unknown[] avoids expanding the library type indefinitely; the numeric input contract justifies the number[] assertion.',
+        'Use flat(Infinity) to flatten the nested arrays.',
+        'Widen the input to unknown[] to avoid expanding the recursive array type.',
       ],
       time: 'O(n)',
       space: 'O(n)',
       explanation:
-        'Delegate to flat(Infinity) to flatten every level. Widening the recursive input to unknown[] avoids expanding the library type indefinitely; the numeric input contract justifies the number[] assertion.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        "The built-in operation flattens typical inputs. Extremely deep arrays can exceed the engine's call stack.",
+      alternatives: ['Use the iterative stack in Optimized when nesting depth is unbounded.'],
       javascriptCode:
-        '/**\n * @typedef {number | NestedNumberArray} NestedNumber\n */\n/**\n * @typedef {Array<NestedNumber>} NestedNumberArray\n */\n/**\n * @param {NestedNumber[]} values\n * @returns {number[]}\n */\nfunction solve(values) {\n  /** @type {unknown[]} */\n  const items = values;\n  return (\n    /** @type {number[]} */\n    (items.flat(Infinity))\n  );\n}\n',
+        '/** @typedef {string | number | boolean | bigint | symbol | null | undefined} Primitive */\n/** @typedef {Primitive | NestedValue[]} NestedValue */\n/**\n * @param {NestedValue[]} values\n * @returns {Primitive[]}\n */\nfunction solve(values) {\n  /** @type {unknown[]} */\n  const items = values;\n  return /** @type {Primitive[]} */ (items.flat(Infinity));\n}\n',
       stepsEs: [
-        'La anotación NestedNumber describe números y arrays anidados de forma recursiva.',
-        'flat(Infinity) delega el aplanado completo a la API del lenguaje.',
-        'La vista unknown[] evita expandir indefinidamente el tipo recursivo de la librería; el contrato permite afirmar que la salida solo contiene números.',
+        'Usa flat(Infinity) para aplanar los niveles anidados.',
+        'Usa unknown[] para evitar expandir el tipo recursivo.',
       ],
       explanationEs:
-        'La anotación NestedNumber describe números y arrays anidados de forma recursiva. La vista unknown[] evita expandir indefinidamente el tipo recursivo de la librería; el contrato permite afirmar que la salida solo contiene números.',
+        'La API simplifica los casos habituales. Con anidamiento extremo, el motor puede agotar su pila de llamadas.',
       structures: [
         {
           name: 'Local values',
@@ -2119,40 +2106,31 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'type NestedNumber = number | NestedNumber[];\nfunction solve(values: NestedNumber[]): number[] {\n  const items: unknown[] = values;\n  return items.flat(Infinity) as number[];\n}\n',
+      code: 'type Primitive = string | number | boolean | bigint | symbol | null | undefined;\ntype NestedValue = Primitive | NestedValue[];\nfunction solve(values: NestedValue[]): Primitive[] {\n  const result: Primitive[] = [];\n  const stack: { items: NestedValue[]; index: number }[] = [{ items: values, index: 0 }];\n\n  while (stack.length > 0) {\n    const frame = stack[stack.length - 1];\n    if (frame.index === frame.items.length) {\n      stack.pop();\n      continue;\n    }\n\n    const index = frame.index++;\n    if (!(index in frame.items)) continue;\n    const value = frame.items[index];\n    if (Array.isArray(value)) stack.push({ items: value, index: 0 });\n    else result.push(value);\n  }\n  return result;\n}\n',
       steps: [
-        'An explicit stack avoids recursion-depth limits.',
-        'Push nested elements in reverse so popping preserves their original order.',
-        'This implementation preserves the specified order and input contract.',
+        'Push the root array and its next index onto the stack.',
+        'Append primitive values and push a new frame for each nested array.',
+        'Pop a completed frame to continue its parent array.',
       ],
       time: 'O(n)',
-      space: 'O(n)',
+      space: 'O(depth) auxiliary, plus output',
       explanation:
-        'An explicit stack avoids recursion-depth limits. Push nested elements in reverse so popping preserves their original order. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'The stack visits each array in order and avoids recursive calls. It keeps one frame per active level, even for wide arrays.',
+      alternatives: ['Use flat(Infinity) for inputs with a known, modest nesting depth.'],
       javascriptCode:
-        '/**\n * @typedef {number | NestedNumberArray} NestedNumber\n */\n/**\n * @typedef {Array<NestedNumber>} NestedNumberArray\n */\n/**\n * @param {NestedNumber[]} values\n * @returns {number[]}\n */\nfunction solve(values) {\n  /** @type {unknown[]} */\n  const items = values;\n  return (\n    /** @type {number[]} */\n    (items.flat(Infinity))\n  );\n}\n',
+        '/** @typedef {string | number | boolean | bigint | symbol | null | undefined} Primitive */\n/** @typedef {Primitive | NestedValue[]} NestedValue */\n/**\n * @param {NestedValue[]} values\n * @returns {Primitive[]}\n */\nfunction solve(values) {\n  /** @type {Primitive[]} */\n  const result = [];\n  /** @type {{ items: NestedValue[], index: number }[]} */\n  const stack = [{ items: values, index: 0 }];\n\n  while (stack.length > 0) {\n    const frame = stack[stack.length - 1];\n    if (frame.index === frame.items.length) {\n      stack.pop();\n      continue;\n    }\n\n    const index = frame.index++;\n    if (!(index in frame.items)) continue;\n    const value = frame.items[index];\n    if (Array.isArray(value)) stack.push({ items: value, index: 0 });\n    else result.push(value);\n  }\n  return result;\n}\n',
       stepsEs: [
-        'Copia los elementos a una pila y revierte su orden para procesar primero el original inicial.',
-        'Extrae un elemento; si es un array, agrega sus hijos en orden inverso a la pila.',
-        'Si es un número, agrégalo al resultado.',
-        'La pila permite recorrer todos los niveles sin llamadas recursivas y conserva el orden original.',
+        'Guarda el array raíz y su siguiente índice en la pila.',
+        'Agrega los valores primitivos a la salida y registra cada array anidado en la pila.',
+        'Retira cada array terminado para continuar con el nivel anterior.',
       ],
       explanationEs:
-        'Copia los elementos a una pila y revierte su orden para procesar primero el original inicial. La pila permite recorrer todos los niveles sin llamadas recursivas y conserva el orden original.',
+        'El recorrido conserva el orden y evita llamadas recursivas. La pila ocupa una entrada por nivel activo, incluso en arrays anchos.',
       structures: [
         {
-          name: 'Local values',
-          purpose: 'Uses the input and explicit local state to produce the result.',
-          purposeEs:
-            'Usa la entrada y variables locales para construir el resultado; sigue los pasos descritos abajo.',
-        },
-        {
-          name: 'flat',
-          purpose: 'Array.flat flattens nested array levels.',
-          purposeEs: 'Array.flat aplana los niveles de arrays anidados.',
+          name: 'Stack',
+          purpose: 'Keeps the next index of every active array.',
+          purposeEs: 'Guarda el siguiente índice de cada array activo.',
         },
       ],
     },
@@ -2162,7 +2140,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'How would the contract change for a larger or streaming input?',
     ],
     englishExplanation:
-      'An explicit stack avoids recursion-depth limits. Push nested elements in reverse so popping preserves their original order.',
+      'I keep a stack of arrays and their next indices. This visits values in order while using one stack entry per active nesting level.',
     mistakes: [
       'Ignoring the documented output order or mutation contract.',
       'Missing an empty-input or boundary case.',
@@ -2177,9 +2155,9 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     ],
     legacyLanguage: 'javascript',
     legacyStarter: 'function solve(input) {\n  // Write your solution here.\n}\n',
-    signature: 'function solve(values: NestedNumber[]): number[]',
+    signature: 'function solve(values: NestedValue[]): Primitive[]',
     starterJavascript:
-      "/**\n * @typedef {number | NestedNumberArray} NestedNumber\n */\n/**\n * @typedef {Array<NestedNumber>} NestedNumberArray\n */\n/**\n * @param {NestedNumber[]} values\n * @returns {number[]}\n */\nfunction solve(values) {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
+      "/** @typedef {string | number | boolean | bigint | symbol | null | undefined} Primitive */\n/** @typedef {Primitive | NestedValue[]} NestedValue */\n/**\n * @param {NestedValue[]} values\n * @returns {Primitive[]}\n */\nfunction solve(values) {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
   },
   {
     id: 'merge-arrays-of-objects-by-id',
@@ -2194,7 +2172,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Merge two arrays by id. Later properties override earlier ones; preserve first-encounter ID order and do not mutate either input.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Map provides keyed updates while preserving ID encounter order. Spread explicitly constructs merged records instead of mutating source objects.',
+      'Combina dos arrays por id. Las propiedades posteriores prevalecen. Conserva el orden de primera aparición de cada ID y deja intactos los arrays de entrada.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -2205,9 +2183,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Boundary values and output order.',
     ],
     hints: [
-      'Map provides keyed updates while preserving ID encounter order',
-      'Write down an invariant before changing the data structure.',
-      'Check whether a repeated scan can be replaced by a keyed lookup.',
+      'Use a lookup keyed by ID that preserves insertion order.',
+      'Consider updating a private accumulator for each ID.',
     ],
     starter:
       "interface IdentifiedObject {\n  id: string | number;\n  [key: string]: unknown;\n}\nfunction solve(\n  a: IdentifiedObject[],\n  b: IdentifiedObject[],\n): IdentifiedObject[] {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -2341,34 +2318,38 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'interface IdentifiedObject {\n  id: string | number;\n  [key: string]: unknown;\n}\nfunction solve(\n  a: IdentifiedObject[],\n  b: IdentifiedObject[],\n): IdentifiedObject[] {\n  const map = new Map<string | number, IdentifiedObject>();\n  for (const item of [...a, ...b])\n    map.set(item.id, { ...map.get(item.id), ...item });\n  return [...map.values()];\n}\n',
+      code: 'interface IdentifiedObject {\n  id: string | number;\n  [key: string]: unknown;\n}\nfunction solve(a: IdentifiedObject[], b: IdentifiedObject[]): IdentifiedObject[] {\n  const merged = new Map<string | number, IdentifiedObject>();\n\n  for (const items of [a, b]) {\n    for (const item of items) {\n      let record = merged.get(item.id);\n      if (record === undefined) {\n        record = Object.assign(Object.create(null) as IdentifiedObject, { id: item.id });\n        merged.set(item.id, record);\n      }\n      Object.assign(record, item);\n    }\n  }\n\n  return Array.from(merged.values(), (record) => ({ ...record }));\n}\n',
       steps: [
-        'Map provides keyed updates while preserving ID encounter order.',
-        'Spread explicitly constructs merged records instead of mutating source objects.',
-        'This implementation preserves the specified order and input contract.',
+        'Visit a and b in order, using one accumulator per ID.',
+        "Copy each incoming record's fields into its accumulator.",
+        "Return plain objects in the Map's insertion order.",
       ],
-      time: 'Expected O(n + m)',
-      space: 'O(k) distinct IDs',
+      time: 'Expected O(n + m + p), for p input properties',
+      space: 'O(k + q), for k IDs and q merged properties',
       explanation:
-        'Map provides keyed updates while preserving ID encounter order. Spread explicitly constructs merged records instead of mutating source objects. This implementation preserves the specified order and input contract.',
+        'Updating a private accumulator copies only incoming fields. Later fields overwrite earlier ones, and each final record is copied once into the result.',
       alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
+        'Spreading the entire accumulated record on each update is concise for small records, but repeatedly copies older properties.',
       ],
       javascriptCode:
-        '/**\n * @typedef {{ id: string | number; [key: string]: unknown }} IdentifiedObject\n */\n/**\n * @param {IdentifiedObject[]} a\n * @param {IdentifiedObject[]} b\n * @returns {IdentifiedObject[]}\n */\nfunction solve(a, b) {\n  const map = new Map();\n  for (const item of [...a, ...b])\n    map.set(item.id, { ...map.get(item.id), ...item });\n  return [...map.values()];\n}\n',
+        '/** @typedef {{ id: string | number; [key: string]: unknown }} IdentifiedObject */\n/**\n * @param {IdentifiedObject[]} a\n * @param {IdentifiedObject[]} b\n * @returns {IdentifiedObject[]}\n */\nfunction solve(a, b) {\n  /** @type {Map<string | number, IdentifiedObject>} */\n  const merged = new Map();\n\n  for (const items of [a, b]) {\n    for (const item of items) {\n      let record = merged.get(item.id);\n      if (record === undefined) {\n        record = Object.assign(/** @type {IdentifiedObject} */ (Object.create(null)), {\n          id: item.id,\n        });\n        merged.set(item.id, record);\n      }\n      Object.assign(record, item);\n    }\n  }\n\n  return Array.from(merged.values(), (record) => ({ ...record }));\n}\n',
       stepsEs: [
-        'Recorre primero a y después b usando un Map con el ID como clave.',
-        'Para cada objeto combina la versión anterior y la nueva con spread: las propiedades nuevas ganan.',
-        'Actualizar una clave del Map no cambia su posición de inserción.',
-        'Devuelve los valores del Map; los objetos originales permanecen intactos.',
+        'Recorre a y b en orden y guarda un acumulador por ID.',
+        'Copia los campos de cada objeto al acumulador de su ID.',
+        'Devuelve objetos en el orden de inserción del Map.',
       ],
       explanationEs:
-        'Recorre primero a y después b usando un Map con el ID como clave. Devuelve los valores del Map; los objetos originales permanecen intactos.',
+        'Cada actualización copia solo los campos que llegan. Las propiedades posteriores prevalecen y cada objeto final se copia una vez a la salida.',
       structures: [
         {
-          name: 'Map<string | number, IdentifiedObject> · map',
-          purpose: 'Associates keys with values for efficient lookup.',
-          purposeEs: 'Asocia claves con valores para encontrarlos sin búsquedas lineales.',
+          name: 'Map',
+          purpose: 'Preserves first-encounter ID order and finds each accumulator.',
+          purposeEs: 'Conserva el orden de aparición de los IDs y localiza cada acumulador.',
+        },
+        {
+          name: 'Object.assign()',
+          purpose: 'Copies only the incoming fields into a private, prototype-free accumulator.',
+          purposeEs: 'Copia los campos nuevos a un acumulador privado sin prototipo.',
         },
       ],
     },
@@ -2378,7 +2359,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'How would the contract change for a larger or streaming input?',
     ],
     englishExplanation:
-      'Map provides keyed updates while preserving ID encounter order. Spread explicitly constructs merged records instead of mutating source objects.',
+      "I merge each input object's properties into one private record per ID. A Map preserves encounter order, and later fields overwrite earlier fields.",
     mistakes: [
       'Ignoring the documented output order or mutation contract.',
       'Missing an empty-input or boundary case.',
@@ -2846,7 +2827,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Implement solve(array, callback) with map semantics for dense arrays. Invoke callback(value,index,array) and return a new array.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Allocate the result once and pass all three callback arguments. The runner supplies real callbacks; it does not compare source text.',
+      'Implementa solve(array, callback) con la semántica de map para arrays densos. Llama al callback con el valor, el índice y el array original, y devuelve un array nuevo.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -2857,9 +2838,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Unexpected rejection or cancellation when the exercise is asynchronous.',
     ],
     hints: [
-      'Allocate the result once and pass all three callback arguments. The runner supplies real callbacks; it does not compare source text.',
-      'Preserve arguments, ordering and cleanup behavior.',
-      'Test the boundary at exactly the configured delay or concurrency limit.',
+      'The result starts with the original length.',
+      'Check which value is present at each index when invoking the callback.',
     ],
     starter:
       "function solve<T, U>(\n  array: T[],\n  callback: (value: T, index: number, array: T[]) => U,\n): U[] {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -2935,35 +2915,29 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'function solve<T, U>(\n  array: T[],\n  callback: (value: T, index: number, array: T[]) => U,\n): U[] {\n  const result: U[] = new Array(array.length);\n  for (let i = 0; i < array.length; i++)\n    if (i in array) result[i] = callback(array[i], i, array);\n  return result;\n}\n',
+      code: 'function solve<T, U>(\n  array: T[],\n  callback: (value: T, index: number, array: T[]) => U,\n): U[] {\n  const length = array.length;\n  const result = new Array<U>(length);\n  for (let i = 0; i < length; i++) {\n    if (i in array) result[i] = callback(array[i], i, array);\n  }\n  return result;\n}\n',
       steps: [
-        'Allocate the result once and pass all three callback arguments.',
-        'The runner supplies real callbacks; it does not compare source text.',
-        'This implementation preserves the specified order and input contract.',
+        'Capture the initial length and allocate the result once.',
+        'For each present index, call callback with the current value, index, and original array.',
       ],
       time: 'O(n × callback cost)',
       space: 'O(n) output',
       explanation:
-        'Allocate the result once and pass all three callback arguments. The runner supplies real callbacks; it does not compare source text. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'Capturing the length keeps callback-appended values out of the traversal. Skipping absent indices preserves their positions as holes in the result.',
+      alternatives: [],
       javascriptCode:
-        '/**\n * @template T\n * @template U\n * @param {T[]} array\n * @param {(value: T, index: number, array: T[]) => U} callback\n * @returns {U[]}\n */\nfunction solve(array, callback) {\n  /** @type {U[]} */\n  const result = new Array(array.length);\n  for (let i = 0; i < array.length; i++)\n    if (i in array) result[i] = callback(array[i], i, array);\n  return result;\n}\n',
+        '/**\n * @template T\n * @template U\n * @param {T[]} array\n * @param {(value: T, index: number, array: T[]) => U} callback\n * @returns {U[]}\n */\nfunction solve(array, callback) {\n  const length = array.length;\n  /** @type {U[]} */\n  const result = new Array(length);\n  for (let i = 0; i < length; i++) {\n    if (i in array) result[i] = callback(array[i], i, array);\n  }\n  return result;\n}\n',
       stepsEs: [
-        'Reserva un array de salida con la misma longitud.',
-        'Recorre los índices presentes; i in array distingue huecos de valores undefined.',
-        'Invoca callback con valor, índice y array original.',
-        'Guarda el resultado en el mismo índice; los huecos permanecen como huecos.',
+        'Guarda la longitud inicial y reserva el array de salida.',
+        'En cada índice presente, llama a callback con el valor, el índice y el array original.',
       ],
       explanationEs:
-        'Reserva un array de salida con la misma longitud. Guarda el resultado en el mismo índice; los huecos permanecen como huecos.',
+        'La longitud inicial excluye los elementos agregados por el callback. Los índices ausentes quedan como huecos en la salida.',
       structures: [
         {
-          name: 'Local values',
-          purpose: 'Uses the input and explicit local state to produce the result.',
-          purposeEs:
-            'Usa la entrada y variables locales para construir el resultado; sigue los pasos descritos abajo.',
+          name: 'Initial length',
+          purpose: 'Fixes the traversal range before any callback runs.',
+          purposeEs: 'Fija el rango del recorrido antes de llamar al callback.',
         },
       ],
     },
@@ -3006,7 +2980,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Implement solve(array,predicate) for dense arrays; preserve the order of matching elements and pass value,index,array.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Append only matching values. Do not mutate the array or assume that each input produces an output.',
+      'Implementa solve(array, predicate) para arrays densos. Conserva el orden de los elementos aceptados y pasa al predicado el valor, el índice y el array original.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -3017,9 +2991,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Unexpected rejection or cancellation when the exercise is asynchronous.',
     ],
     hints: [
-      'Append only matching values. Do not mutate the array or assume that each input produces an output.',
-      'Preserve arguments, ordering and cleanup behavior.',
-      'Test the boundary at exactly the configured delay or concurrency limit.',
+      'Only add values that pass the predicate.',
+      'Keep the value you pass to the predicate in case it changes the array.',
     ],
     starter:
       "function solve<T>(\n  array: T[],\n  predicate: (value: T, index: number, array: T[]) => boolean,\n): T[] {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -3095,35 +3068,29 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'function solve<T>(\n  array: T[],\n  predicate: (value: T, index: number, array: T[]) => boolean,\n): T[] {\n  const result: T[] = [];\n  for (let i = 0; i < array.length; i++)\n    if (i in array && predicate(array[i], i, array))\n      result.push(array[i]);\n  return result;\n}\n',
+      code: 'function solve<T>(\n  array: T[],\n  predicate: (value: T, index: number, array: T[]) => boolean,\n): T[] {\n  const result: T[] = [];\n  const length = array.length;\n  for (let i = 0; i < length; i++) {\n    if (!(i in array)) continue;\n    const value = array[i];\n    if (predicate(value, i, array)) result.push(value);\n  }\n  return result;\n}\n',
       steps: [
-        'Append only matching values.',
-        'Do not mutate the array or assume that each input produces an output.',
-        'This implementation preserves the specified order and input contract.',
+        'Capture the initial length and skip absent indices.',
+        'Read each value before invoking the predicate and append that same value on a match.',
       ],
       time: 'O(n × predicate cost)',
       space: 'O(n) output',
       explanation:
-        'Append only matching values. Do not mutate the array or assume that each input produces an output. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'A callback can change the source array. The loop visits only the original index range and returns the values the predicate actually examined.',
+      alternatives: [],
       javascriptCode:
-        '/**\n * @template T\n * @param {T[]} array\n * @param {(value: T, index: number, array: T[]) => boolean} predicate\n * @returns {T[]}\n */\nfunction solve(array, predicate) {\n  /** @type {T[]} */\n  const result = [];\n  for (let i = 0; i < array.length; i++)\n    if (i in array && predicate(array[i], i, array))\n      result.push(array[i]);\n  return result;\n}\n',
+        '/**\n * @template T\n * @param {T[]} array\n * @param {(value: T, index: number, array: T[]) => boolean} predicate\n * @returns {T[]}\n */\nfunction solve(array, predicate) {\n  /** @type {T[]} */\n  const result = [];\n  const length = array.length;\n  for (let i = 0; i < length; i++) {\n    if (!(i in array)) continue;\n    const value = array[i];\n    if (predicate(value, i, array)) result.push(value);\n  }\n  return result;\n}\n',
       stepsEs: [
-        'Crea un array de salida vacío.',
-        'Recorre solo los índices presentes del array.',
-        'Invoca predicate con valor, índice y array original.',
-        'Agrega los valores aceptados; el resultado no conserva huecos.',
+        'Guarda la longitud inicial y omite los índices ausentes.',
+        'Lee cada valor antes de invocar el predicado y agrega ese mismo valor si se acepta.',
       ],
       explanationEs:
-        'Crea un array de salida vacío. Agrega los valores aceptados; el resultado no conserva huecos.',
+        'El predicado puede cambiar el array de origen. El recorrido respeta el rango inicial y conserva los valores que el predicado evaluó.',
       structures: [
         {
-          name: 'Local values',
-          purpose: 'Uses the input and explicit local state to produce the result.',
-          purposeEs:
-            'Usa la entrada y variables locales para construir el resultado; sigue los pasos descritos abajo.',
+          name: 'Result array',
+          purpose: 'Collects accepted values in encounter order.',
+          purposeEs: 'Reúne los valores aceptados en su orden de aparición.',
         },
       ],
     },
@@ -3166,7 +3133,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Implement solve(array,reducer,initialValue). Without an initial value, use the first element and throw for an empty array.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Distinguish an omitted initial argument from an explicitly passed value. Each callback receives accumulator, value, index and array.',
+      'Implementa solve(array, reducer, initialValue). Si se omite el valor inicial, usa el primer elemento y lanza un error cuando el array esté vacío.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -3177,9 +3144,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Unexpected rejection or cancellation when the exercise is asynchronous.',
     ],
     hints: [
-      'Distinguish an omitted initial argument from an explicitly passed value. Each callback receives accumulator, value, index and array.',
-      'Preserve arguments, ordering and cleanup behavior.',
-      'Test the boundary at exactly the configured delay or concurrency limit.',
+      'Distinguish an omitted third argument from one explicitly passed as undefined.',
+      'Each reducer call returns the next accumulator.',
     ],
     starter:
       "type Reducer<T, U> = (\n  accumulator: U,\n  value: T,\n  index: number,\n  array: T[],\n) => U;\nfunction solve<T, U = T>(\n  array: T[],\n  reducer: Reducer<T, U>,\n  initialValue?: U,\n): U {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -3256,35 +3222,31 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: "type Reducer<T, U> = (\n  accumulator: U,\n  value: T,\n  index: number,\n  array: T[],\n) => U;\nfunction solve<T>(array: T[], reducer: Reducer<T, T>): T;\nfunction solve<T, U>(\n  array: T[],\n  reducer: Reducer<T, U>,\n  initialValue: U,\n): U;\nfunction solve<T, U = T>(\n  array: T[],\n  reducer: Reducer<T, U>,\n  initialValue?: U,\n): U {\n  let index = 0;\n  let accumulator = initialValue as U;\n  if (arguments.length < 3) {\n    while (index < array.length && !(index in array)) index++;\n    if (index === array.length)\n      throw new TypeError(\n        'Reduce of empty array with no initial value',\n      );\n    accumulator = array[index++] as unknown as U;\n  }\n  for (; index < array.length; index++) {\n    if (index in array)\n      accumulator = reducer(\n        accumulator,\n        array[index],\n        index,\n        array,\n      );\n  }\n  return accumulator;\n}\n",
+      code: "type Reducer<T, U> = (\n  accumulator: U,\n  value: T,\n  index: number,\n  array: T[],\n) => U;\nfunction solve<T>(array: T[], reducer: Reducer<T, T>): T;\nfunction solve<T, U>(\n  array: T[],\n  reducer: Reducer<T, U>,\n  initialValue: U,\n): U;\nfunction solve<T, U = T>(\n  array: T[],\n  reducer: Reducer<T, U>,\n  initialValue?: U,\n): U {\n  const length = array.length;\n  let index = 0;\n  let accumulator = initialValue as U;\n  if (arguments.length < 3) {\n    while (index < length && !(index in array)) index++;\n    if (index === length)\n      throw new TypeError(\n        'Reduce of empty array with no initial value',\n      );\n    accumulator = array[index++] as unknown as U;\n  }\n  for (; index < length; index++) {\n    if (index in array)\n      accumulator = reducer(\n        accumulator,\n        array[index],\n        index,\n        array,\n      );\n  }\n  return accumulator;\n}\n",
       steps: [
-        'Distinguish an omitted initial argument from an explicitly passed value.',
-        'Each callback receives accumulator, value, index and array.',
-        'This implementation preserves the specified order and input contract.',
+        'Capture the initial length before calling the reducer.',
+        'Use the explicit initial value or find the first present element as the accumulator.',
+        'Visit remaining present indices in the original range.',
       ],
       time: 'O(n × reducer cost)',
       space: 'O(1) bookkeeping, plus accumulator',
       explanation:
-        'Distinguish an omitted initial argument from an explicitly passed value. Each callback receives accumulator, value, index and array. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'An explicit undefined still counts as an initial value. The initial length bounds the loop even if the reducer appends elements.',
+      alternatives: [],
       javascriptCode:
-        "/**\n * @template T\n * @template U\n * @typedef {( accumulator: U, value: T, index: number, array: T[]) => U} Reducer\n */\n/**\n * @template T\n * @template [U=T]\n * @param {T[]} array\n * @param {Reducer<T, U>} reducer\n * @param {U} [initialValue]\n * @returns {U}\n */\nfunction solve(array, reducer, initialValue) {\n  let index = 0;\n  let accumulator = /** @type {U} */ (initialValue);\n  if (arguments.length < 3) {\n    while (index < array.length && !(index in array)) index++;\n    if (index === array.length)\n      throw new TypeError(\n        'Reduce of empty array with no initial value',\n      );\n    accumulator =\n      /** @type {U} */\n      (/** @type {unknown} */ (array[index++]));\n  }\n  for (; index < array.length; index++) {\n    if (index in array)\n      accumulator = reducer(\n        accumulator,\n        array[index],\n        index,\n        array,\n      );\n  }\n  return accumulator;\n}\n",
+        "/**\n * @template T\n * @template U\n * @typedef {( accumulator: U, value: T, index: number, array: T[]) => U} Reducer\n */\n/**\n * @template T\n * @template [U=T]\n * @param {T[]} array\n * @param {Reducer<T, U>} reducer\n * @param {U} [initialValue]\n * @returns {U}\n */\nfunction solve(array, reducer, initialValue) {\n  const length = array.length;\n  let index = 0;\n  let accumulator = /** @type {U} */ (initialValue);\n  if (arguments.length < 3) {\n    while (index < length && !(index in array)) index++;\n    if (index === length)\n      throw new TypeError(\n        'Reduce of empty array with no initial value',\n      );\n    accumulator =\n      /** @type {U} */\n      (/** @type {unknown} */ (array[index++]));\n  }\n  for (; index < length; index++) {\n    if (index in array)\n      accumulator = reducer(\n        accumulator,\n        array[index],\n        index,\n        array,\n      );\n  }\n  return accumulator;\n}\n",
       stepsEs: [
-        'Usa initialValue como acumulador si se recibió el tercer argumento, incluso si su valor es undefined.',
-        'Sin valor inicial, busca el primer índice presente y úsalo como acumulador; si no existe, lanza TypeError.',
-        'Recorre los índices restantes y aplica reducer al acumulador y al valor actual.',
-        'Devuelve el acumulador final. Los overloads permiten que el tipo del acumulador difiera del elemento cuando hay valor inicial.',
+        'Guarda la longitud inicial antes de llamar al reducer.',
+        'Usa el valor inicial explícito o el primer elemento presente como acumulador.',
+        'Visita los índices restantes que estén presentes dentro del rango original.',
       ],
       explanationEs:
-        'Usa initialValue como acumulador si se recibió el tercer argumento, incluso si su valor es undefined. Devuelve el acumulador final. Los overloads permiten que el tipo del acumulador difiera del elemento cuando hay valor inicial.',
+        'Pasar undefined explícitamente cuenta como valor inicial. La longitud inicial limita el recorrido aunque el reducer agregue elementos.',
       structures: [
         {
-          name: 'Local values',
-          purpose: 'Uses the input and explicit local state to produce the result.',
-          purposeEs:
-            'Usa la entrada y variables locales para construir el resultado; sigue los pasos descritos abajo.',
+          name: 'Accumulator',
+          purpose: 'Stores the result of the reduction so far.',
+          purposeEs: 'Guarda el resultado acumulado hasta el índice actual.',
         },
       ],
     },
@@ -4088,7 +4050,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Implement a Promise.all-style function. Preserve input order, assimilate promises and values, and reject on the first rejection.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Store results by input index and decrement a completion counter. Rejection is fail-fast but does not cancel other producers.',
+      'Implementa una función como Promise.all. Conserva el orden de entrada, acepta tanto promesas como valores y rechaza ante el primer rechazo.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -4099,9 +4061,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Unexpected rejection or cancellation when the exercise is asynchronous.',
     ],
     hints: [
-      'Store results by input index and decrement a completion counter. Rejection is fail-fast but does not cancel other producers.',
-      'Preserve arguments, ordering and cleanup behavior.',
-      'Test the boundary at exactly the configured delay or concurrency limit.',
+      'Write each fulfillment value to its original index.',
+      'Use a counter to tell when all inputs have fulfilled.',
     ],
     starter:
       "function solve<T>(\n  inputs: (T | PromiseLike<T>)[],\n): Promise<Awaited<T>[]> {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -4204,45 +4165,36 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'function solve<T>(\n  inputs: (T | PromiseLike<T>)[],\n): Promise<Awaited<T>[]> {\n  return new Promise<Awaited<T>[]>((resolve, reject) => {\n    const list = Array.from(inputs),\n      results: Awaited<T>[] = new Array(list.length);\n    let remaining = list.length;\n    if (!remaining) {\n      resolve([]);\n      return;\n    }\n    list.forEach((input, i) =>\n      Promise.resolve(input).then((value) => {\n        results[i] = value;\n        if (--remaining === 0) resolve(results);\n      }, reject),\n    );\n  });\n}\n',
+      code: 'function solve<T>(\n  inputs: (T | PromiseLike<T>)[],\n): Promise<Awaited<T>[]> {\n  return new Promise<Awaited<T>[]>((resolve, reject) => {\n    const results = new Array<Awaited<T>>(inputs.length);\n    let remaining = results.length;\n    if (!remaining) {\n      resolve([]);\n      return;\n    }\n    for (let i = 0; i < results.length; i++) {\n      Promise.resolve(inputs[i]).then((value) => {\n        results[i] = value;\n        if (--remaining === 0) resolve(results);\n      }, reject);\n    }\n  });\n}\n',
       steps: [
-        'Store results by input index and decrement a completion counter.',
-        'Rejection is fail-fast but does not cancel other producers.',
-        'This implementation preserves the specified order and input contract.',
+        'Allocate the result once and track the number of unfinished inputs.',
+        'Read each input position and use Promise.resolve to assimilate its value.',
+        'Save fulfillment values by original index and reject on the first observed failure.',
       ],
       time: 'O(n) bookkeeping; waits for inputs',
       space: 'O(n)',
       explanation:
-        'Store results by input index and decrement a completion counter. Rejection is fail-fast but does not cancel other producers. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'The indexed loop visits all positions, treating empty slots as undefined. A counter lets the combined promise resolve as soon as every input fulfills.',
+      alternatives: [],
       javascriptCode:
-        '/**\n * @template T\n * @param {(T | PromiseLike<T>)[]} inputs\n * @returns {Promise<Awaited<T>[]>}\n */\nfunction solve(inputs) {\n  return new Promise((resolve, reject) => {\n    const list = Array.from(inputs),\n      results = new Array(list.length);\n    let remaining = list.length;\n    if (!remaining) {\n      resolve([]);\n      return;\n    }\n    list.forEach((input, i) =>\n      Promise.resolve(input).then((value) => {\n        results[i] = value;\n        if (--remaining === 0) resolve(results);\n      }, reject),\n    );\n  });\n}\n',
+        '/**\n * @template T\n * @param {(T | PromiseLike<T>)[]} inputs\n * @returns {Promise<Awaited<T>[]>}\n */\nfunction solve(inputs) {\n  return new Promise((resolve, reject) => {\n    /** @type {Awaited<T>[]} */\n    const results = new Array(inputs.length);\n    let remaining = results.length;\n    if (!remaining) {\n      resolve([]);\n      return;\n    }\n    for (let i = 0; i < results.length; i++) {\n      Promise.resolve(inputs[i]).then((value) => {\n        results[i] = value;\n        if (--remaining === 0) resolve(results);\n      }, reject);\n    }\n  });\n}\n',
       stepsEs: [
-        'Reserva resultados en el orden de entrada y cuenta cuántas promesas faltan.',
-        'Promise.resolve normaliza valores y promesas.',
-        'Cada resolución escribe en su índice original; el orden de finalización no cambia la salida.',
-        'Resuelve cuando el contador llega a cero; rechaza ante el primer rechazo observado y resuelve [] para entrada vacía.',
+        'Reserva el resultado una vez y cuenta cuántos valores faltan.',
+        'Lee cada posición de entrada y normaliza su valor con Promise.resolve.',
+        'Guarda el resultado en el índice original y rechaza ante el primer fallo observado.',
       ],
       explanationEs:
-        'Reserva resultados en el orden de entrada y cuenta cuántas promesas faltan. Resuelve cuando el contador llega a cero; rechaza ante el primer rechazo observado y resuelve [] para entrada vacía.',
+        'El recorrido por índices considera los huecos como undefined. El contador permite resolver en cuanto se cumplen todas las promesas.',
       structures: [
         {
-          name: 'Promise',
-          purpose: 'Represents asynchronous results and propagates rejection.',
-          purposeEs: 'Representa resultados asíncronos y permite propagar rechazos.',
+          name: 'Promise.resolve()',
+          purpose: 'Assimilates values and thenables into promises.',
+          purposeEs: 'Convierte valores y thenables en promesas.',
         },
         {
-          name: 'Array.from',
-          purpose: 'Creates an array from an iterable or string code points.',
-          purposeEs:
-            'Crea un array a partir de un iterable o de los puntos de código de un string.',
-        },
-        {
-          name: 'forEach',
-          purpose: 'Array.forEach visits existing array indices.',
-          purposeEs: 'Array.forEach visita los índices presentes del array.',
+          name: 'Indexed output',
+          purpose: 'Stores each result in input order regardless of completion order.',
+          purposeEs: 'Guarda cada resultado en el orden de entrada sin depender del orden de finalización.',
         },
       ],
     },
@@ -4615,7 +4567,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Return the log sequence produced by synchronous A/B logs, a resolved-Promise microtask and a zero-delay timer. Do not assume the timer runs immediately.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. The synchronous stack completes before microtasks drain. The timer is a later task; the basic prediction and the asynchronous reference agree.',
+      'Predice el orden de los mensajes síncronos A y B, la microtarea de una promesa resuelta y un temporizador con demora cero.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -4626,9 +4578,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Boundary values and output order.',
     ],
     hints: [
-      'The synchronous stack completes before microtasks drain',
-      'Write down an invariant before changing the data structure.',
-      'Check whether a repeated scan can be replaced by a keyed lookup.',
+      'Identify which logs execute synchronously.',
+      'Consider which queue is processed first after the synchronous stack empties.',
     ],
     starter:
       "async function solve(): Promise<string[]> {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -4659,69 +4610,58 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       },
     ],
     basic: {
-      code: "async function solve(): Promise<string[]> {\n  return ['A', 'B', 'micro', 'timer'];\n}\n",
+      code: "async function solve(): Promise<string[]> {\n  const logs: string[] = [];\n  logs.push('A');\n  const timer = new Promise<void>((resolve) => {\n    setTimeout(() => {\n      logs.push('timer');\n      resolve();\n    }, 0);\n  });\n  Promise.resolve().then(() => logs.push('micro'));\n  logs.push('B');\n  await timer;\n  return logs;\n}\n",
       steps: [
-        'Return a fixed prediction for the displayed program: synchronous logs, then the Promise microtask, then the timer task.',
-        'The other implementation runs that program.',
+        'Record A, schedule the timer and the microtask, then record B.',
+        'Await the same timer that records the last entry.',
       ],
-      time: 'O(1) fixed example',
+      time: 'O(1) fixed work, plus timer wait',
       space: 'O(1) fixed logs',
       explanation:
-        'Return a fixed prediction for the displayed program: synchronous logs, then the Promise microtask, then the timer task. The other implementation runs that program.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'Run the example to observe the sequence. The last callback resolves the promise after appending the timer log.',
+      alternatives: [],
       javascriptCode:
-        "/**\n * @returns {Promise<string[]>}\n */\nasync function solve() {\n  return ['A', 'B', 'micro', 'timer'];\n}\n",
+        "/**\n * @returns {Promise<string[]>}\n */\nasync function solve() {\n  /** @type {string[]} */\n  const logs = [];\n  logs.push('A');\n  const timer = new Promise((resolve) => {\n    setTimeout(() => {\n      logs.push('timer');\n      resolve(undefined);\n    }, 0);\n  });\n  Promise.resolve().then(() => logs.push('micro'));\n  logs.push('B');\n  await timer;\n  return logs;\n}\n",
       stepsEs: [
-        'Devuelve la predicción fija A, B, micro, timer.',
-        'A y B corresponden al código síncrono; la microtarea se procesa antes que el timer.',
-        'La otra solución ejecuta el programa de ejemplo para observar esa misma secuencia.',
+        'Registra A, programa el temporizador y la microtarea, y luego registra B.',
+        'Espera el mismo temporizador que registra la última entrada.',
       ],
       explanationEs:
-        'Devuelve la predicción fija A, B, micro, timer. La otra solución ejecuta el programa de ejemplo para observar esa misma secuencia.',
+        'Ejecuta el ejemplo para observar la secuencia. El último callback resuelve la promesa después de registrar el mensaje del temporizador.',
       structures: [
         {
-          name: 'Promise',
-          purpose: 'Represents asynchronous results and propagates rejection.',
-          purposeEs: 'Representa resultados asíncronos y permite propagar rechazos.',
+          name: 'Promise and timer',
+          purpose: 'The Promise callback runs in a microtask and the timer callback runs in a later task.',
+          purposeEs: 'El callback de Promise se ejecuta como microtarea y el del temporizador se ejecuta en una tarea posterior.',
         },
       ],
     },
     optimized: {
-      code: "async function solve(): Promise<string[]> {\n  const logs: string[] = [];\n  logs.push('A');\n  setTimeout(() => logs.push('timer'), 0);\n  Promise.resolve().then(() => logs.push('micro'));\n  logs.push('B');\n  await new Promise<void>((resolve) => setTimeout(resolve, 1));\n  return logs;\n}\n",
+      code: "async function solve(): Promise<string[]> {\n  return ['A', 'B', 'micro', 'timer'];\n}\n",
       steps: [
-        'The synchronous stack completes before microtasks drain.',
-        'The timer is a later task; the basic prediction and the asynchronous reference agree.',
-        'This implementation preserves the specified order and input contract.',
+        'A and B are logged by synchronous code.',
+        'The resolved Promise callback runs as a microtask.',
+        'The timer callback runs in a later task.',
       ],
-      time: 'O(1) fixed example plus timer wait',
+      time: 'O(1) fixed prediction',
       space: 'O(1) fixed logs',
       explanation:
-        'The synchronous stack completes before microtasks drain. The timer is a later task; the basic prediction and the asynchronous reference agree. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'The question asks for the output of a fixed program. Return the predicted sequence directly.',
+      alternatives: ['Run the program in the Basic solution to observe the prediction.'],
       javascriptCode:
-        "/**\n * @returns {Promise<string[]>}\n */\nasync function solve() {\n  /** @type {string[]} */\n  const logs = [];\n  logs.push('A');\n  setTimeout(() => logs.push('timer'), 0);\n  Promise.resolve().then(() => logs.push('micro'));\n  logs.push('B');\n  await new Promise((resolve) => setTimeout(resolve, 1));\n  return logs;\n}\n",
+        "/**\n * @returns {Promise<string[]>}\n */\nasync function solve() {\n  return ['A', 'B', 'micro', 'timer'];\n}\n",
       stepsEs: [
-        'Guarda A de manera síncrona y registra un callback de setTimeout.',
-        'Registra un callback de Promise.then en la cola de microtareas y guarda B todavía de forma síncrona.',
-        'Al terminar el código síncrono se ejecuta la microtarea y después la tarea del timer.',
-        'Espera a que termine el ejemplo y devuelve los logs: A, B, micro, timer. Se está trazando este programa específico.',
+        'A y B son mensajes del código síncrono.',
+        'El callback de la promesa resuelta se ejecuta como microtarea.',
+        'El callback del temporizador se ejecuta en una tarea posterior.',
       ],
       explanationEs:
-        'Guarda A de manera síncrona y registra un callback de setTimeout. Espera a que termine el ejemplo y devuelve los logs: A, B, micro, timer. Se está trazando este programa específico.',
+        'El reto pide predecir la salida de un programa fijo. Devuelve directamente el orden esperado.',
       structures: [
         {
-          name: 'Promise',
-          purpose: 'Represents asynchronous results and propagates rejection.',
-          purposeEs: 'Representa resultados asíncronos y permite propagar rechazos.',
-        },
-        {
-          name: 'Timer + closure',
-          purpose: 'Schedules later work while retaining state between calls.',
-          purposeEs: 'Programa trabajo posterior y conserva estado entre llamadas.',
+          name: 'Microtask queue',
+          purpose: 'The resolved Promise schedules a microtask that runs before the timer task.',
+          purposeEs: 'La promesa resuelta programa una microtarea que se ejecuta antes que la tarea del temporizador.',
         },
       ],
     },
@@ -4731,7 +4671,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'How would the contract change for a larger or streaming input?',
     ],
     englishExplanation:
-      'The synchronous stack completes before microtasks drain. The timer is a later task; the basic prediction and the asynchronous reference agree.',
+      'The synchronous logs A and B run first. The resolved Promise callback runs as a microtask, followed by the timer callback in a later task.',
     mistakes: [
       'Ignoring the documented output order or mutation contract.',
       'Missing an empty-input or boundary case.',
@@ -4763,9 +4703,9 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Call api() until it succeeds or maxAttempts is reached. Retry only rejected promises; propagate the last failure.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Await each attempt so retries are sequential. Real request retries need backoff, cancellation and an idempotency policy.',
+      'Llama a api() hasta que se cumpla su promesa o se alcance el máximo de intentos. Reintenta solo promesas rechazadas y propaga el último fallo.',
     constraints: [
-      'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
+      'maxAttempts is a positive integer.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
     ],
     edgeCases: [
@@ -4774,9 +4714,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Unexpected rejection or cancellation when the exercise is asynchronous.',
     ],
     hints: [
-      'Await each attempt so retries are sequential. Real request retries need backoff, cancellation and an idempotency policy.',
-      'Preserve arguments, ordering and cleanup behavior.',
-      'Test the boundary at exactly the configured delay or concurrency limit.',
+      'Await each attempt before starting the next.',
+      'A synchronous exception and a rejected promise follow different paths under this contract.',
     ],
     starter:
       "async function solve<T>(\n  api: () => Promise<T>,\n  maxAttempts: number,\n): Promise<T> {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -4849,29 +4788,26 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       },
     ],
     basic: {
-      code: 'async function solve<T>(\n  api: () => Promise<T>,\n  maxAttempts: number,\n): Promise<T> {\n  let error;\n  for (let i = 0; i < maxAttempts; i++) {\n    try {\n      return await api();\n    } catch (e) {\n      error = e;\n    }\n  }\n  throw error;\n}\n',
+      code: "async function solve<T>(api: () => Promise<T>, maxAttempts: number): Promise<T> {\n  if (!Number.isInteger(maxAttempts) || maxAttempts < 1) {\n    throw new RangeError('maxAttempts must be a positive integer');\n  }\n\n  for (let attempt = 1; ; attempt++) {\n    const request = api();\n    try {\n      return await request;\n    } catch (error) {\n      if (attempt === maxAttempts) throw error;\n    }\n  }\n}\n",
       steps: [
-        'Await each attempt so retries are sequential.',
-        'Real request retries need backoff, cancellation and an idempotency policy.',
-        'The direct baseline is useful for comparison; do not assume native APIs are slower.',
+        'Call api once per attempt.',
+        'Await its promise and return on success.',
+        'Retry a rejected promise until the limit, then throw its last rejection.',
       ],
       time: 'Up to maxAttempts × API latency',
       space: 'O(1) bookkeeping',
       explanation:
-        'Await each attempt so retries are sequential. Real request retries need backoff, cancellation and an idempotency policy. The direct baseline is useful for comparison; do not assume native APIs are slower.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'Call api outside the retry handler so a synchronous exception exits immediately. Only a rejected promise is eligible for another attempt.',
+      alternatives: ['Add backoff and cancellation when a production retry policy requires them.'],
       javascriptCode:
-        '/**\n * @template T\n * @param {() => Promise<T>} api\n * @param {number} maxAttempts\n * @returns {Promise<T>}\n */\nasync function solve(api, maxAttempts) {\n  let error;\n  for (let i = 0; i < maxAttempts; i++) {\n    try {\n      return await api();\n    } catch (e) {\n      error = e;\n    }\n  }\n  throw error;\n}\n',
+        "/**\n * @template T\n * @param {() => Promise<T>} api\n * @param {number} maxAttempts\n * @returns {Promise<T>}\n */\nasync function solve(api, maxAttempts) {\n  if (!Number.isInteger(maxAttempts) || maxAttempts < 1) {\n    throw new RangeError('maxAttempts must be a positive integer');\n  }\n\n  for (let attempt = 1; ; attempt++) {\n    const request = api();\n    try {\n      return await request;\n    } catch (error) {\n      if (attempt === maxAttempts) throw error;\n    }\n  }\n}\n",
       stepsEs: [
-        'Invoca api y espera su Promise en cada intento.',
-        'Si resuelve, devuelve el valor inmediatamente.',
-        'Si falla, conserva el error y continúa hasta maxAttempts.',
-        'Al agotar los intentos, propaga el último error. En producción conviene agregar backoff, cancelación y una política de errores reintentables.',
+        'Llama a api una vez por intento.',
+        'Espera su promesa y devuelve el valor si se cumple.',
+        'Reintenta solo si se rechaza la promesa y propaga el último rechazo al llegar al límite.',
       ],
       explanationEs:
-        'Invoca api y espera su Promise en cada intento. Al agotar los intentos, propaga el último error. En producción conviene agregar backoff, cancelación y una política de errores reintentables.',
+        'La llamada a api queda fuera del bloque de reintento. Una excepción síncrona se propaga de inmediato y solo se reintentan promesas rechazadas.',
       structures: [
         {
           name: 'Promise',
@@ -4881,29 +4817,26 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'async function solve<T>(\n  api: () => Promise<T>,\n  maxAttempts: number,\n): Promise<T> {\n  let error;\n  for (let i = 0; i < maxAttempts; i++) {\n    try {\n      return await api();\n    } catch (e) {\n      error = e;\n    }\n  }\n  throw error;\n}\n',
+      code: "async function solve<T>(api: () => Promise<T>, maxAttempts: number): Promise<T> {\n  if (!Number.isInteger(maxAttempts) || maxAttempts < 1) {\n    throw new RangeError('maxAttempts must be a positive integer');\n  }\n\n  for (let attempt = 1; ; attempt++) {\n    const request = api();\n    try {\n      return await request;\n    } catch (error) {\n      if (attempt === maxAttempts) throw error;\n    }\n  }\n}\n",
       steps: [
-        'Await each attempt so retries are sequential.',
-        'Real request retries need backoff, cancellation and an idempotency policy.',
-        'This implementation preserves the specified order and input contract.',
+        'Call api once per attempt.',
+        'Await its promise and return on success.',
+        'Retry a rejected promise until the limit, then throw its last rejection.',
       ],
       time: 'Up to maxAttempts × API latency',
       space: 'O(1) bookkeeping',
       explanation:
-        'Await each attempt so retries are sequential. Real request retries need backoff, cancellation and an idempotency policy. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'Call api outside the retry handler so a synchronous exception exits immediately. Only a rejected promise is eligible for another attempt.',
+      alternatives: ['Add backoff and cancellation when a production retry policy requires them.'],
       javascriptCode:
-        '/**\n * @template T\n * @param {() => Promise<T>} api\n * @param {number} maxAttempts\n * @returns {Promise<T>}\n */\nasync function solve(api, maxAttempts) {\n  let error;\n  for (let i = 0; i < maxAttempts; i++) {\n    try {\n      return await api();\n    } catch (e) {\n      error = e;\n    }\n  }\n  throw error;\n}\n',
+        "/**\n * @template T\n * @param {() => Promise<T>} api\n * @param {number} maxAttempts\n * @returns {Promise<T>}\n */\nasync function solve(api, maxAttempts) {\n  if (!Number.isInteger(maxAttempts) || maxAttempts < 1) {\n    throw new RangeError('maxAttempts must be a positive integer');\n  }\n\n  for (let attempt = 1; ; attempt++) {\n    const request = api();\n    try {\n      return await request;\n    } catch (error) {\n      if (attempt === maxAttempts) throw error;\n    }\n  }\n}\n",
       stepsEs: [
-        'Invoca api y espera su Promise en cada intento.',
-        'Si resuelve, devuelve el valor inmediatamente.',
-        'Si falla, conserva el error y continúa hasta maxAttempts.',
-        'Al agotar los intentos, propaga el último error. En producción conviene agregar backoff, cancelación y una política de errores reintentables.',
+        'Llama a api una vez por intento.',
+        'Espera su promesa y devuelve el valor si se cumple.',
+        'Reintenta solo si se rechaza la promesa y propaga el último rechazo al llegar al límite.',
       ],
       explanationEs:
-        'Invoca api y espera su Promise en cada intento. Al agotar los intentos, propaga el último error. En producción conviene agregar backoff, cancelación y una política de errores reintentables.',
+        'La llamada a api queda fuera del bloque de reintento. Una excepción síncrona se propaga de inmediato y solo se reintentan promesas rechazadas.',
       structures: [
         {
           name: 'Promise',
@@ -4918,7 +4851,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'How would the contract change for a larger or streaming input?',
     ],
     englishExplanation:
-      'Await each attempt so retries are sequential. Real request retries need backoff, cancellation and an idempotency policy.',
+      'I await each API attempt in order. A rejected promise can trigger another attempt, and the final rejection is propagated.',
     mistakes: [
       'Ignoring the documented output order or mutation contract.',
       'Missing an empty-input or boundary case.',
@@ -4950,7 +4883,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Return an object with on(event,listener), off(event,listener) and emit(event,...args). on returns an unsubscribe function; dispatch uses a listener snapshot.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Use a Set per event and iterate a snapshot so mutation during dispatch has a defined policy. Unsubscription must remove the exact listener reference.',
+      'Devuelve un emisor con on(event, listener), off(event, listener) y emit(event, ...args). on devuelve una función de desuscripción. Cada emisión recorre una copia de sus listeners.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -4961,9 +4894,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Unexpected rejection or cancellation when the exercise is asynchronous.',
     ],
     hints: [
-      'Use a Set per event and iterate a snapshot so mutation during dispatch has a defined policy. Unsubscription must remove the exact listener reference.',
-      'Preserve arguments, ordering and cleanup behavior.',
-      'Test the boundary at exactly the configured delay or concurrency limit.',
+      'Group listener references by event name.',
+      'Think about what happens if a listener unsubscribes another listener during emit.',
     ],
     starter:
       "type EventHandler = (...args: unknown[]) => void;\ninterface Emitter {\n  on(name: string, handler: EventHandler): () => void;\n  off(name: string, handler: EventHandler): void;\n  emit(name: string, ...args: unknown[]): void;\n}\nfunction solve(): Emitter {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -5014,29 +4946,26 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       },
     ],
     basic: {
-      code: 'type EventHandler = (...args: unknown[]) => void;\ninterface Emitter {\n  on(name: string, handler: EventHandler): () => void;\n  off(name: string, handler: EventHandler): void;\n  emit(name: string, ...args: unknown[]): void;\n}\nfunction solve(): Emitter {\n  const events = new Map<string, Set<EventHandler>>();\n  return {\n    on(name: string, handler: EventHandler): () => void {\n      if (!events.has(name))\n        events.set(name, new Set<EventHandler>());\n      events.get(name)!.add(handler);\n      return () => {\n        events.get(name)?.delete(handler);\n      };\n    },\n    off(name: string, handler: EventHandler): void {\n      events.get(name)?.delete(handler);\n    },\n    emit(name: string, ...args: unknown[]): void {\n      for (const handler of [...(events.get(name) ?? [])])\n        handler(...args);\n    },\n  };\n}\n',
+      code: 'type EventHandler = (...args: unknown[]) => void;\n\ninterface Emitter {\n  on(name: string, handler: EventHandler): () => void;\n  off(name: string, handler: EventHandler): void;\n  emit(name: string, ...args: unknown[]): void;\n}\n\nfunction solve(): Emitter {\n  const events = new Map<string, Set<EventHandler>>();\n\n  function off(name: string, handler: EventHandler): void {\n    const handlers = events.get(name);\n    if (handlers?.delete(handler) && handlers.size === 0) {\n      events.delete(name);\n    }\n  }\n\n  return {\n    on(name, handler) {\n      let handlers = events.get(name);\n      if (!handlers) {\n        handlers = new Set();\n        events.set(name, handlers);\n      }\n      handlers.add(handler);\n      return () => off(name, handler);\n    },\n    off,\n    emit(name, ...args) {\n      const handlers = events.get(name);\n      if (!handlers) return;\n      for (const handler of [...handlers]) handler(...args);\n    },\n  };\n}\n',
       steps: [
-        'Use a Set per event and iterate a snapshot so mutation during dispatch has a defined policy.',
-        'Unsubscription must remove the exact listener reference.',
-        'The direct baseline is useful for comparison; do not assume native APIs are slower.',
+        'Keep a Set of handlers per event name.',
+        'Use the same removal function from off and the unsubscribe handle. Delete the event entry when its last handler is removed.',
+        'Emit over a snapshot of the current handlers.',
       ],
       time: 'Expected O(1) subscribe/remove; O(h) emit',
       space: 'O(h) registered handlers',
       explanation:
-        'Use a Set per event and iterate a snapshot so mutation during dispatch has a defined policy. Unsubscription must remove the exact listener reference. The direct baseline is useful for comparison; do not assume native APIs are slower.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'The emitter keeps only names with active listeners. A snapshot gives each emission a stable list while callbacks add or remove subscriptions.',
+      alternatives: [],
       javascriptCode:
-        '/**\n * @typedef {(...args: unknown[]) => void} EventHandler\n */\n/**\n * @typedef {{ on(name: string, handler: EventHandler): () => void; off(name: string, handler: EventHandler): void; emit(name: string, ...args: unknown[]): void }} Emitter\n */\n/**\n * @returns {Emitter}\n */\nfunction solve() {\n  const events = new Map();\n  return {\n    /** @param {string} name\n     * @param {EventHandler} handler\n     * @returns {() => void} */\n    on(name, handler) {\n      if (!events.has(name)) events.set(name, new Set());\n      events.get(name).add(handler);\n      return () => {\n        events.get(name)?.delete(handler);\n      };\n    },\n    /** @param {string} name\n     * @param {EventHandler} handler\n     * @returns {void} */\n    off(name, handler) {\n      events.get(name)?.delete(handler);\n    },\n    /** @param {string} name\n     * @param {unknown[]} args\n     * @returns {void} */\n    emit(name, ...args) {\n      for (const handler of [...(events.get(name) ?? [])])\n        handler(...args);\n    },\n  };\n}\n',
+        '/** @typedef {(...args: unknown[]) => void} EventHandler */\n/**\n * @typedef {{ on(name: string, handler: EventHandler): () => void; off(name: string, handler: EventHandler): void; emit(name: string, ...args: unknown[]): void }} Emitter\n */\n/** @returns {Emitter} */\nfunction solve() {\n  /** @type {Map<string, Set<EventHandler>>} */\n  const events = new Map();\n\n  /**\n   * @param {string} name\n   * @param {EventHandler} handler\n   */\n  function off(name, handler) {\n    const handlers = events.get(name);\n    if (handlers?.delete(handler) && handlers.size === 0) {\n      events.delete(name);\n    }\n  }\n\n  return {\n    on(name, handler) {\n      let handlers = events.get(name);\n      if (!handlers) {\n        handlers = new Set();\n        events.set(name, handlers);\n      }\n      handlers.add(handler);\n      return () => off(name, handler);\n    },\n    off,\n    emit(name, ...args) {\n      const handlers = events.get(name);\n      if (!handlers) return;\n      for (const handler of [...handlers]) handler(...args);\n    },\n  };\n}\n',
       stepsEs: [
-        'Un Map relaciona cada nombre de evento con un Set de handlers.',
-        'on registra un handler y devuelve una función para retirarlo; off lo elimina explícitamente.',
-        'emit usa una copia de los handlers antes de invocarlos.',
-        'La copia evita que cambios en suscripciones durante la emisión alteren el recorrido actual.',
+        'Guarda un Set de handlers por nombre de evento.',
+        'Usa la misma función para retirar handlers desde off o desde la suscripción. Elimina el evento cuando queda vacío.',
+        'Emite recorriendo una copia de los handlers actuales.',
       ],
       explanationEs:
-        'Un Map relaciona cada nombre de evento con un Set de handlers. La copia evita que cambios en suscripciones durante la emisión alteren el recorrido actual.',
+        'El emisor solo guarda nombres con listeners activos. La copia mantiene estable el recorrido si un callback cambia las suscripciones.',
       structures: [
         {
           name: 'Map<string, Set<EventHandler> · events',
@@ -5046,29 +4975,26 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'type EventHandler = (...args: unknown[]) => void;\ninterface Emitter {\n  on(name: string, handler: EventHandler): () => void;\n  off(name: string, handler: EventHandler): void;\n  emit(name: string, ...args: unknown[]): void;\n}\nfunction solve(): Emitter {\n  const events = new Map<string, Set<EventHandler>>();\n  return {\n    on(name: string, handler: EventHandler): () => void {\n      if (!events.has(name))\n        events.set(name, new Set<EventHandler>());\n      events.get(name)!.add(handler);\n      return () => {\n        events.get(name)?.delete(handler);\n      };\n    },\n    off(name: string, handler: EventHandler): void {\n      events.get(name)?.delete(handler);\n    },\n    emit(name: string, ...args: unknown[]): void {\n      for (const handler of [...(events.get(name) ?? [])])\n        handler(...args);\n    },\n  };\n}\n',
+      code: 'type EventHandler = (...args: unknown[]) => void;\n\ninterface Emitter {\n  on(name: string, handler: EventHandler): () => void;\n  off(name: string, handler: EventHandler): void;\n  emit(name: string, ...args: unknown[]): void;\n}\n\nfunction solve(): Emitter {\n  const events = new Map<string, Set<EventHandler>>();\n\n  function off(name: string, handler: EventHandler): void {\n    const handlers = events.get(name);\n    if (handlers?.delete(handler) && handlers.size === 0) {\n      events.delete(name);\n    }\n  }\n\n  return {\n    on(name, handler) {\n      let handlers = events.get(name);\n      if (!handlers) {\n        handlers = new Set();\n        events.set(name, handlers);\n      }\n      handlers.add(handler);\n      return () => off(name, handler);\n    },\n    off,\n    emit(name, ...args) {\n      const handlers = events.get(name);\n      if (!handlers) return;\n      for (const handler of [...handlers]) handler(...args);\n    },\n  };\n}\n',
       steps: [
-        'Use a Set per event and iterate a snapshot so mutation during dispatch has a defined policy.',
-        'Unsubscription must remove the exact listener reference.',
-        'This implementation preserves the specified order and input contract.',
+        'Keep a Set of handlers per event name.',
+        'Use the same removal function from off and the unsubscribe handle. Delete the event entry when its last handler is removed.',
+        'Emit over a snapshot of the current handlers.',
       ],
       time: 'Expected O(1) subscribe/remove; O(h) emit',
       space: 'O(h) registered handlers',
       explanation:
-        'Use a Set per event and iterate a snapshot so mutation during dispatch has a defined policy. Unsubscription must remove the exact listener reference. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'The emitter keeps only names with active listeners. A snapshot gives each emission a stable list while callbacks add or remove subscriptions.',
+      alternatives: [],
       javascriptCode:
-        '/**\n * @typedef {(...args: unknown[]) => void} EventHandler\n */\n/**\n * @typedef {{ on(name: string, handler: EventHandler): () => void; off(name: string, handler: EventHandler): void; emit(name: string, ...args: unknown[]): void }} Emitter\n */\n/**\n * @returns {Emitter}\n */\nfunction solve() {\n  const events = new Map();\n  return {\n    /** @param {string} name\n     * @param {EventHandler} handler\n     * @returns {() => void} */\n    on(name, handler) {\n      if (!events.has(name)) events.set(name, new Set());\n      events.get(name).add(handler);\n      return () => {\n        events.get(name)?.delete(handler);\n      };\n    },\n    /** @param {string} name\n     * @param {EventHandler} handler\n     * @returns {void} */\n    off(name, handler) {\n      events.get(name)?.delete(handler);\n    },\n    /** @param {string} name\n     * @param {unknown[]} args\n     * @returns {void} */\n    emit(name, ...args) {\n      for (const handler of [...(events.get(name) ?? [])])\n        handler(...args);\n    },\n  };\n}\n',
+        '/** @typedef {(...args: unknown[]) => void} EventHandler */\n/**\n * @typedef {{ on(name: string, handler: EventHandler): () => void; off(name: string, handler: EventHandler): void; emit(name: string, ...args: unknown[]): void }} Emitter\n */\n/** @returns {Emitter} */\nfunction solve() {\n  /** @type {Map<string, Set<EventHandler>>} */\n  const events = new Map();\n\n  /**\n   * @param {string} name\n   * @param {EventHandler} handler\n   */\n  function off(name, handler) {\n    const handlers = events.get(name);\n    if (handlers?.delete(handler) && handlers.size === 0) {\n      events.delete(name);\n    }\n  }\n\n  return {\n    on(name, handler) {\n      let handlers = events.get(name);\n      if (!handlers) {\n        handlers = new Set();\n        events.set(name, handlers);\n      }\n      handlers.add(handler);\n      return () => off(name, handler);\n    },\n    off,\n    emit(name, ...args) {\n      const handlers = events.get(name);\n      if (!handlers) return;\n      for (const handler of [...handlers]) handler(...args);\n    },\n  };\n}\n',
       stepsEs: [
-        'Un Map relaciona cada nombre de evento con un Set de handlers.',
-        'on registra un handler y devuelve una función para retirarlo; off lo elimina explícitamente.',
-        'emit usa una copia de los handlers antes de invocarlos.',
-        'La copia evita que cambios en suscripciones durante la emisión alteren el recorrido actual.',
+        'Guarda un Set de handlers por nombre de evento.',
+        'Usa la misma función para retirar handlers desde off o desde la suscripción. Elimina el evento cuando queda vacío.',
+        'Emite recorriendo una copia de los handlers actuales.',
       ],
       explanationEs:
-        'Un Map relaciona cada nombre de evento con un Set de handlers. La copia evita que cambios en suscripciones durante la emisión alteren el recorrido actual.',
+        'El emisor solo guarda nombres con listeners activos. La copia mantiene estable el recorrido si un callback cambia las suscripciones.',
       structures: [
         {
           name: 'Map<string, Set<EventHandler> · events',
@@ -5083,7 +5009,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'How would the contract change for a larger or streaming input?',
     ],
     englishExplanation:
-      'Use a Set per event and iterate a snapshot so mutation during dispatch has a defined policy. Unsubscription must remove the exact listener reference.',
+      'I use a Map of listener Sets and remove empty groups. Each emit walks a snapshot, so subscription changes apply to later emissions.',
     mistakes: [
       'Ignoring the documented output order or mutation contract.',
       'Missing an empty-input or boundary case.',
@@ -5430,7 +5356,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Find the first index equal to target in an ascending sorted array, or -1 when absent.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Keep an inclusive interval and shrink it each iteration. When a match is found, continue left to obtain the first index.',
+      'Devuelve el primer índice de target en un array ordenado de forma ascendente. Si no aparece, devuelve -1.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -5441,9 +5367,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Boundary values and output order.',
     ],
     hints: [
-      'Keep an inclusive interval and shrink it each iteration',
-      'Write down an invariant before changing the data structure.',
-      'Check whether a repeated scan can be replaced by a keyed lookup.',
+      'When the middle value equals the target, a duplicate may still appear earlier.',
+      'Find where the target would be inserted, then check for equality.',
     ],
     starter:
       "function solve(values: number[], target: number): number {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -5521,35 +5446,31 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'function solve(values: number[], target: number): number {\n  let left = 0,\n    right = values.length - 1,\n    result = -1;\n  while (left <= right) {\n    const mid = left + Math.floor((right - left) / 2);\n    if (values[mid] >= target) {\n      if (values[mid] === target) result = mid;\n      right = mid - 1;\n    } else left = mid + 1;\n  }\n  return result;\n}\n',
+      code: 'function solve(values: number[], target: number): number {\n  let left = 0;\n  let right = values.length;\n\n  while (left < right) {\n    const mid = left + Math.floor((right - left) / 2);\n    if (values[mid] < target) left = mid + 1;\n    else right = mid;\n  }\n\n  return values[left] === target ? left : -1;\n}\n',
       steps: [
-        'Keep an inclusive interval and shrink it each iteration.',
-        'When a match is found, continue left to obtain the first index.',
-        'This implementation preserves the specified order and input contract.',
+        'Search for the first index whose value is at least the target.',
+        'Discard the left half only when the midpoint is smaller than the target.',
+        'Check the final index for an exact match.',
       ],
       time: 'O(log n)',
       space: 'O(1)',
       explanation:
-        'Keep an inclusive interval and shrink it each iteration. When a match is found, continue left to obtain the first index. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'Finding the first possible index handles duplicates without storing a separate candidate. The final comparison distinguishes a match from an insertion point.',
+      alternatives: [],
       javascriptCode:
-        '/**\n * @param {number[]} values\n * @param {number} target\n * @returns {number}\n */\nfunction solve(values, target) {\n  let left = 0,\n    right = values.length - 1,\n    result = -1;\n  while (left <= right) {\n    const mid = left + Math.floor((right - left) / 2);\n    if (values[mid] >= target) {\n      if (values[mid] === target) result = mid;\n      right = mid - 1;\n    } else left = mid + 1;\n  }\n  return result;\n}\n',
+        '/**\n * @param {number[]} values\n * @param {number} target\n * @returns {number}\n */\nfunction solve(values, target) {\n  let left = 0;\n  let right = values.length;\n\n  while (left < right) {\n    const mid = left + Math.floor((right - left) / 2);\n    if (values[mid] < target) left = mid + 1;\n    else right = mid;\n  }\n\n  return values[left] === target ? left : -1;\n}\n',
       stepsEs: [
-        'Mantén el intervalo inclusivo [left, right] dentro del array ordenado.',
-        'Calcula mid sin sumar directamente ambos extremos.',
-        'Si values[mid] es mayor o igual al target, mueve right a la izquierda y conserva mid si hubo coincidencia.',
-        'Esta variante sigue buscando a la izquierda para devolver la primera coincidencia; devuelve -1 si no existe.',
+        'Busca el primer índice cuyo valor sea mayor o igual al objetivo.',
+        'Descarta la mitad izquierda solo cuando el punto medio sea menor al objetivo.',
+        'Comprueba si hay una coincidencia exacta en el índice encontrado.',
       ],
       explanationEs:
-        'Mantén el intervalo inclusivo [left, right] dentro del array ordenado. Esta variante sigue buscando a la izquierda para devolver la primera coincidencia; devuelve -1 si no existe.',
+        'Buscar el primer índice posible permite manejar duplicados sin guardar un candidato aparte. La comparación final distingue una coincidencia de un punto de inserción.',
       structures: [
         {
-          name: 'Local values',
-          purpose: 'Uses the input and explicit local state to produce the result.',
-          purposeEs:
-            'Usa la entrada y variables locales para construir el resultado; sigue los pasos descritos abajo.',
+          name: 'Lower bound',
+          purpose: 'The first position whose value is at least the target.',
+          purposeEs: 'La primera posición cuyo valor es mayor o igual al objetivo.',
         },
       ],
     },
@@ -5559,7 +5480,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'How would the contract change for a larger or streaming input?',
     ],
     englishExplanation:
-      'Keep an inclusive interval and shrink it each iteration. When a match is found, continue left to obtain the first index.',
+      'I use binary search to find the first index whose value is at least the target, then check if it is an exact match.',
     mistakes: [
       'Ignoring the documented output order or mutation contract.',
       'Missing an empty-input or boundary case.',
@@ -5591,7 +5512,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Return the length of the longest contiguous substring with no repeated Unicode code points.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. A sliding window never moves its left boundary backward. Last-seen positions let you skip directly past a duplicate.',
+      'Devuelve la longitud del tramo contiguo más largo que no repite puntos de código Unicode.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -5602,9 +5523,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Boundary values and output order.',
     ],
     hints: [
-      'A sliding window never moves its left boundary backward',
-      'Write down an invariant before changing the data structure.',
-      'Check whether a repeated scan can be replaced by a keyed lookup.',
+      'Track the most recent position of each code point.',
+      'Move the left boundary forward only when a repeat is inside the current window.',
     ],
     starter:
       "function solve(text: string): number {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -5688,41 +5608,36 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'function solve(text: string): number {\n  const chars = Array.from(text),\n    last = new Map<string, number>();\n  let left = 0,\n    best = 0;\n  for (let right = 0; right < chars.length; right++) {\n    const previous = last.get(chars[right]);\n    if (previous !== undefined)\n      left = Math.max(left, previous + 1);\n    last.set(chars[right], right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n',
+      code: 'function solve(text: string): number {\n  const last = new Map<string, number>();\n  let left = 0,\n    best = 0;\n  let right = 0;\n  for (const char of text) {\n    const previous = last.get(char);\n    if (previous !== undefined)\n      left = Math.max(left, previous + 1);\n    last.set(char, right);\n    best = Math.max(best, right - left + 1);\n    right++;\n  }\n  return best;\n}\n',
       steps: [
-        'A sliding window never moves its left boundary backward.',
-        'Last-seen positions let you skip directly past a duplicate.',
-        'This implementation preserves the specified order and input contract.',
+        'Iterate over Unicode code points and track their last position.',
+        'Advance the left boundary past repeats inside the current window.',
+        'Update the best length using code-point positions.',
       ],
       time: 'Expected O(n)',
       space: 'O(k) distinct characters',
       explanation:
-        'A sliding window never moves its left boundary backward. Last-seen positions let you skip directly past a duplicate. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'The string iterator visits code points directly. The window stores only the last position of each distinct code point.',
+      alternatives: [],
       javascriptCode:
-        '/**\n * @param {string} text\n * @returns {number}\n */\nfunction solve(text) {\n  const chars = Array.from(text),\n    last = new Map();\n  let left = 0,\n    best = 0;\n  for (let right = 0; right < chars.length; right++) {\n    const previous = last.get(chars[right]);\n    if (previous !== undefined)\n      left = Math.max(left, previous + 1);\n    last.set(chars[right], right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n',
+        '/**\n * @param {string} text\n * @returns {number}\n */\nfunction solve(text) {\n  /** @type {Map<string, number>} */\n  const last = new Map();\n  let left = 0,\n    best = 0;\n  let right = 0;\n  for (const char of text) {\n    const previous = last.get(char);\n    if (previous !== undefined)\n      left = Math.max(left, previous + 1);\n    last.set(char, right);\n    best = Math.max(best, right - left + 1);\n    right++;\n  }\n  return best;\n}\n',
       stepsEs: [
-        'Array.from convierte el texto en puntos de código Unicode.',
-        'Un Map guarda el último índice de cada carácter.',
-        'Si el carácter ya apareció dentro de la ventana, mueve left después de esa posición; Math.max evita retroceder.',
-        'Actualiza la mejor longitud de la ventana sin repeticiones.',
+        'Recorre el texto por puntos de código y registra su última posición.',
+        'Mueve el límite izquierdo cuando el carácter ya está dentro de la ventana.',
+        'Actualiza la longitud máxima usando posiciones en puntos de código.',
       ],
       explanationEs:
-        'Array.from convierte el texto en puntos de código Unicode. Actualiza la mejor longitud de la ventana sin repeticiones.',
+        'El iterador del string recorre los puntos de código directamente. El Map guarda una posición por cada carácter distinto.',
       structures: [
         {
-          name: 'Local values',
-          purpose: 'Uses the input and explicit local state to produce the result.',
-          purposeEs:
-            'Usa la entrada y variables locales para construir el resultado; sigue los pasos descritos abajo.',
+          name: 'String iterator',
+          purpose: 'Visits each Unicode code point in order.',
+          purposeEs: 'Visita cada punto de código Unicode en orden.',
         },
         {
-          name: 'Array.from',
-          purpose: 'Creates an array from an iterable or string code points.',
-          purposeEs:
-            'Crea un array a partir de un iterable o de los puntos de código de un string.',
+          name: 'Map',
+          purpose: "Stores each code point's most recent position for the sliding window.",
+          purposeEs: 'Guarda la última posición de cada punto de código para la ventana deslizante.',
         },
       ],
     },
@@ -5732,7 +5647,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'How would the contract change for a larger or streaming input?',
     ],
     englishExplanation:
-      'A sliding window never moves its left boundary backward. Last-seen positions let you skip directly past a duplicate.',
+      'I iterate directly over Unicode code points and use their last positions to move the sliding window forward.',
     mistakes: [
       'Ignoring the documented output order or mutation contract.',
       'Missing an empty-input or boundary case.',
@@ -5764,7 +5679,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Merge two ascending numeric arrays into a new ascending array. Preserve duplicates and do not mutate inputs.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Two indices merge sorted inputs without sorting again. Append the remaining suffix after one input is exhausted.',
+      'Combina dos arrays numéricos ordenados de forma ascendente en un array nuevo. Conserva los duplicados y deja intactas las entradas.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -5775,9 +5690,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Boundary values and output order.',
     ],
     hints: [
-      'Two indices merge sorted inputs without sorting again',
-      'Write down an invariant before changing the data structure.',
-      'Check whether a repeated scan can be replaced by a keyed lookup.',
+      'Compare the first remaining value of each array.',
+      'Once one input ends, the rest of the other is already sorted.',
     ],
     starter:
       "function solve(a: number[], b: number[]): number[] {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -5867,35 +5781,31 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'function solve(a: number[], b: number[]): number[] {\n  const out: number[] = [];\n  let i = 0,\n    j = 0;\n  while (i < a.length && j < b.length)\n    out.push(a[i] <= b[j] ? a[i++] : b[j++]);\n  return out.concat(a.slice(i), b.slice(j));\n}\n',
+      code: 'function solve(a: number[], b: number[]): number[] {\n  const out: number[] = [];\n  let i = 0,\n    j = 0;\n  while (i < a.length && j < b.length)\n    out.push(a[i] <= b[j] ? a[i++] : b[j++]);\n  while (i < a.length) out.push(a[i++]);\n  while (j < b.length) out.push(b[j++]);\n  return out;\n}\n',
       steps: [
-        'Two indices merge sorted inputs without sorting again.',
-        'Append the remaining suffix after one input is exhausted.',
-        'This implementation preserves the specified order and input contract.',
+        'Compare the current values and append the smaller value to the output.',
+        "Advance that input's index, then append the remaining values directly.",
       ],
       time: 'O(n + m)',
       space: 'O(n + m) output',
       explanation:
-        'Two indices merge sorted inputs without sorting again. Append the remaining suffix after one input is exhausted. This implementation preserves the specified order and input contract.',
+        'Two indices merge both sorted arrays in linear time. The result is the only array allocated.',
       alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
+        'Concatenating and sorting is simpler if the inputs are unsorted, but does extra work for sorted inputs.',
       ],
       javascriptCode:
-        '/**\n * @param {number[]} a\n * @param {number[]} b\n * @returns {number[]}\n */\nfunction solve(a, b) {\n  /** @type {number[]} */\n  const out = [];\n  let i = 0,\n    j = 0;\n  while (i < a.length && j < b.length)\n    out.push(a[i] <= b[j] ? a[i++] : b[j++]);\n  return out.concat(a.slice(i), b.slice(j));\n}\n',
+        '/**\n * @param {number[]} a\n * @param {number[]} b\n * @returns {number[]}\n */\nfunction solve(a, b) {\n  /** @type {number[]} */\n  const out = [];\n  let i = 0,\n    j = 0;\n  while (i < a.length && j < b.length)\n    out.push(a[i] <= b[j] ? a[i++] : b[j++]);\n  while (i < a.length) out.push(a[i++]);\n  while (j < b.length) out.push(b[j++]);\n  return out;\n}\n',
       stepsEs: [
-        'Usa un índice por cada array ordenado.',
-        'Compara los valores actuales y agrega el menor al resultado.',
-        'Avanza solo el índice del valor elegido.',
-        'Cuando se termina un array, agrega el resto del otro sin volver a ordenar.',
+        'Compara los valores actuales y agrega el menor a la salida.',
+        'Avanza ese índice y agrega directamente los valores que queden cuando se termine un array.',
       ],
       explanationEs:
-        'Usa un índice por cada array ordenado. Cuando se termina un array, agrega el resto del otro sin volver a ordenar.',
+        'Dos índices permiten combinar ambos arrays en tiempo lineal. La salida es el único array nuevo.',
       structures: [
         {
-          name: 'Local values',
-          purpose: 'Uses the input and explicit local state to produce the result.',
-          purposeEs:
-            'Usa la entrada y variables locales para construir el resultado; sigue los pasos descritos abajo.',
+          name: 'Two indices',
+          purpose: 'Track the first unmerged value in each sorted array.',
+          purposeEs: 'Indican el primer valor pendiente de cada array ordenado.',
         },
       ],
     },
@@ -5905,7 +5815,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'How would the contract change for a larger or streaming input?',
     ],
     englishExplanation:
-      'Two indices merge sorted inputs without sorting again. Append the remaining suffix after one input is exhausted.',
+      'I merge the two sorted arrays with two indices and append the remaining values directly to the result.',
     mistakes: [
       'Ignoring the documented output order or mutation contract.',
       'Missing an empty-input or boundary case.',
@@ -5936,7 +5846,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     origin: 'complementary',
     description: 'Return a copy with all zeroes moved to the end, preserving nonzero order.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Separate nonzero values without sorting; output padding preserves the original number of entries.',
+      'Devuelve una copia con todos los ceros al final. Conserva el orden de los demás valores.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -5947,9 +5857,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Boundary values and output order.',
     ],
     hints: [
-      'Separate nonzero values without sorting; output padding preserves the original number of entries',
-      'Write down an invariant before changing the data structure.',
-      'Check whether a repeated scan can be replaced by a keyed lookup.',
+      'Nonzero values can go directly into their final positions.',
+      'Use the original length to account for zeros.',
     ],
     starter:
       "function solve(values: number[]): number[] {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -6025,39 +5934,34 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'function solve(values: number[]): number[] {\n  const out = values.filter((n) => n !== 0);\n  return out.concat(Array(values.length - out.length).fill(0));\n}\n',
+      code: 'function solve(values: number[]): number[] {\n  const result = new Array<number>(values.length).fill(0);\n  let write = 0;\n  values.forEach((value) => {\n    if (value !== 0) result[write++] = value;\n  });\n  return result;\n}\n',
       steps: [
-        'Separate nonzero values without sorting; output padding preserves the original number of entries.',
-        'This implementation preserves the specified order and input contract.',
+        'Allocate a result filled with zeros.',
+        'Copy each nonzero value to the next available position.',
       ],
       time: 'O(n)',
       space: 'O(n) output',
       explanation:
-        'Separate nonzero values without sorting; output padding preserves the original number of entries. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'Nonzero values occupy the prefix in their original order. The remaining positions are already zero.',
+      alternatives: [],
       javascriptCode:
-        '/**\n * @param {number[]} values\n * @returns {number[]}\n */\nfunction solve(values) {\n  const out = values.filter((n) => n !== 0);\n  return out.concat(Array(values.length - out.length).fill(0));\n}\n',
+        '/**\n * @param {number[]} values\n * @returns {number[]}\n */\nfunction solve(values) {\n  /** @type {number[]} */\n  const result = new Array(values.length).fill(0);\n  let write = 0;\n  values.forEach((value) => {\n    if (value !== 0) result[write++] = value;\n  });\n  return result;\n}\n',
       stepsEs: [
-        'filter conserva todos los valores distintos de cero en su orden original.',
-        'Calcula cuántos ceros faltan usando la diferencia de longitudes.',
-        'Concatena esa cantidad de ceros al final.',
-        'La función devuelve un nuevo array; no modifica el input.',
+        'Crea un array del mismo tamaño lleno de ceros.',
+        'Copia cada valor distinto de cero a la siguiente posición libre.',
       ],
       explanationEs:
-        'filter conserva todos los valores distintos de cero en su orden original. La función devuelve un nuevo array; no modifica el input.',
+        'Los valores distintos de cero conservan su orden al principio. Las posiciones restantes ya contienen ceros.',
       structures: [
         {
-          name: 'Local values',
-          purpose: 'Uses the input and explicit local state to produce the result.',
-          purposeEs:
-            'Usa la entrada y variables locales para construir el resultado; sigue los pasos descritos abajo.',
+          name: 'Array.fill()',
+          purpose: 'Initializes every position of the result with zero.',
+          purposeEs: 'Inicializa cada posición del resultado con cero.',
         },
         {
-          name: 'filter',
-          purpose: 'Array.filter retains values accepted by a predicate.',
-          purposeEs: 'Array.filter conserva los valores aceptados por un predicado.',
+          name: 'Write index',
+          purpose: 'Marks the next position for a nonzero value.',
+          purposeEs: 'Marca la próxima posición para un valor distinto de cero.',
         },
       ],
     },
@@ -6067,7 +5971,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'How would the contract change for a larger or streaming input?',
     ],
     englishExplanation:
-      'Separate nonzero values without sorting; output padding preserves the original number of entries.',
+      'I fill the output with zeros and copy nonzero values into its prefix in encounter order.',
     mistakes: [
       'Ignoring the documented output order or mutation contract.',
       'Missing an empty-input or boundary case.',
@@ -6259,7 +6163,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Return unique values present in both arrays, ordered by their first appearance in the first array.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Membership and output deduplication need distinct concerns; preserve input order while filtering.',
+      'Devuelve los valores únicos que aparecen en ambos arrays, en el orden de su primera aparición en el primero.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -6270,9 +6174,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Boundary values and output order.',
     ],
     hints: [
-      'Membership and output deduplication need distinct concerns; preserve input order while filtering',
-      'Write down an invariant before changing the data structure.',
-      'Check whether a repeated scan can be replaced by a keyed lookup.',
+      'Use a Set for the values of the second array.',
+      'Think about removing a match after including it to prevent repeats.',
     ],
     starter:
       "function solve(a: number[], b: number[]): number[] {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -6353,38 +6256,29 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'function solve(a: number[], b: number[]): number[] {\n  const allowed = new Set<number>(b),\n    seen = new Set<number>();\n  return a.filter((value) => {\n    if (!allowed.has(value) || seen.has(value)) return false;\n    seen.add(value);\n    return true;\n  });\n}\n',
+      code: 'function solve(a: number[], b: number[]): number[] {\n  const remaining = new Set(b);\n  return a.filter((value) => remaining.delete(value));\n}\n',
       steps: [
-        'Membership and output deduplication need distinct concerns; preserve input order while filtering.',
-        'This implementation preserves the specified order and input contract.',
+        'Put the distinct values of b in a Set.',
+        'Filter a using Set.delete(), which succeeds only for a value still in the Set.',
       ],
       time: 'Expected O(n + m)',
-      space: 'O(n + m)',
+      space: 'O(k) auxiliary for k distinct values in b',
       explanation:
-        'Membership and output deduplication need distinct concerns; preserve input order while filtering. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'Deleting a match consumes it, so the same Set handles membership and uniqueness. Filtering preserves the order in a.',
+      alternatives: [],
       javascriptCode:
-        '/**\n * @param {number[]} a\n * @param {number[]} b\n * @returns {number[]}\n */\nfunction solve(a, b) {\n  const allowed = new Set(b),\n    seen = new Set();\n  return a.filter((value) => {\n    if (!allowed.has(value) || seen.has(value)) return false;\n    seen.add(value);\n    return true;\n  });\n}\n',
+        '/**\n * @param {number[]} a\n * @param {number[]} b\n * @returns {number[]}\n */\nfunction solve(a, b) {\n  const remaining = new Set(b);\n  return a.filter((value) => remaining.delete(value));\n}\n',
       stepsEs: [
-        'Crea un Set con los valores permitidos de b y otro con los ya emitidos.',
-        'Recorre a y acepta un valor si pertenece a b y todavía no se agregó.',
-        'Registra cada valor aceptado para evitar duplicados.',
-        'Devuelve la intersección en el orden de su primera aparición en a.',
+        'Guarda los valores distintos de b en un Set.',
+        'Filtra a usando Set.delete(), que devuelve true si el valor todavía estaba en el Set.',
       ],
       explanationEs:
-        'Crea un Set con los valores permitidos de b y otro con los ya emitidos. Devuelve la intersección en el orden de su primera aparición en a.',
+        'Cada coincidencia se elimina del Set. Así solo pasa la primera aparición de cada valor, en el orden de a.',
       structures: [
         {
-          name: 'Set<number> · allowed',
-          purpose: 'Stores unique values and supports membership checks.',
-          purposeEs: 'Guarda valores únicos y permite consultar si un valor ya existe.',
-        },
-        {
-          name: 'filter',
-          purpose: 'Array.filter retains values accepted by a predicate.',
-          purposeEs: 'Array.filter conserva los valores aceptados por un predicado.',
+          name: 'Set.delete()',
+          purpose: 'Checks and removes an available match in one operation.',
+          purposeEs: 'Comprueba y elimina una coincidencia en una sola operación.',
         },
       ],
     },
@@ -6394,7 +6288,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'How would the contract change for a larger or streaming input?',
     ],
     englishExplanation:
-      'Membership and output deduplication need distinct concerns; preserve input order while filtering.',
+      "I filter the first array in order, consuming each match from a Set of the second array's values.",
     mistakes: [
       'Ignoring the documented output order or mutation contract.',
       'Missing an empty-input or boundary case.',
@@ -6730,7 +6624,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Wait for every input and return ordered fulfilled/rejected outcome objects. Inputs may fulfill or reject with JSON-compatible values.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Convert every rejection into a fulfilled outcome record before collecting ordered results.',
+      'Espera a que termine cada entrada y devuelve, en el orden original, un objeto de resolución o rechazo. Los resultados y los motivos de rechazo pueden ser valores compatibles con JSON.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -6741,9 +6635,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Unexpected rejection or cancellation when the exercise is asynchronous.',
     ],
     hints: [
-      'Convert every rejection into a fulfilled outcome record before collecting ordered results.',
-      'Preserve arguments, ordering and cleanup behavior.',
-      'Test the boundary at exactly the configured delay or concurrency limit.',
+      'Turn each fulfillment or rejection into an outcome record.',
+      'Each outcome can then be collected without losing the input order.',
     ],
     starter:
       "function solve<T>(\n  inputs: (T | PromiseLike<T>)[],\n): Promise<PromiseSettledResult<Awaited<T>>[]> {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -6829,74 +6722,70 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       },
     ],
     basic: {
-      code: "function solve<T>(\n  inputs: (T | PromiseLike<T>)[],\n): Promise<PromiseSettledResult<Awaited<T>>[]> {\n  return Promise.all(\n    inputs.map((input) =>\n      Promise.resolve(input).then(\n        (value): PromiseFulfilledResult<Awaited<T>> => ({\n          status: 'fulfilled',\n          value,\n        }),\n        (reason: unknown): PromiseRejectedResult => ({\n          status: 'rejected',\n          reason,\n        }),\n      ),\n    ),\n  );\n}\n",
+      code: "function solve<T>(\n  inputs: (T | PromiseLike<T>)[],\n): Promise<PromiseSettledResult<Awaited<T>>[]> {\n  return Promise.all(\n    Array.from(inputs, async (input): Promise<PromiseSettledResult<Awaited<T>>> => {\n      try {\n        return { status: 'fulfilled', value: await input };\n      } catch (reason) {\n        return { status: 'rejected', reason };\n      }\n    }),\n  );\n}\n",
       steps: [
-        'Convert every rejection into a fulfilled outcome record before collecting ordered results.',
-        'The direct baseline is useful for comparison; do not assume native APIs are slower.',
+        'Map every input position to an asynchronous outcome.',
+        'Turn a fulfillment or rejection into its corresponding status record.',
+        'Collect the outcomes in input order with Promise.all.',
       ],
       time: 'O(n) bookkeeping; waits for every input',
       space: 'O(n)',
       explanation:
-        'Convert every rejection into a fulfilled outcome record before collecting ordered results. The direct baseline is useful for comparison; do not assume native APIs are slower.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'Each mapped promise fulfills with an outcome record, so Promise.all can await every result. Array.from visits empty slots as undefined values.',
+      alternatives: [],
       javascriptCode:
-        "/**\n * @template T\n * @param {(T | PromiseLike<T>)[]} inputs\n * @returns {Promise<PromiseSettledResult<Awaited<T>>[]>}\n */\nfunction solve(inputs) {\n  return Promise.all(\n    inputs.map((input) =>\n      Promise.resolve(input).then(\n        /** @returns {PromiseFulfilledResult<Awaited<T>>} */\n        (value) => ({\n          status: 'fulfilled',\n          value,\n        }) /** @param {unknown} reason\n         * @returns {PromiseRejectedResult} */,\n        (reason) => ({\n          status: /** @type {'rejected'} */ ('rejected'),\n          reason,\n        }),\n      ),\n    ),\n  );\n}\n",
+        "/**\n * @template T\n * @param {(T | PromiseLike<T>)[]} inputs\n * @returns {Promise<PromiseSettledResult<Awaited<T>>[]>}\n */\nfunction solve(inputs) {\n  return Promise.all(\n    Array.from(\n      inputs,\n      /** @returns {Promise<PromiseSettledResult<Awaited<T>>>} */\n      async (input) => {\n        try {\n          return { status: 'fulfilled', value: await input };\n        } catch (reason) {\n          return { status: 'rejected', reason };\n        }\n      },\n    ),\n  );\n}\n",
       stepsEs: [
-        'Normaliza cada input con Promise.resolve.',
-        'Transforma cada resolución en un objeto con status fulfilled y value.',
-        'Transforma cada rechazo en un objeto con status rejected y reason.',
-        'Promise.all reúne estos resultados ya capturados en el orden original, sin rechazar por el fallo de un input.',
+        'Convierte cada posición de entrada en un resultado asíncrono.',
+        'Devuelve el objeto de estado correspondiente a la resolución o al rechazo.',
+        'Reúne los objetos en el orden original con Promise.all.',
       ],
       explanationEs:
-        'Normaliza cada input con Promise.resolve. Promise.all reúne estos resultados ya capturados en el orden original, sin rechazar por el fallo de un input.',
+        'Cada promesa se cumple con un objeto de estado, incluso si el valor original se rechazó. Array.from trata las posiciones vacías como undefined.',
       structures: [
         {
-          name: 'Promise',
-          purpose: 'Represents asynchronous results and propagates rejection.',
-          purposeEs: 'Representa resultados asíncronos y permite propagar rechazos.',
+          name: 'Array.from()',
+          purpose: 'Creates an outcome promise for each input position.',
+          purposeEs: 'Crea una promesa de resultado para cada posición de entrada.',
         },
         {
-          name: 'map',
-          purpose: 'Array.map applies a callback and preserves the index mapping.',
-          purposeEs: 'Array.map aplica un callback y conserva la correspondencia de índices.',
+          name: 'Promise.all()',
+          purpose: 'Waits for all outcome records and preserves input order.',
+          purposeEs: 'Espera todos los registros de resultado y conserva el orden de entrada.',
         },
       ],
     },
     optimized: {
-      code: "function solve<T>(\n  inputs: (T | PromiseLike<T>)[],\n): Promise<PromiseSettledResult<Awaited<T>>[]> {\n  return Promise.all(\n    inputs.map((input) =>\n      Promise.resolve(input).then(\n        (value): PromiseFulfilledResult<Awaited<T>> => ({\n          status: 'fulfilled',\n          value,\n        }),\n        (reason: unknown): PromiseRejectedResult => ({\n          status: 'rejected',\n          reason,\n        }),\n      ),\n    ),\n  );\n}\n",
+      code: "function solve<T>(\n  inputs: (T | PromiseLike<T>)[],\n): Promise<PromiseSettledResult<Awaited<T>>[]> {\n  return Promise.all(\n    Array.from(inputs, async (input): Promise<PromiseSettledResult<Awaited<T>>> => {\n      try {\n        return { status: 'fulfilled', value: await input };\n      } catch (reason) {\n        return { status: 'rejected', reason };\n      }\n    }),\n  );\n}\n",
       steps: [
-        'Convert every rejection into a fulfilled outcome record before collecting ordered results.',
-        'This implementation preserves the specified order and input contract.',
+        'Map every input position to an asynchronous outcome.',
+        'Turn a fulfillment or rejection into its corresponding status record.',
+        'Collect the outcomes in input order with Promise.all.',
       ],
       time: 'O(n) bookkeeping; waits for every input',
       space: 'O(n)',
       explanation:
-        'Convert every rejection into a fulfilled outcome record before collecting ordered results. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+        'Each mapped promise fulfills with an outcome record, so Promise.all can await every result. Array.from visits empty slots as undefined values.',
+      alternatives: [],
       javascriptCode:
-        "/**\n * @template T\n * @param {(T | PromiseLike<T>)[]} inputs\n * @returns {Promise<PromiseSettledResult<Awaited<T>>[]>}\n */\nfunction solve(inputs) {\n  return Promise.all(\n    inputs.map((input) =>\n      Promise.resolve(input).then(\n        /** @returns {PromiseFulfilledResult<Awaited<T>>} */\n        (value) => ({\n          status: 'fulfilled',\n          value,\n        }) /** @param {unknown} reason\n         * @returns {PromiseRejectedResult} */,\n        (reason) => ({\n          status: /** @type {'rejected'} */ ('rejected'),\n          reason,\n        }),\n      ),\n    ),\n  );\n}\n",
+        "/**\n * @template T\n * @param {(T | PromiseLike<T>)[]} inputs\n * @returns {Promise<PromiseSettledResult<Awaited<T>>[]>}\n */\nfunction solve(inputs) {\n  return Promise.all(\n    Array.from(\n      inputs,\n      /** @returns {Promise<PromiseSettledResult<Awaited<T>>>} */\n      async (input) => {\n        try {\n          return { status: 'fulfilled', value: await input };\n        } catch (reason) {\n          return { status: 'rejected', reason };\n        }\n      },\n    ),\n  );\n}\n",
       stepsEs: [
-        'Normaliza cada input con Promise.resolve.',
-        'Transforma cada resolución en un objeto con status fulfilled y value.',
-        'Transforma cada rechazo en un objeto con status rejected y reason.',
-        'Promise.all reúne estos resultados ya capturados en el orden original, sin rechazar por el fallo de un input.',
+        'Convierte cada posición de entrada en un resultado asíncrono.',
+        'Devuelve el objeto de estado correspondiente a la resolución o al rechazo.',
+        'Reúne los objetos en el orden original con Promise.all.',
       ],
       explanationEs:
-        'Normaliza cada input con Promise.resolve. Promise.all reúne estos resultados ya capturados en el orden original, sin rechazar por el fallo de un input.',
+        'Cada promesa se cumple con un objeto de estado, incluso si el valor original se rechazó. Array.from trata las posiciones vacías como undefined.',
       structures: [
         {
-          name: 'Promise',
-          purpose: 'Represents asynchronous results and propagates rejection.',
-          purposeEs: 'Representa resultados asíncronos y permite propagar rechazos.',
+          name: 'Array.from()',
+          purpose: 'Creates an outcome promise for each input position.',
+          purposeEs: 'Crea una promesa de resultado para cada posición de entrada.',
         },
         {
-          name: 'map',
-          purpose: 'Array.map applies a callback and preserves the index mapping.',
-          purposeEs: 'Array.map aplica un callback y conserva la correspondencia de índices.',
+          name: 'Promise.all()',
+          purpose: 'Waits for all outcome records and preserves input order.',
+          purposeEs: 'Espera todos los registros de resultado y conserva el orden de entrada.',
         },
       ],
     },
@@ -6906,7 +6795,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'How would the contract change for a larger or streaming input?',
     ],
     englishExplanation:
-      'Convert every rejection into a fulfilled outcome record before collecting ordered results.',
+      'I wrap each input in a promise that fulfills with its status, then use Promise.all to collect those records in input order.',
     mistakes: [
       'Ignoring the documented output order or mutation contract.',
       'Missing an empty-input or boundary case.',
@@ -7525,7 +7414,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Build a forest from unique id/parentId records. null parents and missing parents become roots; preserve input order and add children arrays. Inputs contain no cycles.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Create every node first, then attach it in a second pass. This supports parents that appear after their children.',
+      'Construye un bosque a partir de registros con id único y parentId. Los registros sin padre o con un padre ausente son raíces. Conserva el orden de entrada, agrega arrays children y asume que no hay ciclos.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -7536,9 +7425,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Boundary values and output order.',
     ],
     hints: [
-      'Create every node first, then attach it in a second pass',
-      'Write down an invariant before changing the data structure.',
-      'Check whether a repeated scan can be replaced by a keyed lookup.',
+      'Create every node before attaching any child.',
+      'Look up each parent by ID.',
     ],
     starter:
       "interface FlatNode {\n  id: number;\n  parentId: number | null;\n  [key: string]: unknown;\n}\ninterface TreeNode extends FlatNode {\n  children: TreeNode[];\n}\nfunction solve(items: FlatNode[]): TreeNode[] {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -7673,7 +7561,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'interface FlatNode {\n  id: number;\n  parentId: number | null;\n  [key: string]: unknown;\n}\ninterface TreeNode extends FlatNode {\n  children: TreeNode[];\n}\nfunction solve(items: FlatNode[]): TreeNode[] {\n  const nodes = new Map<number, TreeNode>(\n    items.map((item) => [item.id, { ...item, children: [] }]),\n  );\n  const roots: TreeNode[] = [];\n  for (const item of items) {\n    const node = nodes.get(item.id)!;\n    const parent =\n      item.parentId === null\n        ? undefined\n        : nodes.get(item.parentId);\n    if (parent) parent.children.push(node);\n    else roots.push(node);\n  }\n  return roots;\n}\n',
+      code: 'interface FlatNode {\n  id: number;\n  parentId: number | null;\n  [key: string]: unknown;\n}\ninterface TreeNode extends FlatNode {\n  children: TreeNode[];\n}\nfunction solve(items: FlatNode[]): TreeNode[] {\n  const nodes = new Map<number, TreeNode>();\n  for (const item of items) {\n    nodes.set(item.id, { ...item, children: [] });\n  }\n  const roots: TreeNode[] = [];\n  for (const node of nodes.values()) {\n    const parent = node.parentId === null ? undefined : nodes.get(node.parentId);\n    if (parent) parent.children.push(node);\n    else roots.push(node);\n  }\n  return roots;\n}\n',
       steps: [
         'Create every node first, then attach it in a second pass.',
         'This supports parents that appear after their children.',
@@ -7683,11 +7571,9 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       space: 'O(n)',
       explanation:
         'Create every node first, then attach it in a second pass. This supports parents that appear after their children. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+      alternatives: [],
       javascriptCode:
-        '/**\n * @typedef {{ id: number; parentId: number | null; [key: string]: unknown }} FlatNode\n */\n/**\n * @typedef {FlatNode & { children: TreeNode[] }} TreeNode\n */\n/**\n * @param {FlatNode[]} items\n * @returns {TreeNode[]}\n */\nfunction solve(items) {\n  const nodes = new Map(\n    items.map((item) => [item.id, { ...item, children: [] }]),\n  );\n  /** @type {TreeNode[]} */\n  const roots = [];\n  for (const item of items) {\n    const node = nodes.get(item.id);\n    const parent =\n      item.parentId === null\n        ? undefined\n        : nodes.get(item.parentId);\n    if (parent) parent.children.push(node);\n    else roots.push(node);\n  }\n  return roots;\n}\n',
+        '/**\n * @typedef {{ id: number; parentId: number | null; [key: string]: unknown }} FlatNode\n */\n/**\n * @typedef {FlatNode & { children: TreeNode[] }} TreeNode\n */\n/**\n * @param {FlatNode[]} items\n * @returns {TreeNode[]}\n */\nfunction solve(items) {\n  /** @type {Map<number, TreeNode>} */\n  const nodes = new Map();\n  for (const item of items) {\n    nodes.set(item.id, { ...item, children: [] });\n  }\n  /** @type {TreeNode[]} */\n  const roots = [];\n  for (const node of nodes.values()) {\n    const parent = node.parentId === null ? undefined : nodes.get(node.parentId);\n    if (parent) parent.children.push(node);\n    else roots.push(node);\n  }\n  return roots;\n}\n',
       stepsEs: [
         'Crea un nodo nuevo por ID y un array children para cada nodo.',
         'En un segundo recorrido, busca el padre por parentId.',
@@ -7698,14 +7584,9 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Crea un nodo nuevo por ID y un array children para cada nodo. Los dos recorridos permiten que el padre aparezca después del hijo. El contrato excluye ciclos y exige IDs únicos.',
       structures: [
         {
-          name: 'Map<number, TreeNode> · nodes',
-          purpose: 'Finds parent/child nodes by ID without rescanning the input.',
-          purposeEs: 'Localiza nodos por ID sin volver a recorrer toda la entrada.',
-        },
-        {
-          name: 'map',
-          purpose: 'Array.map applies a callback and preserves the index mapping.',
-          purposeEs: 'Array.map aplica un callback y conserva la correspondencia de índices.',
+          name: 'Map',
+          purpose: 'Keeps the nodes in input order and finds their parents by ID.',
+          purposeEs: 'Mantiene los nodos en el orden de entrada y encuentra sus padres por ID.',
         },
       ],
     },
@@ -8265,7 +8146,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     description:
       'Build a debounced search where only the latest query may update the list, with keyboard-friendly result selection.',
     descriptionEs:
-      'Ejercicio guiado de Angular. Edita los archivos, valida en un entorno Angular real y utiliza la lista de aceptación para una autoevaluación honesta.',
+      'Crea un autocompletado con pausa antes de consultar. Solo la búsqueda más reciente puede actualizar la lista y los resultados se pueden seleccionar con teclado.',
     constraints: [
       'This local runner does not compile Angular templates or dependency injection.',
       'Use the external Angular playground or your own Angular 22 project to verify the implementation.',
@@ -8277,17 +8158,16 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Repeated actions and stale asynchronous results.',
     ],
     hints: [
-      'Separate data ownership from presentation.',
-      'Define state transitions and accessible UI behavior before adding styling.',
-      'Use the acceptance checklist and validate the complete files in Angular.',
+      'Cancel the previous request when the query changes, even if the next request has not started.',
+      'Place the debounce delay inside the stream that switchMap cancels.',
     ],
     starter: '// Compose the query stream.\n',
     tests: [],
     basic: {
-      code: "// search.ts\nimport { Component, inject, signal } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport {\n  toObservable,\n  toSignal,\n} from '@angular/core/rxjs-interop';\nimport {\n  catchError,\n  debounceTime,\n  distinctUntilChanged,\n  map,\n  of,\n  startWith,\n  switchMap,\n} from 'rxjs';\ninterface Suggestion {\n  id: string;\n  name: string;\n}\ntype State = {\n  kind: 'idle' | 'loading' | 'ready' | 'error';\n  items: Suggestion[];\n};\n@Component({\n  selector: 'app-root',\n  template: `<label\n      >Search<input [value]=\"query()\" (input)=\"change($event)\"\n    /></label>\n    <p role=\"status\">\n      {{ state().kind }} · {{ state().items.length }} results\n    </p>\n    @if (state().kind === 'error') {\n      <p role=\"alert\">\n        Search failed. Change the query to retry.\n      </p>\n    }\n    <ul>\n      @for (item of state().items; track item.id) {\n        <li>\n          <button (click)=\"selected.set(item.name)\">\n            {{ item.name }}\n          </button>\n        </li>\n      }\n    </ul>\n    <p>Selected: {{ selected() }}</p>`,\n})\nexport class App {\n  private readonly http = inject(HttpClient);\n  readonly query = signal('');\n  readonly selected = signal('');\n  readonly state = toSignal(\n    toObservable(this.query).pipe(\n      debounceTime(250),\n      distinctUntilChanged(),\n      switchMap((query) =>\n        query.trim()\n          ? this.http\n              .get<Suggestion[]>('/api/suggestions', {\n                params: { q: query },\n              })\n              .pipe(\n                map(\n                  (items) =>\n                    ({ kind: 'ready', items }) as State,\n                ),\n                catchError(() =>\n                  of<State>({ kind: 'error', items: [] }),\n                ),\n                startWith<State>({\n                  kind: 'loading',\n                  items: [],\n                }),\n              )\n          : of<State>({ kind: 'idle', items: [] }),\n      ),\n    ),\n    { initialValue: { kind: 'idle', items: [] } as State },\n  );\n  change(event: Event): void {\n    this.query.set((event.target as HTMLInputElement).value);\n  }\n}\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './search';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
+      code: "// search.ts\nimport { Component, inject, signal } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport { toSignal } from '@angular/core/rxjs-interop';\nimport {\n  catchError,\n  distinctUntilChanged,\n  map,\n  of,\n  startWith,\n  Subject,\n  switchMap,\n  timer,\n} from 'rxjs';\ninterface Suggestion {\n  id: string;\n  name: string;\n}\ntype State = {\n  kind: 'idle' | 'loading' | 'ready' | 'error';\n  items: Suggestion[];\n};\n@Component({\n  selector: 'app-root',\n  template: `<label\n      >Search<input (input)=\"change($event)\"\n    /></label>\n    <p role=\"status\">\n      {{ state().kind }} · {{ state().items.length }} results\n    </p>\n    @if (state().kind === 'error') {\n      <p role=\"alert\">\n        Search failed. Change the query to retry.\n      </p>\n    }\n    <ul>\n      @for (item of state().items; track item.id) {\n        <li>\n          <button (click)=\"selected.set(item.name)\">\n            {{ item.name }}\n          </button>\n        </li>\n      }\n    </ul>\n    <p>Selected: {{ selected() }}</p>`,\n})\nexport class App {\n  private readonly http = inject(HttpClient);\n  private readonly queries = new Subject<string>();\n  readonly selected = signal('');\n  readonly state = toSignal(\n    this.queries.pipe(\n      distinctUntilChanged(),\n      switchMap((query) => {\n        if (!query) return of<State>({ kind: 'idle', items: [] });\n\n        return timer(250).pipe(\n          switchMap(() =>\n            this.http.get<Suggestion[]>('/api/suggestions', {\n              params: { q: query },\n            }),\n          ),\n          map((items): State => ({ kind: 'ready', items })),\n          catchError(() => of<State>({ kind: 'error', items: [] })),\n          startWith<State>({ kind: 'loading', items: [] }),\n        );\n      }),\n    ),\n    { initialValue: { kind: 'idle', items: [] } as State },\n  );\n\n  change(event: Event): void {\n    this.queries.next((event.target as HTMLInputElement).value.trim());\n  }\n}\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './search';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
       files: {
         'search.ts':
-          "import { Component, inject, signal } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport {\n  toObservable,\n  toSignal,\n} from '@angular/core/rxjs-interop';\nimport {\n  catchError,\n  debounceTime,\n  distinctUntilChanged,\n  map,\n  of,\n  startWith,\n  switchMap,\n} from 'rxjs';\ninterface Suggestion {\n  id: string;\n  name: string;\n}\ntype State = {\n  kind: 'idle' | 'loading' | 'ready' | 'error';\n  items: Suggestion[];\n};\n@Component({\n  selector: 'app-root',\n  template: `<label\n      >Search<input [value]=\"query()\" (input)=\"change($event)\"\n    /></label>\n    <p role=\"status\">\n      {{ state().kind }} · {{ state().items.length }} results\n    </p>\n    @if (state().kind === 'error') {\n      <p role=\"alert\">\n        Search failed. Change the query to retry.\n      </p>\n    }\n    <ul>\n      @for (item of state().items; track item.id) {\n        <li>\n          <button (click)=\"selected.set(item.name)\">\n            {{ item.name }}\n          </button>\n        </li>\n      }\n    </ul>\n    <p>Selected: {{ selected() }}</p>`,\n})\nexport class App {\n  private readonly http = inject(HttpClient);\n  readonly query = signal('');\n  readonly selected = signal('');\n  readonly state = toSignal(\n    toObservable(this.query).pipe(\n      debounceTime(250),\n      distinctUntilChanged(),\n      switchMap((query) =>\n        query.trim()\n          ? this.http\n              .get<Suggestion[]>('/api/suggestions', {\n                params: { q: query },\n              })\n              .pipe(\n                map(\n                  (items) =>\n                    ({ kind: 'ready', items }) as State,\n                ),\n                catchError(() =>\n                  of<State>({ kind: 'error', items: [] }),\n                ),\n                startWith<State>({\n                  kind: 'loading',\n                  items: [],\n                }),\n              )\n          : of<State>({ kind: 'idle', items: [] }),\n      ),\n    ),\n    { initialValue: { kind: 'idle', items: [] } as State },\n  );\n  change(event: Event): void {\n    this.query.set((event.target as HTMLInputElement).value);\n  }\n}\n",
+          "import { Component, inject, signal } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport { toSignal } from '@angular/core/rxjs-interop';\nimport {\n  catchError,\n  distinctUntilChanged,\n  map,\n  of,\n  startWith,\n  Subject,\n  switchMap,\n  timer,\n} from 'rxjs';\ninterface Suggestion {\n  id: string;\n  name: string;\n}\ntype State = {\n  kind: 'idle' | 'loading' | 'ready' | 'error';\n  items: Suggestion[];\n};\n@Component({\n  selector: 'app-root',\n  template: `<label\n      >Search<input (input)=\"change($event)\"\n    /></label>\n    <p role=\"status\">\n      {{ state().kind }} · {{ state().items.length }} results\n    </p>\n    @if (state().kind === 'error') {\n      <p role=\"alert\">\n        Search failed. Change the query to retry.\n      </p>\n    }\n    <ul>\n      @for (item of state().items; track item.id) {\n        <li>\n          <button (click)=\"selected.set(item.name)\">\n            {{ item.name }}\n          </button>\n        </li>\n      }\n    </ul>\n    <p>Selected: {{ selected() }}</p>`,\n})\nexport class App {\n  private readonly http = inject(HttpClient);\n  private readonly queries = new Subject<string>();\n  readonly selected = signal('');\n  readonly state = toSignal(\n    this.queries.pipe(\n      distinctUntilChanged(),\n      switchMap((query) => {\n        if (!query) return of<State>({ kind: 'idle', items: [] });\n\n        return timer(250).pipe(\n          switchMap(() =>\n            this.http.get<Suggestion[]>('/api/suggestions', {\n              params: { q: query },\n            }),\n          ),\n          map((items): State => ({ kind: 'ready', items })),\n          catchError(() => of<State>({ kind: 'error', items: [] })),\n          startWith<State>({ kind: 'loading', items: [] }),\n        );\n      }),\n    ),\n    { initialValue: { kind: 'idle', items: [] } as State },\n  );\n\n  change(event: Event): void {\n    this.queries.next((event.target as HTMLInputElement).value.trim());\n  }\n}\n",
         'app.config.ts':
           "import { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n",
         'main.ts':
@@ -8296,23 +8176,23 @@ export const CHALLENGES: readonly CodingChallenge[] = [
           'Use an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n',
       },
       steps: [
-        'Typing quickly does not apply a stale query result.',
-        'The query is debounced and consecutive duplicates are ignored.',
-        'Selection works by keyboard and the production error state is explicit.',
+        'Trim input values and ignore consecutive duplicates.',
+        'Switch to a new inner stream immediately, canceling a pending delay or request.',
+        'Wait 250 ms inside the inner stream before requesting results. Clear results immediately for an empty query.',
       ],
       time: 'Depends on the UI/data workload',
       space: 'Depends on retained component state',
       explanation:
-        'Open the files in a compatible Angular environment and verify each acceptance criterion. Local checkboxes are self-assessment, not automated Angular compilation.',
+        'Putting the wait inside switchMap cancels the previous query as soon as the user types, even during the debounce interval. Handling errors inside each query keeps the stream usable after a failure.',
       alternatives: [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
     optimized: {
-      code: "// search.ts\nimport { Component, inject, signal } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport {\n  toObservable,\n  toSignal,\n} from '@angular/core/rxjs-interop';\nimport {\n  catchError,\n  debounceTime,\n  distinctUntilChanged,\n  map,\n  of,\n  startWith,\n  switchMap,\n} from 'rxjs';\ninterface Suggestion {\n  id: string;\n  name: string;\n}\ntype State = {\n  kind: 'idle' | 'loading' | 'ready' | 'error';\n  items: Suggestion[];\n};\n@Component({\n  selector: 'app-root',\n  template: `<label\n      >Search<input [value]=\"query()\" (input)=\"change($event)\"\n    /></label>\n    <p role=\"status\">\n      {{ state().kind }} · {{ state().items.length }} results\n    </p>\n    @if (state().kind === 'error') {\n      <p role=\"alert\">\n        Search failed. Change the query to retry.\n      </p>\n    }\n    <ul>\n      @for (item of state().items; track item.id) {\n        <li>\n          <button (click)=\"selected.set(item.name)\">\n            {{ item.name }}\n          </button>\n        </li>\n      }\n    </ul>\n    <p>Selected: {{ selected() }}</p>`,\n})\nexport class App {\n  private readonly http = inject(HttpClient);\n  readonly query = signal('');\n  readonly selected = signal('');\n  readonly state = toSignal(\n    toObservable(this.query).pipe(\n      debounceTime(250),\n      distinctUntilChanged(),\n      switchMap((query) =>\n        query.trim()\n          ? this.http\n              .get<Suggestion[]>('/api/suggestions', {\n                params: { q: query },\n              })\n              .pipe(\n                map(\n                  (items) =>\n                    ({ kind: 'ready', items }) as State,\n                ),\n                catchError(() =>\n                  of<State>({ kind: 'error', items: [] }),\n                ),\n                startWith<State>({\n                  kind: 'loading',\n                  items: [],\n                }),\n              )\n          : of<State>({ kind: 'idle', items: [] }),\n      ),\n    ),\n    { initialValue: { kind: 'idle', items: [] } as State },\n  );\n  change(event: Event): void {\n    this.query.set((event.target as HTMLInputElement).value);\n  }\n}\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './search';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
+      code: "// search.ts\nimport { Component, inject, signal } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport { toSignal } from '@angular/core/rxjs-interop';\nimport {\n  catchError,\n  distinctUntilChanged,\n  map,\n  of,\n  startWith,\n  Subject,\n  switchMap,\n  timer,\n} from 'rxjs';\ninterface Suggestion {\n  id: string;\n  name: string;\n}\ntype State = {\n  kind: 'idle' | 'loading' | 'ready' | 'error';\n  items: Suggestion[];\n};\n@Component({\n  selector: 'app-root',\n  template: `<label\n      >Search<input (input)=\"change($event)\"\n    /></label>\n    <p role=\"status\">\n      {{ state().kind }} · {{ state().items.length }} results\n    </p>\n    @if (state().kind === 'error') {\n      <p role=\"alert\">\n        Search failed. Change the query to retry.\n      </p>\n    }\n    <ul>\n      @for (item of state().items; track item.id) {\n        <li>\n          <button (click)=\"selected.set(item.name)\">\n            {{ item.name }}\n          </button>\n        </li>\n      }\n    </ul>\n    <p>Selected: {{ selected() }}</p>`,\n})\nexport class App {\n  private readonly http = inject(HttpClient);\n  private readonly queries = new Subject<string>();\n  readonly selected = signal('');\n  readonly state = toSignal(\n    this.queries.pipe(\n      distinctUntilChanged(),\n      switchMap((query) => {\n        if (!query) return of<State>({ kind: 'idle', items: [] });\n\n        return timer(250).pipe(\n          switchMap(() =>\n            this.http.get<Suggestion[]>('/api/suggestions', {\n              params: { q: query },\n            }),\n          ),\n          map((items): State => ({ kind: 'ready', items })),\n          catchError(() => of<State>({ kind: 'error', items: [] })),\n          startWith<State>({ kind: 'loading', items: [] }),\n        );\n      }),\n    ),\n    { initialValue: { kind: 'idle', items: [] } as State },\n  );\n\n  change(event: Event): void {\n    this.queries.next((event.target as HTMLInputElement).value.trim());\n  }\n}\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './search';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
       files: {
         'search.ts':
-          "import { Component, inject, signal } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport {\n  toObservable,\n  toSignal,\n} from '@angular/core/rxjs-interop';\nimport {\n  catchError,\n  debounceTime,\n  distinctUntilChanged,\n  map,\n  of,\n  startWith,\n  switchMap,\n} from 'rxjs';\ninterface Suggestion {\n  id: string;\n  name: string;\n}\ntype State = {\n  kind: 'idle' | 'loading' | 'ready' | 'error';\n  items: Suggestion[];\n};\n@Component({\n  selector: 'app-root',\n  template: `<label\n      >Search<input [value]=\"query()\" (input)=\"change($event)\"\n    /></label>\n    <p role=\"status\">\n      {{ state().kind }} · {{ state().items.length }} results\n    </p>\n    @if (state().kind === 'error') {\n      <p role=\"alert\">\n        Search failed. Change the query to retry.\n      </p>\n    }\n    <ul>\n      @for (item of state().items; track item.id) {\n        <li>\n          <button (click)=\"selected.set(item.name)\">\n            {{ item.name }}\n          </button>\n        </li>\n      }\n    </ul>\n    <p>Selected: {{ selected() }}</p>`,\n})\nexport class App {\n  private readonly http = inject(HttpClient);\n  readonly query = signal('');\n  readonly selected = signal('');\n  readonly state = toSignal(\n    toObservable(this.query).pipe(\n      debounceTime(250),\n      distinctUntilChanged(),\n      switchMap((query) =>\n        query.trim()\n          ? this.http\n              .get<Suggestion[]>('/api/suggestions', {\n                params: { q: query },\n              })\n              .pipe(\n                map(\n                  (items) =>\n                    ({ kind: 'ready', items }) as State,\n                ),\n                catchError(() =>\n                  of<State>({ kind: 'error', items: [] }),\n                ),\n                startWith<State>({\n                  kind: 'loading',\n                  items: [],\n                }),\n              )\n          : of<State>({ kind: 'idle', items: [] }),\n      ),\n    ),\n    { initialValue: { kind: 'idle', items: [] } as State },\n  );\n  change(event: Event): void {\n    this.query.set((event.target as HTMLInputElement).value);\n  }\n}\n",
+          "import { Component, inject, signal } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport { toSignal } from '@angular/core/rxjs-interop';\nimport {\n  catchError,\n  distinctUntilChanged,\n  map,\n  of,\n  startWith,\n  Subject,\n  switchMap,\n  timer,\n} from 'rxjs';\ninterface Suggestion {\n  id: string;\n  name: string;\n}\ntype State = {\n  kind: 'idle' | 'loading' | 'ready' | 'error';\n  items: Suggestion[];\n};\n@Component({\n  selector: 'app-root',\n  template: `<label\n      >Search<input (input)=\"change($event)\"\n    /></label>\n    <p role=\"status\">\n      {{ state().kind }} · {{ state().items.length }} results\n    </p>\n    @if (state().kind === 'error') {\n      <p role=\"alert\">\n        Search failed. Change the query to retry.\n      </p>\n    }\n    <ul>\n      @for (item of state().items; track item.id) {\n        <li>\n          <button (click)=\"selected.set(item.name)\">\n            {{ item.name }}\n          </button>\n        </li>\n      }\n    </ul>\n    <p>Selected: {{ selected() }}</p>`,\n})\nexport class App {\n  private readonly http = inject(HttpClient);\n  private readonly queries = new Subject<string>();\n  readonly selected = signal('');\n  readonly state = toSignal(\n    this.queries.pipe(\n      distinctUntilChanged(),\n      switchMap((query) => {\n        if (!query) return of<State>({ kind: 'idle', items: [] });\n\n        return timer(250).pipe(\n          switchMap(() =>\n            this.http.get<Suggestion[]>('/api/suggestions', {\n              params: { q: query },\n            }),\n          ),\n          map((items): State => ({ kind: 'ready', items })),\n          catchError(() => of<State>({ kind: 'error', items: [] })),\n          startWith<State>({ kind: 'loading', items: [] }),\n        );\n      }),\n    ),\n    { initialValue: { kind: 'idle', items: [] } as State },\n  );\n\n  change(event: Event): void {\n    this.queries.next((event.target as HTMLInputElement).value.trim());\n  }\n}\n",
         'app.config.ts':
           "import { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n",
         'main.ts':
@@ -8321,14 +8201,14 @@ export const CHALLENGES: readonly CodingChallenge[] = [
           'Use an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n',
       },
       steps: [
-        'Typing quickly does not apply a stale query result.',
-        'The query is debounced and consecutive duplicates are ignored.',
-        'Selection works by keyboard and the production error state is explicit.',
+        'Trim input values and ignore consecutive duplicates.',
+        'Switch to a new inner stream immediately, canceling a pending delay or request.',
+        'Wait 250 ms inside the inner stream before requesting results. Clear results immediately for an empty query.',
       ],
       time: 'Depends on the UI/data workload',
       space: 'Depends on retained component state',
       explanation:
-        'Open the files in a compatible Angular environment and verify each acceptance criterion. Local checkboxes are self-assessment, not automated Angular compilation.',
+        'Putting the wait inside switchMap cancels the previous query as soon as the user types, even during the debounce interval. Handling errors inside each query keeps the stream usable after a failure.',
       alternatives: [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
@@ -8350,7 +8230,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Which failures require server-side enforcement?',
     ],
     englishExplanation:
-      'Build a debounced search where only the latest query may update the list, with keyboard-friendly result selection. I would validate the actual component in an Angular environment and distinguish automated results from manual acceptance checks.',
+      'I cancel the previous delay or request as soon as the normalized query changes. Only the newest query can publish its results, and per-request error handling keeps the input usable.',
     mistakes: [
       'Claiming a component compiled without an Angular compiler.',
       'Skipping teardown, errors or keyboard behavior.',
@@ -10239,7 +10119,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
     origin: 'common-interview',
     description: 'Group records by a key whose values are strings. Keep item order within groups.',
     descriptionEs:
-      'Implementa la función indicada, explica tu razonamiento en inglés y verifica ejemplos y casos límite. Constrain key values to strings and preserve T inside each grouped array. Runtime validation is still required for external data.',
+      'Agrupa los registros por una propiedad cuyos valores sean strings. Conserva el orden de los elementos de cada grupo.',
     constraints: [
       'Inputs satisfy the documented shape. Preserve the input unless the problem explicitly allows mutation.',
       'The solve function must be defined at top level. Return the result rather than printing it.',
@@ -10250,9 +10130,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Boundary values and output order.',
     ],
     hints: [
-      'Constrain key values to strings and preserve T inside each grouped array',
-      'Write down an invariant before changing the data structure.',
-      'Check whether a repeated scan can be replaced by a keyed lookup.',
+      'Constrain the selected property to string values.',
+      'Use a dictionary that accepts arbitrary string keys.',
     ],
     starter:
       "function solve<T extends Record<K, string>, K extends keyof T>(\n  items: T[],\n  key: K,\n): Record<string, T[]> {\n  // Write your solution here.\n  throw new Error('Not implemented');\n}\n",
@@ -10323,7 +10202,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       },
     ],
     basic: {
-      code: 'function solve<T extends Record<K, string>, K extends keyof T>(\n  items: T[],\n  key: K,\n): Record<string, T[]> {\n  const out: Record<string, T[]> = {};\n  for (const item of items) (out[item[key]] ??= []).push(item);\n  return out;\n}\n',
+      code: 'function solve<T extends Record<K, string>, K extends keyof T>(\n  items: T[],\n  key: K,\n): Record<string, T[]> {\n  const out: Record<string, T[]> = Object.create(null);\n  for (const item of items) (out[item[key]] ??= []).push(item);\n  return out;\n}\n',
       steps: [
         'Constrain key values to strings and preserve T inside each grouped array.',
         'Runtime validation is still required for external data.',
@@ -10337,7 +10216,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare the direct implementation and its allocation strategy with the alternative shown here.',
       ],
       javascriptCode:
-        '/**\n * @template {Record<K, string>} T\n * @template {keyof T} K\n * @param {T[]} items\n * @param {K} key\n * @returns {Record<string, T[]>}\n */\nfunction solve(items, key) {\n  /** @type {Record<string, T[]>} */\n  const out = {};\n  for (const item of items) (out[item[key]] ??= []).push(item);\n  return out;\n}\n',
+        '/**\n * @template {Record<K, string>} T\n * @template {keyof T} K\n * @param {T[]} items\n * @param {K} key\n * @returns {Record<string, T[]>}\n */\nfunction solve(items, key) {\n  /** @type {Record<string, T[]>} */\n  const out = Object.create(null);\n  for (const item of items) (out[item[key]] ??= []).push(item);\n  return out;\n}\n',
       stepsEs: [
         'Los constraints aseguran que la propiedad elegida exista y contenga un string.',
         'Crea un diccionario de arrays de T.',
@@ -10354,7 +10233,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       ],
     },
     optimized: {
-      code: 'function solve<T extends Record<K, string>, K extends keyof T>(\n  items: T[],\n  key: K,\n): Record<string, T[]> {\n  const out: Record<string, T[]> = {};\n  for (const item of items) (out[item[key]] ??= []).push(item);\n  return out;\n}\n',
+      code: 'function solve<T extends Record<K, string>, K extends keyof T>(\n  items: T[],\n  key: K,\n): Record<string, T[]> {\n  const out: Record<string, T[]> = Object.create(null);\n  for (const item of items) (out[item[key]] ??= []).push(item);\n  return out;\n}\n',
       steps: [
         'Constrain key values to strings and preserve T inside each grouped array.',
         'Runtime validation is still required for external data.',
@@ -10364,11 +10243,9 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       space: 'O(n) output',
       explanation:
         'Constrain key values to strings and preserve T inside each grouped array. Runtime validation is still required for external data. This implementation preserves the specified order and input contract.',
-      alternatives: [
-        'Compare the direct implementation and its allocation strategy with the alternative shown here.',
-      ],
+      alternatives: [],
       javascriptCode:
-        '/**\n * @template {Record<K, string>} T\n * @template {keyof T} K\n * @param {T[]} items\n * @param {K} key\n * @returns {Record<string, T[]>}\n */\nfunction solve(items, key) {\n  /** @type {Record<string, T[]>} */\n  const out = {};\n  for (const item of items) (out[item[key]] ??= []).push(item);\n  return out;\n}\n',
+        '/**\n * @template {Record<K, string>} T\n * @template {keyof T} K\n * @param {T[]} items\n * @param {K} key\n * @returns {Record<string, T[]>}\n */\nfunction solve(items, key) {\n  /** @type {Record<string, T[]>} */\n  const out = Object.create(null);\n  for (const item of items) (out[item[key]] ??= []).push(item);\n  return out;\n}\n',
       stepsEs: [
         'Los constraints aseguran que la propiedad elegida exista y contenga un string.',
         'Crea un diccionario de arrays de T.',
@@ -10378,9 +10255,14 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Los constraints aseguran que la propiedad elegida exista y contenga un string. Agrega cada item al grupo indicado por item[key]. El tipo de los objetos se conserva.',
       structures: [
         {
-          name: 'Record / object properties',
-          purpose: 'Stores values indexed by property names.',
-          purposeEs: 'Guarda valores asociados a nombres de propiedades.',
+          name: 'Object.create(null)',
+          purpose: 'Creates a dictionary that accepts any string key without inherited entries.',
+          purposeEs: 'Crea un diccionario que acepta cualquier clave de texto sin propiedades heredadas.',
+        },
+        {
+          name: 'Generic key constraint',
+          purpose: 'Preserves the item type and accepts only keys whose values are strings.',
+          purposeEs: 'Conserva el tipo de los elementos y admite claves cuyos valores sean strings.',
         },
       ],
     },
