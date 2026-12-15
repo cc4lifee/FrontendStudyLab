@@ -76,7 +76,7 @@ El contenido es original y distingue práctica habitual de ejercicios complement
 
 ## Validación de esta entrega
 
-Build de producción y typecheck aprobados; **29 pruebas unitarias y 13 pruebas de navegador aprobadas**. Se ejecutaron las **214 versiones de soluciones de referencia (TypeScript y JavaScript)** con los Workers reales y se compilaron los archivos de referencia de **18 ejercicios guiados**. El ejercicio guiado restante es una predicción en Markdown. La comprobación de referencias no ejecuta sus tests ni valida la conectividad de sus APIs. Las capturas de desktop, móvil y tema claro están en `artifacts/`.
+Build de producción y typecheck aprobados; **29 pruebas unitarias y 14 pruebas de navegador aprobadas**. Se ejecutaron las **214 versiones de soluciones de referencia (TypeScript y JavaScript)** con los Workers reales y se compilaron los archivos de referencia de **18 ejercicios guiados**. El ejercicio guiado restante es una predicción en Markdown. La comprobación de referencias no ejecuta sus tests ni valida la conectividad de sus APIs. Las capturas de desktop, móvil y tema claro están en `artifacts/`.
 
 ## Firmas y soluciones de los challenges
 

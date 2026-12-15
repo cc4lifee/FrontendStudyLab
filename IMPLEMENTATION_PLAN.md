@@ -65,3 +65,5 @@ Post-capture layout correction: mobile dashboard hero text now wraps inside the 
 - Passed: all 13 browser checks, including source rendering, wrapping, JSDoc/TypeScript switching and legacy draft migration. The 3 affected checks passed again after the JSDoc correction; all 214 JavaScript/TypeScript reference implementations passed their real Worker cases.
 - Passed: JSDoc checking for 159 JavaScript starters/references/alternatives with checkJs, and reference Angular compilation for 18 guided exercises.
 - Complete: desktop/mobile solution screenshots saved and reviewed.
+
+- Passed: an additional browser regression verifies that mock-interview code resumes with its saved TypeScript language (14 distinct browser checks passed in total). The final production build and app typecheck passed after that compatibility adjustment.
