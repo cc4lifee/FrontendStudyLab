@@ -1,0 +1,75 @@
+.controls {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.controls label {
+  flex: 1;
+  min-width: 160px;
+}
+.cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 32px 0;
+}
+.cell {
+  min-width: 48px;
+  height: 62px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--elevated);
+  transition: background 0.2s;
+}
+.cell small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.current {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.pointer {
+  border-color: var(--warning);
+}
+.explanation {
+  font-size: 16px;
+  min-height: 28px;
+}
+.result,
+.variable {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.variable code {
+  overflow-wrap: anywhere;
+}
+.entries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.code-lines {
+  overflow: auto;
+}
+.code-lines > div {
+  display: flex;
+  gap: 15px;
+  padding: 5px 8px;
+  white-space: pre;
+  font-size: 12px;
+  min-width: max-content;
+}
+.code-lines > div > span {
+  color: var(--muted);
+  width: 20px;
+}
+.code-lines .active {
+  background: var(--primary-soft);
+  border-left: 2px solid var(--primary);
+}

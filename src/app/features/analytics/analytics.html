@@ -1,0 +1,90 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Evidence from your practice</span>
+      <h1>Progress analytics</h1>
+      <p>Verified submissions, self-reported lesson status and actual focus time.</p>
+    </div>
+  </div>
+  <div class="grid four">
+    <div class="card stat">
+      <span>Verified challenges</span><strong>{{ study.completedChallenges().length }}</strong>
+    </div>
+    <div class="card stat">
+      <span>Submission success</span><strong>{{ successRate() }}%</strong
+      ><small>{{ successful() }} / {{ attempts().length }} submitted attempts</small>
+    </div>
+    <div class="card stat">
+      <span>Focus time</span><strong>{{ formatTime(study.totalSeconds()) }}</strong>
+    </div>
+    <div class="card stat">
+      <span>Study streak</span><strong>{{ study.streak() }} days</strong>
+    </div>
+  </div>
+  <div class="grid two">
+    <section class="card">
+      <h2>Lesson progress by technology</h2>
+      <lab-chart [option]="progressChart()" label="Completed lessons by category" />
+    </section>
+    <section class="card">
+      <h2>Recorded focus minutes</h2>
+      @if (study.progress().sessions.length) {
+        <lab-chart [option]="activityChart()" label="Recorded study time by day" />
+      } @else {
+        <div class="empty">
+          <h3>No focus sessions yet</h3>
+          <p>Start the focus timer in the header to record actual time.</p>
+        </div>
+      }
+    </section>
+  </div>
+  <section class="card">
+    <h2>Category breakdown</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Lessons completed</th>
+            <th>Submitted attempts</th>
+            <th>Passed submissions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.category) {
+            <tr>
+              <td>{{ r.category }}</td>
+              <td>{{ r.completed }} / {{ r.total }}</td>
+              <td>{{ r.attempts }}</td>
+              <td>{{ r.passed }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <div class="grid two">
+    <section class="card">
+      <h2>Challenge difficulty</h2>
+      @for (d of difficulty(); track d.name) {
+        <div class="list-row">
+          <strong>{{ d.name }}</strong
+          ><span>{{ d.completed }} / {{ d.total }} verified</span>
+        </div>
+      }
+    </section>
+    <section class="card">
+      <h2>Practice to revisit</h2>
+      @for (c of weak(); track c.id) {
+        <a class="list-row" [routerLink]="['/challenges', c.id]"
+          >{{ c.title }}<span class="badge">{{ c.difficulty }}</span></a
+        >
+      } @empty {
+        <p class="muted">
+          No unresolved submitted failures. Start practicing to identify areas to review.
+        </p>
+      }
+      <a routerLink="/planner">Open your study plan →</a>
+    </section>
+  </div>
+</div>

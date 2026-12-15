@@ -1,0 +1,80 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">A path, not a race</div>
+      <h1>Learning roadmap</h1>
+      <p>
+        Build your foundation, strengthen your reasoning, then practice under interview constraints.
+        Prerequisites are recommendations, not locked doors.
+      </p>
+    </div>
+    <span class="badge badge-primary"
+      >{{ study.completedLessons().length }} / {{ catalogue.lessons.length }} complete</span
+    >
+  </div>
+  <div class="stack">
+    @for (module of modules(); track module.id) {
+      <section class="card">
+        <button
+          class="between"
+          (click)="toggle(module.id)"
+          [attr.aria-expanded]="expanded() === module.id"
+          style="
+            width: 100%;
+            background: transparent;
+            border: 0;
+            color: var(--text);
+            text-align: left;
+            padding: 0;
+          "
+        >
+          <div class="flex">
+            <span class="badge badge-primary" style="min-width: 2rem; justify-content: center">{{
+              module.index + 1
+            }}</span>
+            <div>
+              <h2>{{ module.title }}</h2>
+              <p class="muted" style="font-size: 0.78rem; margin-top: 0.35rem">
+                {{ module.description }}
+              </p>
+            </div>
+          </div>
+          <span
+            class="badge"
+            [class.badge-success]="module.status === 'Completed' || module.status === 'Mastered'"
+            >{{ module.status }}</span
+          >
+        </button>
+        <div class="between" style="margin: 1rem 0 0.6rem; font-size: 0.7rem; color: var(--muted)">
+          <span
+            >{{ module.done }} / {{ module.lessons.length }} lessons ·
+            {{ module.challengeIds.length }} linked exercises · ~{{ module.minutes }} min</span
+          ><span>{{ module.percent }}%</span>
+        </div>
+        <div class="progress-bar"><span [style.width.%]="module.percent"></span></div>
+        @if (expanded() === module.id) {
+          <div class="flex" style="flex-wrap: wrap; margin-top: 1rem">
+            <span class="badge">{{ module.difficulty }}</span>
+            @for (prerequisite of module.prerequisites; track prerequisite) {
+              <span class="badge">Recommended first: {{ prerequisite }}</span>
+            }
+          </div>
+          @for (lesson of module.lessons; track lesson.id) {
+            <a class="list-item" [routerLink]="'/lessons/' + lesson.id"
+              ><lab-icon
+                [name]="
+                  lesson.status === 'Completed' || lesson.status === 'Mastered' ? 'check' : 'book'
+                "
+                [size]="16" />
+              <div class="grow">
+                <h3>{{ lesson.title }}</h3>
+                <p>{{ lesson.minutes }} min · {{ lesson.status }}</p>
+              </div>
+              <lab-icon name="arrow" [size]="14"
+            /></a>
+          }
+        }
+      </section>
+    }
+  </div>
+</div>

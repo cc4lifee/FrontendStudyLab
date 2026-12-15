@@ -1,0 +1,72 @@
+.controls {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.marbles {
+  padding: 24px 0;
+}
+.marble-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: 28px 0;
+}
+.marble-row > strong {
+  width: 60px;
+  font-size: 12px;
+}
+.track {
+  height: 2px;
+  background: var(--border);
+  position: relative;
+  flex: 1;
+}
+.marble {
+  position: absolute;
+  top: -15px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #09090b;
+  font-weight: 700;
+  font-size: 12px;
+}
+.secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px dashed var(--primary);
+}
+.cancel,
+.error {
+  background: var(--error);
+  color: white;
+}
+.event-list {
+  max-height: 350px;
+  overflow: auto;
+}
+.event-list > div {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.event-list code {
+  min-width: 54px;
+  color: var(--primary);
+}
+@media (max-width: 1000px) {
+  .controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .controls {
+    grid-template-columns: 1fr;
+  }
+}

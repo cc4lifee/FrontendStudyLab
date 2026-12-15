@@ -1,0 +1,123 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Remember what matters</div>
+      <h1>Flashcards</h1>
+      <p>
+        Retrieve the answer before you reveal it. Your confidence rating schedules the next review.
+      </p>
+    </div>
+    <span class="badge">{{ done() }} / {{ goal() }} this session</span>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="metric">{{ catalogue.flashcards.length }}</div>
+      <p class="metric-label">Cards generated from real questions</p>
+    </div>
+    <div class="card">
+      <div class="metric">{{ reviewed() }}</div>
+      <p class="metric-label">Cards you've reviewed</p>
+    </div>
+    <div class="card">
+      <div class="metric">{{ due() }}</div>
+      <p class="metric-label">Scheduled reviews due now</p>
+    </div>
+  </div>
+  <div class="toolbar" style="margin-top: 1.5rem">
+    <select
+      aria-label="Flashcard topic"
+      [value]="category()"
+      (change)="category.set(text($event)); done.set(0); flipped.set(false)"
+    >
+      <option value="all">All topics</option>
+      @for (category of categories; track category) {
+        <option [value]="category">{{ category }}</option>
+      }
+    </select>
+  </div>
+  @if (card(); as card) {
+    <button
+      class="flash-card card"
+      [class.flipped]="flipped()"
+      (click)="flipped.set(!flipped())"
+      [attr.aria-pressed]="flipped()"
+      [attr.aria-label]="flipped() ? 'Show question' : 'Reveal flashcard answer'"
+    >
+      <div class="between">
+        <span class="badge badge-primary">{{ card.category }}</span
+        ><lab-icon name="cards" />
+      </div>
+      <div class="flash-content">
+        @if (!flipped()) {
+          <small class="eyebrow">Question</small>
+          <h2>{{ card.front }}</h2>
+        } @else {
+          <small class="eyebrow">Senior answer</small>
+          <p>{{ card.back }}</p>
+        }
+      </div>
+      <small class="muted">{{
+        flipped() ? 'Click to return to the question' : 'Click or press Enter to reveal'
+      }}</small>
+    </button>
+    @if (flipped()) {
+      <div class="ratings">
+        <button class="btn" (click)="rate('Again')">
+          <span class="danger">Again</span><small>10 min</small></button
+        ><button class="btn" (click)="rate('Hard')">
+          <span class="warning">Hard</span><small>Shorter interval</small></button
+        ><button class="btn" (click)="rate('Good')">
+          <span class="primary">Good</span><small>Normal interval</small></button
+        ><button class="btn" (click)="rate('Easy')">
+          <span class="success">Easy</span><small>Longer interval</small>
+        </button>
+      </div>
+    }
+  } @else {
+    <section class="card empty">
+      <lab-icon name="check" [size]="32" />
+      <h2>
+        {{
+          done() >= goal()
+            ? 'Session complete. Nicely practiced.'
+            : 'No cards are due for this filter.'
+        }}
+      </h2>
+      <p>Your review schedule is saved. Ratings are self-assessment, not AI grading.</p>
+      <div class="flex" style="justify-content: center; margin-top: 1rem">
+        <button class="btn" (click)="done.set(0)">Start another session</button
+        ><a class="btn btn-primary" routerLink="/planner">Plan your next step</a>
+      </div>
+    </section>
+  }
+  @if (lastReview(); as review) {
+    <p class="callout" role="status">
+      Next review for your last card: {{ review.due.slice(0, 19).replace('T', ' ') }} UTC.
+    </p>
+  }
+  <section class="card" style="margin-top: 1.5rem">
+    <h2>Recent review history</h2>
+    @for (item of history(); track $index) {
+      <div class="list-row">
+        <div>
+          <strong>{{ item.card }}</strong>
+          <p class="muted small">
+            {{ item.at.slice(0, 19).replace('T', ' ') }} UTC · Next due {{ item.due.slice(0, 10) }}
+          </p>
+        </div>
+        <span class="badge">{{ item.rating }}</span>
+      </div>
+    } @empty {
+      <p class="muted">Flip a card and rate your recall to start a review history.</p>
+    }
+  </section>
+  <details class="card scheduler-notes">
+    <summary>How scheduling works</summary>
+    <p>
+      Again schedules 10 minutes and resets successful repetitions. Hard uses at least one day and a
+      small interval increase. Good uses one day, then three, then multiplies by an ease factor.
+      Easy uses at least four days and increases ease. This is a documented, simple interval
+      scheduler; it is not a full SM-2 implementation.
+    </p>
+  </details>
+</div>

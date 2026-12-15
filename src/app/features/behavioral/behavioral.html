@@ -1,0 +1,87 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Soft skills · STAR</span>
+      <h1>Behavioral interview</h1>
+      <p>Practice clear stories with real situations, actions and evidence.</p>
+    </div>
+    <button class="btn primary" (click)="clear()">New story</button>
+  </div>
+  <div class="grid two">
+    <section class="card">
+      <h2>Interview prompts</h2>
+      @for (q of questions; track q[0]) {
+        <details>
+          <summary>{{ q[0] }}</summary>
+          <p>{{ q[1] }}</p>
+          <p class="muted small">
+            Explain your responsibility, the alternatives you considered, what you did and what you
+            learned.
+          </p>
+        </details>
+      }
+      <h2>Your stories</h2>
+      @for (s of study.progress().stories; track s.id) {
+        <div class="list-row">
+          <button class="text-button" (click)="edit(s)">{{ s.title }}</button
+          ><button class="btn danger" (click)="remove(s.id)">Delete</button>
+        </div>
+      } @empty {
+        <p class="muted">
+          No stories saved yet. Start with an experience you can explain honestly.
+        </p>
+      }
+    </section>
+    <section class="card">
+      <h2>{{ id() ? 'Edit your story' : 'Build your story' }}</h2>
+      <label
+        >Template<select [value]="template()" (change)="template.set(+text($event))">
+          @for (t of templates; track t[0]) {
+            <option [value]="$index">{{ t[0] }}</option>
+          }
+        </select></label
+      ><label>Story title<input [value]="title()" (input)="title.set(text($event))" /></label
+      ><label
+        >Situation<textarea
+          rows="3"
+          [value]="situation()"
+          (input)="situation.set(text($event))"
+          [placeholder]="templates[template()][1]"
+        ></textarea></label
+      ><label
+        >Task<textarea
+          rows="3"
+          [value]="task()"
+          (input)="task.set(text($event))"
+          [placeholder]="templates[template()][2]"
+        ></textarea></label
+      ><label
+        >Action<textarea
+          rows="4"
+          [value]="action()"
+          (input)="action.set(text($event))"
+          [placeholder]="templates[template()][3]"
+        ></textarea></label
+      ><label
+        >Result<textarea
+          rows="3"
+          [value]="result()"
+          (input)="result.set(text($event))"
+          [placeholder]="templates[template()][4]"
+        ></textarea></label
+      ><label
+        >Reflection<textarea
+          rows="2"
+          [value]="reflection()"
+          (input)="reflection.set(text($event))"
+          placeholder="What would you repeat or do differently?"
+        ></textarea></label
+      ><button class="btn primary" (click)="save()">Save STAR story</button>
+      <p role="status">{{ notice() }}</p>
+      <p class="muted small">
+        Use “I” for your own actions and “we” for team outcomes. If a metric was not measured,
+        describe the observed result without fabricating a number.
+      </p>
+    </section>
+  </div>
+</div>

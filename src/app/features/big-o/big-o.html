@@ -1,0 +1,92 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Reason about scale</span>
+      <h1>Big O playground</h1>
+      <p>Compare theoretical growth. These curves are not measured execution times.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <label
+        >Input size n = {{ size()
+        }}<input
+          type="range"
+          min="2"
+          max="512"
+          [value]="size()"
+          (input)="size.set(+text($event))" /></label
+      ><label class="check"
+        ><input
+          type="checkbox"
+          [checked]="logarithmic()"
+          (change)="logarithmic.set(!logarithmic())"
+        />
+        Logarithmic vertical scale</label
+      >
+    </div>
+    <lab-chart [option]="chart()" label="Theoretical complexity comparison" />
+    <p class="small muted">
+      Click a legend item to hide a curve. The constants are illustrative; Big O describes
+      asymptotic upper bounds, not milliseconds. Log scale makes exponential growth readable.
+    </p>
+  </div>
+  <div class="grid three">
+    @for (item of values(); track item.name) {
+      <div class="card">
+        <span class="eyebrow">{{ item.name }}</span>
+        <h2>{{ item.value >= 1000000 ? item.value.toExponential(2) : item.value.toFixed(1) }}</h2>
+        <span class="muted">Theoretical units at n = {{ size() }}</span>
+      </div>
+    }
+  </div>
+  <div class="grid two">
+    <section class="card">
+      <h2>Recognize the pattern</h2>
+      <pre>
+O(1):      return values[0];
+O(log n):  binarySearch(sortedValues, target);
+O(n):      for (const x of values) visit(x);
+O(n log n): comparisonMergeSort(values);
+O(n²):     for each a: for each b: compare(a,b);
+O(2ⁿ):     enumerate every subset of n items;</pre>
+      <p>
+        Space counts additional memory. A linear loop can use O(1) extra space; copying its output
+        requires O(n). Recursive stack frames also count.
+      </p>
+      <p class="muted">
+        Native sort complexity depends on the implementation. Hash table operations are usually
+        described as expected O(1), rather than a universal worst-case guarantee.
+      </p>
+    </section>
+    <section class="card">
+      <h2>Complexity quiz</h2>
+      <pre>{{ quizCode }}</pre>
+      <label
+        >Time complexity<select [value]="answer()" (change)="answer.set(text($event))">
+          <option value="">Choose</option>
+          @for (o of options; track o) {
+            <option>{{ o }}</option>
+          }
+        </select></label
+      ><label
+        >Extra space<select [value]="spaceAnswer()" (change)="spaceAnswer.set(text($event))">
+          <option value="">Choose</option>
+          <option>O(1)</option>
+          <option>O(n)</option>
+          <option>O(n²)</option>
+        </select></label
+      ><button class="btn primary" (click)="checked.set(true)">Check answer</button>
+      @if (checked()) {
+        <p>
+          {{
+            answer() === 'O(n²)' && spaceAnswer() === 'O(1)'
+              ? 'Correct.'
+              : 'Time is O(n²); extra space is O(1).'
+          }}
+          There are n(n−1)/2 pairs, and only a fixed number of counters.
+        </p>
+      }
+    </section>
+  </div>
+</div>

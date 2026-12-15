@@ -1,0 +1,18 @@
+<div #host class="monaco-host" [class.hidden]="error()"></div>
+@if (loading()) {
+  <div class="editor-loading" role="status">
+    <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span
+    ><small>Loading code editor…</small>
+  </div>
+}
+@if (error()) {
+  <div class="editor-fallback">
+    <p role="alert">{{ error() }}</p>
+    <textarea
+      aria-label="Code editor fallback"
+      spellcheck="false"
+      [value]="code()"
+      (input)="code.set(text($event))"
+    ></textarea>
+  </div>
+}

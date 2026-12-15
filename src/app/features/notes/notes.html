@@ -1,0 +1,99 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Personal knowledge base</span>
+      <h1>Study notes</h1>
+      <p>Capture explanations in your own words. Notes and code stay on this device.</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn" (click)="export()" [disabled]="!study.progress().notes.length">
+        Export Markdown</button
+      ><button class="btn primary" (click)="clear()">New note</button>
+    </div>
+  </div>
+  <div class="grid two">
+    <section class="card">
+      <label
+        >Search notes or tags<input
+          [value]="query()"
+          (input)="query.set(text($event))"
+          placeholder="Search your notes…"
+      /></label>
+      @for (n of filtered(); track n.id) {
+        <article class="list-row">
+          <div>
+            <button class="text-button" (click)="edit(n)">{{ n.title }}</button>
+            <p class="muted small">
+              {{ n.tags.join(' · ') }} {{ n.linkedId ? '· ' + n.linkedId : '' }}
+            </p>
+          </div>
+          <button class="btn danger" (click)="remove(n.id)" [attr.aria-label]="'Delete ' + n.title">
+            Delete
+          </button>
+        </article>
+      } @empty {
+        <div class="empty">
+          <h3>No notes yet</h3>
+          <p>Write a lesson summary, an algorithm explanation or an interview reflection.</p>
+        </div>
+      }
+    </section>
+    <section class="card">
+      <h2>{{ id() ? 'Edit note' : 'New note' }}</h2>
+      <label
+        >Title<input maxlength="200" [value]="title()" (input)="title.set(text($event))" /></label
+      ><label
+        >Tags (comma separated)<input [value]="tags()" (input)="tags.set(text($event))" /></label
+      ><label
+        >Associate with<select [value]="linked()" (change)="linked.set(text($event))">
+          <option value="">No association</option>
+          <optgroup label="Lessons">
+            @for (l of catalogue.lessons; track l.id) {
+              <option [value]="l.id">{{ l.title }}</option>
+            }
+          </optgroup>
+          <optgroup label="Challenges">
+            @for (c of catalogue.challenges; track c.id) {
+              <option [value]="c.id">{{ c.title }}</option>
+            }
+          </optgroup>
+        </select></label
+      ><label
+        >Markdown<textarea
+          rows="12"
+          maxlength="100000"
+          [value]="body()"
+          (input)="body.set(text($event))"
+          placeholder="## Key idea&#10;Explain it in your words.&#10;```ts&#10;const example = true;&#10;```"
+        ></textarea>
+      </label>
+      <div class="toolbar">
+        <button class="btn primary" (click)="save()">Save note</button
+        ><button class="btn" (click)="preview.set(!preview())">
+          {{ preview() ? 'Hide preview' : 'Preview' }}
+        </button>
+      </div>
+      <p role="status">{{ notice() }}</p>
+      @if (preview()) {
+        <div class="prose">
+          @for (b of blocks(); track $index) {
+            @switch (b.kind) {
+              @case ('heading') {
+                <h3>{{ b.text }}</h3>
+              }
+              @case ('code') {
+                <pre>{{ b.text }}</pre>
+              }
+              @default {
+                <p>{{ b.text }}</p>
+              }
+            }
+          }
+        </div>
+        <p class="small muted">
+          Preview supports headings, paragraphs and fenced code. HTML is displayed as text.
+        </p>
+      }
+    </section>
+  </div>
+</div>

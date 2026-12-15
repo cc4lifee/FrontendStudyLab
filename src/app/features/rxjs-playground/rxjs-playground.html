@@ -1,0 +1,123 @@
+<div [class.page]="!embedded()">
+  @if (!embedded()) {
+    <div class="page-head">
+      <div>
+        <span class="eyebrow">Reactive programming</span>
+        <h1>RxJS playground</h1>
+        <p>Real RxJS operators, executed on a deterministic virtual clock.</p>
+      </div>
+      <a class="btn" routerLink="/rxjs">Read the RxJS guide</a>
+    </div>
+  }
+  <div class="card">
+    <div class="controls">
+      <label
+        >Operator<select [value]="operator()" (change)="select($event)">
+          @for (op of operators; track op) {
+            <option [value]="op">{{ op }}</option>
+          }
+        </select></label
+      ><label
+        >Emission order (up to 8)<input
+          [value]="values()"
+          (input)="values.set(text($event))" /></label
+      ><label
+        >Source gap (ms)<input
+          type="number"
+          min="0"
+          max="1000"
+          [value]="gap()"
+          (change)="gap.set(number($event, 0, 1000))" /></label
+      ><label
+        >Inner duration (ms)<input
+          type="number"
+          min="1"
+          max="2000"
+          [value]="duration()"
+          (change)="duration.set(number($event, 1, 2000))" /></label
+      ><label
+        >Error on value<input
+          [value]="errorValue()"
+          (input)="errorValue.set(text($event))"
+          placeholder="e.g. B; blank = none"
+      /></label>
+    </div>
+    <p class="callout">{{ labels[operator()] }} Changing the configuration resets playback.</p>
+    <div class="toolbar">
+      <button class="btn primary" (click)="playing() ? pause() : play()">
+        {{ playing() ? 'Pause' : 'Play' }}</button
+      ><button class="btn" (click)="move(-1)" [disabled]="step() === 0">Previous</button
+      ><button class="btn" (click)="move(1)" [disabled]="step() >= trace().length - 1">
+        Next step</button
+      ><button class="btn" (click)="reset()">Reset</button
+      ><span class="muted"
+        >Step {{ step() + 1 }} / {{ trace().length }} · {{ event()?.at }} ms virtual time</span
+      >
+    </div>
+    <div class="marbles">
+      @for (lane of lanes; track lane) {
+        <div class="marble-row">
+          <strong>{{ lane }}</strong>
+          <div class="track" [attr.aria-label]="lane + ' events'">
+            @for (e of visible(); track $index) {
+              @if (e.lane === lane) {
+                <span
+                  class="marble"
+                  [class.cancel]="e.kind === 'cancel'"
+                  [class.error]="e.kind === 'error'"
+                  [class.secondary]="e.kind === 'start'"
+                  [style.left.%]="4 + (e.at / totalTime()) * 90"
+                  [attr.title]="e.at + 'ms: ' + e.description"
+                  >{{ e.kind === 'cancel' ? '×' : e.kind === 'start' ? '↳' : e.value }}</span
+                >
+              }
+            }
+          </div>
+        </div>
+      }
+    </div>
+    <p aria-live="polite">{{ event()?.description }}</p>
+    <p class="muted small">
+      ↳ subscription · × cancellation · | completion · # error. Events at the same time can overlap;
+      the trace below preserves their order.
+    </p>
+  </div>
+  <div class="grid two">
+    <section class="card">
+      <h2>Predict before revealing</h2>
+      <label
+        >Comma-separated result values<input
+          [value]="prediction()"
+          (input)="prediction.set(text($event))"
+          placeholder="A,B,C" /></label
+      ><button class="btn primary" (click)="revealed.set(true)">Check prediction</button>
+      @if (revealed()) {
+        <p [class.success]="prediction().replaceAll(' ', '') === output()">
+          {{
+            prediction().replaceAll(' ', '') === output()
+              ? 'Correct values.'
+              : 'Compare the output and trace.'
+          }}
+          Result: {{ output() || '(no values)' }}.
+          {{ errorValue() ? 'An error may terminate the stream.' : '' }}
+        </p>
+      }
+      <pre>{{ code() }}</pre>
+      <p class="small muted">
+        The visualizer uses the actual RxJS operator and TestScheduler. This code is a teaching
+        equivalent; “Error on value” adds an inner error.
+      </p>
+    </section>
+    <section class="card">
+      <h2>Subscription trace</h2>
+      <div class="event-list">
+        @for (e of visible(); track $index) {
+          <div>
+            <code>{{ e.at }}ms</code><span class="badge">{{ e.lane }}</span
+            ><span>{{ e.description }}</span>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,241 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Practice under interview constraints</span>
+      <h1>Mock interviews</h1>
+      <p>Objective code tests and your own theory rubric. No simulated AI grading.</p>
+    </div>
+    @if (session()) {
+      <button class="btn" (click)="setup()">Back to setup</button>
+    }
+  </div>
+  @if (!session()) {
+    <div class="grid two">
+      <section class="card">
+        <h2>Configure a session</h2>
+        <label
+          >Interview preset<select [value]="preset()" (change)="choose($event)">
+            @for (p of presets; track p.name) {
+              <option [value]="$index">{{ p.name }}</option>
+            }
+          </select></label
+        >
+        @if (preset() === 4) {
+          <p class="callout small">
+            General frontend preparation for your stated interview process. These questions are not
+            verified employer questions.
+          </p>
+        }
+        <div class="grid two">
+          <label
+            >Duration<select [value]="config().minutes" (change)="number($event, 'minutes')">
+              @for (m of durations; track m) {
+                <option [value]="m" [selected]="m === config().minutes">{{ m }} minutes</option>
+              }
+            </select></label
+          ><label
+            >Difficulty<select
+              aria-label="Difficulty"
+              [value]="config().difficulty"
+              (change)="difficulty($event)"
+            >
+              <option>Easy</option>
+              <option>Medium</option>
+              <option>Hard</option>
+            </select></label
+          ><label
+            >Theory questions<input
+              type="number"
+              min="0"
+              max="20"
+              [value]="config().questions"
+              (change)="number($event, 'questions')" /></label
+          ><label
+            >Code challenges<input
+              type="number"
+              min="0"
+              max="5"
+              [value]="config().challenges"
+              (change)="number($event, 'challenges')"
+          /></label>
+        </div>
+        <fieldset>
+          <legend>Categories</legend>
+          <div class="category-checks">
+            @for (c of categories; track c) {
+              <label class="check"
+                ><input
+                  type="checkbox"
+                  [checked]="config().categories.includes(c)"
+                  (change)="category(c)"
+                />{{ c }}</label
+              >
+            }
+          </div>
+        </fieldset>
+        <label class="check"
+          ><input
+            type="checkbox"
+            [checked]="config().englishOnly"
+            (change)="patch({ englishOnly: !config().englishOnly })"
+          />English only</label
+        ><label class="check"
+          ><input
+            type="checkbox"
+            [checked]="config().autocomplete"
+            (change)="patch({ autocomplete: !config().autocomplete })"
+          />Editor autocomplete</label
+        ><label class="check"
+          ><input
+            type="checkbox"
+            [checked]="config().hideHints"
+            (change)="patch({ hideHints: !config().hideHints })"
+          />Hide hints</label
+        >
+        <p class="muted">
+          {{ eligibleQuestions().length }} matching questions ·
+          {{ eligibleChallenges().length }} executable challenges. Selection is capped by
+          availability; full Angular exercises remain in guided practice.
+        </p>
+        <button class="btn primary" (click)="start()">Start interview</button>
+        <p role="status">{{ notice() }}</p>
+      </section>
+      <section class="card">
+        <h2>Previous sessions</h2>
+        @for (s of study.progress().interviews; track s.id) {
+          <div class="list-row">
+            <div>
+              <strong>{{ s.config.name }}</strong>
+              <p class="muted small">
+                {{ s.at.slice(0, 10) }} · {{ formatTime(s.durationSeconds) }} ·
+                {{ s.completed ? 'Completed' : 'Paused / in progress' }}
+              </p>
+            </div>
+            <button class="btn" (click)="open(s)">
+              {{ s.completed ? 'View report' : 'Resume' }}
+            </button>
+          </div>
+        } @empty {
+          <div class="empty">
+            <h3>Your first simulation starts here</h3>
+            <p>
+              Explain assumptions, work through examples and test your solution before optimizing.
+            </p>
+          </div>
+        }
+        <h3>Theory self-rating</h3>
+        <p>
+          1: cannot explain · 2: partial recall · 3: correct basic answer · 4: clear reasoning and
+          example · 5: alternatives, trade-offs and edge cases.
+        </p>
+      </section>
+    </div>
+  } @else if (!session()!.completed) {
+    <section class="card interview-bar">
+      <div>
+        <strong>{{ session()!.config.name }}</strong>
+        <p class="muted">Item {{ index() + 1 }} / {{ items().length }}</p>
+      </div>
+      <span class="timer" [class.error]="remaining() < 60"
+        >{{ formatTime(remaining()) }} remaining</span
+      >
+      <div class="toolbar">
+        <button class="btn" (click)="running() ? pause() : resumeTimer()">
+          {{ running() ? 'Pause' : 'Resume timer' }}</button
+        ><button class="btn danger" (click)="finish()">Finish and report</button>
+      </div>
+    </section>
+    <section class="card">
+      @if (item()?.kind === 'question') {
+        @if (question(); as q) {
+          <span class="badge">{{ q.category }} · {{ q.difficulty }}</span>
+          <h2>{{ q.question }}</h2>
+          @if (!session()!.config.englishOnly) {
+            <p class="muted">{{ q.translation }}</p>
+          }
+          <label
+            >Your answer<textarea
+              rows="12"
+              [value]="answer()"
+              (input)="write($event)"
+              placeholder="State your answer, reasoning, example and trade-offs. Model answers remain hidden during the interview."
+            ></textarea></label
+          ><label
+            >Self-rating (1–5)<select [value]="rating()" (change)="rate($event)">
+              <option value="0">Not rated</option>
+              <option value="1">1 · Cannot explain</option>
+              <option value="2">2 · Partial recall</option>
+              <option value="3">3 · Correct basics</option>
+              <option value="4">4 · Reasoning + example</option>
+              <option value="5">5 · Trade-offs + edge cases</option>
+            </select></label
+          >
+        }
+      } @else if (item(); as item) {
+        <lab-interview-code
+          [id]="item.id"
+          [interviewId]="session()!.id"
+          [autocomplete]="session()!.config.autocomplete"
+          [hideHints]="session()!.config.hideHints"
+          [englishOnly]="session()!.config.englishOnly"
+        />
+      }
+      <div class="toolbar">
+        <button class="btn" (click)="move(-1)" [disabled]="index() === 0">Previous</button
+        ><button class="btn" (click)="skip()">Skip item</button
+        ><button class="btn primary" (click)="move(1)" [disabled]="index() >= items().length - 1">
+          Next item
+        </button>
+      </div>
+    </section>
+  } @else {
+    <section class="card">
+      <span class="eyebrow">Session report</span>
+      <h2>{{ session()!.config.name }}</h2>
+      <div class="grid four">
+        <div class="stat">
+          <span>Answered theory</span
+          ><strong>{{ answered() }} / {{ session()!.config.questions }}</strong>
+        </div>
+        <div class="stat">
+          <span>Code tests across attempts</span><strong>{{ passed() }} / {{ testCount() }}</strong>
+        </div>
+        <div class="stat">
+          <span>Actual timer time</span
+          ><strong>{{ formatTime(session()!.durationSeconds) }}</strong>
+        </div>
+        <div class="stat">
+          <span>Self-rating average</span
+          ><strong>{{ ratings().length ? average().toFixed(1) + '/5' : 'Not rated' }}</strong>
+        </div>
+      </div>
+      <p class="muted">
+        Skipped items: {{ session()!.skipped.length }}. Test totals include repeated attempts; they
+        are not unique challenge completion. Theory scores are self-reported.
+      </p>
+      <h3>Topics to reinforce</h3>
+      <div class="toolbar">
+        @for (c of reinforce(); track c) {
+          <span class="badge">{{ c }}</span>
+        } @empty {
+          <span class="muted">No low-rated or unresolved items recorded.</span>
+        }
+      </div>
+      <p>
+        Review a weak topic, solve one related challenge, explain it in English, then repeat the
+        interview. Unrated answers are suggested for review.
+      </p>
+      <div class="toolbar">
+        <a class="btn primary" routerLink="/planner">Open study plan</a
+        ><a class="btn" routerLink="/challenges">Practice code</a>
+      </div>
+    </section>
+    @for (q of reportQuestions(); track q.id) {
+      <section class="card">
+        <h3>{{ q.question }}</h3>
+        <pre>{{ session()!.answers[q.id] || 'Not answered' }}</pre>
+        <p class="muted">Self-rating: {{ session()!.ratings[q.id] || 'Not rated' }}</p>
+      </section>
+    }
+  }
+</div>

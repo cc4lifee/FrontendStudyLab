@@ -1,0 +1,355 @@
+:host {
+  display: block;
+}
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  min-height: 100vh;
+}
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 30;
+  transition: width 0.18s;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1.3rem 1.1rem 1.4rem;
+  min-height: 5rem;
+}
+.brand-symbol {
+  display: grid;
+  place-items: center;
+  width: 2.05rem;
+  height: 2.05rem;
+  border-radius: 0.55rem;
+  background: var(--primary);
+  color: #09090b;
+  flex-shrink: 0;
+}
+.brand-text {
+  font-size: 0.85rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.brand-text span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.69rem;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.brand-version {
+  font-size: 0.5rem;
+  border: 1px solid var(--border);
+  color: var(--subtle);
+  padding: 0.15rem 0.25rem;
+  border-radius: 0.25rem;
+  margin-left: auto;
+}
+.sidebar-search {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--subtle);
+  border-radius: 0.4rem;
+  padding: 0.6rem 0.65rem;
+  font-size: 0.72rem;
+  margin: 0 0.9rem 0.65rem;
+  white-space: nowrap;
+}
+.sidebar-search kbd {
+  margin-left: auto;
+}
+nav {
+  flex: 1;
+  overflow: auto;
+  padding: 0.15rem 0.7rem 1rem;
+}
+.nav-group {
+  margin-top: 1.05rem;
+}
+.nav-heading {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 0.56rem;
+  font-weight: 650;
+  color: var(--subtle);
+  padding: 0 0.55rem 0.45rem;
+}
+nav a {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 450;
+  padding: 0.52rem 0.6rem;
+  border-radius: 0.4rem;
+  margin: 0.1rem 0;
+  min-height: 2.1rem;
+  white-space: nowrap;
+}
+nav a:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+nav a.active {
+  background: var(--primary-dim);
+  color: var(--primary);
+  font-weight: 550;
+}
+.sidebar-bottom {
+  border-top: 1px solid var(--border);
+  padding: 1rem 0.85rem;
+}
+.local-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.56rem;
+  color: var(--subtle);
+  margin-bottom: 0.8rem;
+}
+.local-pill > span:first-child {
+  height: 0.3rem;
+  width: 0.3rem;
+  background: var(--success);
+  border-radius: 50%;
+}
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.profile > div {
+  flex: 1;
+  min-width: 0;
+}
+.profile strong {
+  display: block;
+  font-size: 0.64rem;
+  font-weight: 550;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.profile small {
+  display: block;
+  font-size: 0.56rem;
+  color: var(--subtle);
+  margin-top: 0.2rem;
+}
+.avatar {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 0.55rem;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 650;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.avatar.small {
+  width: 1.7rem;
+  height: 1.7rem;
+  font-size: 0.55rem;
+}
+.workspace {
+  grid-column: 2;
+  min-width: 0;
+}
+.topbar {
+  height: 4.3rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 20;
+}
+.breadcrumb {
+  font-size: 0.72rem;
+  color: var(--subtle);
+  display: flex;
+  gap: 0.8rem;
+}
+.breadcrumb strong {
+  color: var(--text);
+  font-weight: 450;
+}
+.focus-button {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  border-radius: 0.4rem;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.65rem;
+}
+.focus-button.running {
+  border-color: #818cf860;
+  color: var(--primary);
+  background: var(--primary-dim);
+}
+.header-divider {
+  width: 1px;
+  height: 1.15rem;
+  background: var(--border);
+  margin: 0 0.3rem;
+}
+.collapsed {
+  --sidebar: 4.4rem;
+}
+.collapsed .brand {
+  padding: 1.3rem 1.15rem;
+}
+.collapsed .brand-text,
+.collapsed .brand-version,
+.collapsed nav a span,
+.collapsed .nav-heading,
+.collapsed .sidebar-search span,
+.collapsed .sidebar-search kbd,
+.collapsed .profile > div,
+.collapsed .profile button,
+.collapsed .local-label {
+  display: none;
+}
+.collapsed .sidebar-search {
+  padding: 0.55rem;
+  justify-content: center;
+  margin: 0.1rem 0.8rem;
+}
+.collapsed nav a {
+  justify-content: center;
+  padding: 0.6rem;
+}
+.collapsed .nav-group {
+  margin-top: 0.6rem;
+}
+.collapsed .sidebar-bottom {
+  padding: 0.8rem 1.15rem;
+}
+.collapsed .local-pill {
+  justify-content: center;
+}
+.mobile-menu {
+  display: none;
+}
+.storage-warning {
+  background: #ef444415;
+  color: var(--error);
+  padding: 0.8rem 2rem;
+  font-size: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.skip-link {
+  position: fixed;
+  top: -4rem;
+  left: 1rem;
+  z-index: 100;
+  background: var(--primary);
+  color: var(--bg);
+  padding: 1rem;
+  border-radius: 0.4rem;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+.drawer-backdrop {
+  display: none;
+}
+@media (max-width: 800px) {
+  .app-shell,
+  .collapsed {
+    --sidebar: 15.5rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace {
+    grid-column: 1;
+  }
+  .sidebar {
+    transform: translateX(-100%);
+    width: 15.5rem;
+    transition: transform 0.2s;
+  }
+  .sidebar.mobile-open {
+    transform: none;
+  }
+  .mobile-menu {
+    display: inline-grid;
+  }
+  .desktop-collapse {
+    display: none;
+  }
+  .topbar {
+    padding: 0 1rem;
+    height: 3.7rem;
+  }
+  .breadcrumb {
+    font-size: 0.65rem;
+    gap: 0.4rem;
+  }
+  .breadcrumb > span {
+    display: none;
+  }
+  .focus-button {
+    font-size: 0.6rem;
+  }
+  .drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #0009;
+    border: 0;
+    z-index: 25;
+  }
+  .collapsed .brand-text,
+  .collapsed nav a span,
+  .collapsed .nav-heading,
+  .collapsed .sidebar-search span,
+  .collapsed .profile > div,
+  .collapsed .local-label {
+    display: block;
+  }
+  .collapsed .brand {
+    padding: 1.3rem 1.1rem;
+  }
+  .collapsed nav a {
+    justify-content: flex-start;
+    padding: 0.52rem 0.6rem;
+  }
+  .collapsed .sidebar-search {
+    justify-content: flex-start;
+    margin: 0 0.9rem 0.65rem;
+  }
+  .collapsed .sidebar-bottom {
+    padding: 1rem 0.85rem;
+  }
+  .collapsed .local-pill {
+    justify-content: flex-start;
+  }
+}

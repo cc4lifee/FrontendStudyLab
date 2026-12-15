@@ -1,0 +1,14 @@
+<div class="code-block">
+  <div class="code-header">
+    <span>{{ label() }}</span>
+    <div>
+      <span class="language">{{ language() }}</span
+      ><button type="button" (click)="copy()" [attr.aria-label]="'Copy ' + label()">
+        {{ notice() || 'Copy code' }}
+      </button>
+    </div>
+  </div>
+  <pre
+    [attr.aria-label]="label()"
+  ><code>@for(line of lines();track line.number){<span class="code-line"><span class="line-number" aria-hidden="true">{{line.number}}</span><span class="source">@for(segment of line.segments;track $index){<span [attr.data-token]="segment.kind">{{segment.text}}</span>}</span></span>}</code></pre>
+</div>

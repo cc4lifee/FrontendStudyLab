@@ -1,0 +1,72 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Speak with clarity</span>
+      <h1>Interview English coach</h1>
+      <p>Practice technical explanations, clarification and real experience.</p>
+    </div>
+    <button class="btn" (click)="translation.set(!translation())">
+      {{ translation() ? 'Hide' : 'Show' }} translation
+    </button>
+  </div>
+  <div class="grid two">
+    <section class="card">
+      <h2>Choose a speaking situation</h2>
+      @for (p of phrases; track p[0]) {
+        <button
+          class="list-row text-button"
+          [class.selected]="selected() === $index"
+          (click)="selected.set($index); notice.set('')"
+        >
+          {{ p[0] }}<span>→</span>
+        </button>
+      }
+    </section>
+    <section class="card">
+      <span class="eyebrow">{{ phrase()[0] }}</span>
+      <h2>{{ phrase()[1] }}</h2>
+      @if (translation()) {
+        <p class="muted">{{ phrase()[2] }}</p>
+      }
+      <button class="btn" (click)="speak(phrase()[1])" [disabled]="!available">
+        Listen to phrase
+      </button>
+      <h3>In context</h3>
+      <p>{{ phrase()[3] }}</p>
+      <button class="btn" (click)="speak(phrase()[3])" [disabled]="!available">
+        Listen to example
+      </button>
+      @if (!available) {
+        <p class="muted small">
+          Speech synthesis is unavailable in this browser. All written exercises remain usable.
+        </p>
+      }
+      <h3>Your exercise</h3>
+      <p>{{ phrase()[4] }}</p>
+      <label
+        >Your answer in English<textarea
+          rows="8"
+          [value]="response()"
+          (input)="response.set(text($event))"
+        ></textarea>
+      </label>
+      <div class="toolbar">
+        <button class="btn primary" (click)="save()">Save response</button
+        ><button
+          class="btn"
+          (click)="speak(response())"
+          [disabled]="!available || !response().trim()"
+        >
+          Listen to my response
+        </button>
+      </div>
+      <p role="status">{{ notice() }}</p>
+      <h3>Self-review checklist</h3>
+      <p>
+        Did I answer the question directly? Did I state assumptions? Did I explain why, with a
+        concrete example? Did I distinguish my responsibility from the team’s? Can I shorten the
+        answer without losing the point?
+      </p>
+    </section>
+  </div>
+</div>

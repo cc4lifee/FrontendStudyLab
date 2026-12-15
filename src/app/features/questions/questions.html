@@ -1,0 +1,147 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Practice your explanation</div>
+      <h1>Interview questions</h1>
+      <p>
+        Original questions, short answers and senior-level trade-offs. Practice speaking before you
+        reveal the answer.
+      </p>
+    </div>
+    <span class="badge badge-primary">{{ catalogue.questions.length }} questions</span>
+  </div>
+  <div class="toolbar">
+    <input
+      aria-label="Search interview questions"
+      placeholder="Search concepts or questions…"
+      [value]="query()"
+      (input)="query.set(text($event)); limit.set(20)"
+    /><select
+      aria-label="Question category"
+      [value]="category()"
+      (change)="category.set(text($event)); limit.set(20)"
+    >
+      <option value="all">All categories</option>
+      @for (category of categories; track category) {
+        <option [value]="category" [selected]="category === this.category()">{{ category }}</option>
+      }</select
+    ><select
+      aria-label="Question difficulty"
+      [value]="difficulty()"
+      (change)="difficulty.set(text($event))"
+    >
+      <option value="all">All difficulties</option>
+      <option>Easy</option>
+      <option>Medium</option>
+      <option>Hard</option></select
+    ><select
+      aria-label="Question priority"
+      [value]="priority()"
+      (change)="priority.set(text($event))"
+    >
+      <option value="all">All priorities</option>
+      <option>High</option>
+      <option>Normal</option></select
+    ><select aria-label="Question status" [value]="status()" (change)="status.set(text($event))">
+      <option value="all">All states</option>
+      <option>Unseen</option>
+      <option>Practiced</option>
+      <option>Needs review</option>
+      <option>Confident</option></select
+    ><button class="btn" (click)="onlySaved.set(!onlySaved())" [attr.aria-pressed]="onlySaved()">
+      <lab-icon name="bookmark" [size]="15" /> Saved
+    </button>
+  </div>
+  <div class="stack">
+    @for (question of visible(); track question.id) {
+      <article class="card">
+        <div class="between">
+          <div class="flex">
+            <span class="badge badge-primary">{{ question.category }}</span
+            ><span class="badge">{{ question.difficulty }}</span
+            ><span class="badge">{{ question.status }}</span>
+          </div>
+          <button
+            class="icon-btn"
+            (click)="study.bookmark(question.id, 'question')"
+            [attr.aria-pressed]="question.bookmarked"
+            aria-label="Bookmark question"
+          >
+            <lab-icon name="bookmark" />
+          </button>
+        </div>
+        <h2 style="line-height: 1.6; margin: 1rem 0">{{ question.question }}</h2>
+        <div class="flex">
+          <button
+            class="btn btn-sm"
+            (click)="toggle(question.id)"
+            [attr.aria-expanded]="expanded() === question.id"
+          >
+            {{ expanded() === question.id ? 'Hide answer' : 'Reveal answer' }}</button
+          ><button
+            class="btn btn-sm btn-ghost"
+            (click)="study.setQuestionStatus(question.id, 'Practiced')"
+          >
+            Mark practiced</button
+          ><button
+            class="btn btn-sm btn-ghost"
+            (click)="study.setQuestionStatus(question.id, 'Needs review')"
+          >
+            Needs review
+          </button>
+        </div>
+        @if (expanded() === question.id) {
+          <div class="prose">
+            <h3>Short answer</h3>
+            <p>{{ question.shortAnswer }}</p>
+            <h3>Senior answer</h3>
+            <div class="info-box">{{ question.seniorAnswer }}</div>
+            <h3>Understand it in Spanish</h3>
+            <p>{{ question.explanation }}</p>
+            <pre><code>{{question.code}}</code></pre>
+            <h3>Follow-up questions</h3>
+            <ul>
+              @for (followUp of question.followUps; track followUp) {
+                <li>{{ followUp }}</li>
+              }
+            </ul>
+            <h3>Common mistakes</h3>
+            <ul>
+              @for (mistake of question.mistakes; track mistake) {
+                <li>{{ mistake }}</li>
+              }
+            </ul>
+            <div class="flex" style="flex-wrap: wrap">
+              <button
+                class="btn btn-sm"
+                (click)="study.setQuestionStatus(question.id, 'Confident')"
+              >
+                I can explain this confidently
+              </button>
+              @for (reference of question.references; track reference.url) {
+                <a
+                  class="btn btn-sm btn-ghost"
+                  [href]="reference.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Reference <lab-icon name="external" [size]="13"
+                /></a>
+              }
+            </div>
+          </div>
+        }
+      </article>
+    } @empty {
+      <div class="card empty">No questions match these filters.</div>
+    }
+  </div>
+  @if (visible().length < filtered().length) {
+    <button
+      class="btn"
+      style="margin: 1.5rem auto; display: flex"
+      (click)="limit.set(limit() + 20)"
+    >
+      Load 20 more · {{ filtered().length - visible().length }} remaining
+    </button>
+  }
+</div>

@@ -1,0 +1,35 @@
+.category-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.interview-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.timer {
+  font-family: monospace;
+  font-size: 20px;
+}
+.interview-bar p {
+  margin: 3px 0;
+}
+fieldset {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 16px 0;
+}
+legend {
+  color: var(--muted);
+  font-size: 13px;
+}
+lab-interview-code {
+  display: block;
+}
+@media (max-width: 800px) {
+  .interview-bar {
+    flex-wrap: wrap;
+  }
+}

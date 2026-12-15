@@ -1,0 +1,108 @@
+:host {
+  display: block;
+  min-width: 0;
+  margin: 1rem 0;
+}
+.code-block {
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  overflow: hidden;
+  background: var(--bg);
+}
+.code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--elevated);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.code-header > div {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.language {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.58rem;
+}
+.code-header button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 0.3rem;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.65rem;
+}
+pre {
+  padding: 0.8rem 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.78rem;
+  line-height: 1.8;
+  overflow: visible;
+  background: transparent;
+  white-space: pre-wrap;
+  tab-size: 2;
+}
+code {
+  color: var(--text);
+}
+.code-line {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  padding-right: 0.8rem;
+  min-height: 1.8em;
+}
+.line-number {
+  color: var(--subtle);
+  text-align: right;
+  padding-right: 0.8rem;
+  font-size: 0.68rem;
+  user-select: none;
+}
+.source {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+[data-token='keyword'] {
+  color: #a5b4fc;
+}
+[data-token='string'],
+[data-token='regexp'] {
+  color: #86efac;
+}
+[data-token='number'] {
+  color: #fbbf24;
+}
+[data-token='comment'] {
+  color: var(--muted);
+}
+[data-token='type'],
+[data-token='predefined'] {
+  color: #7dd3fc;
+}
+:host-context(html[data-theme='light']) {
+  [data-token='keyword'] {
+    color: #4338ca;
+  }
+  [data-token='string'],
+  [data-token='regexp'] {
+    color: #166534;
+  }
+  [data-token='number'] {
+    color: #92400e;
+  }
+  [data-token='type'],
+  [data-token='predefined'] {
+    color: #0369a1;
+  }
+}

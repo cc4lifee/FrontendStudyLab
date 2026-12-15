@@ -1,0 +1,175 @@
+<div class="page">
+  @if (lesson(); as item) {
+    <a
+      class="back-link"
+      [routerLink]="
+        '/' +
+        (['javascript', 'typescript', 'angular', 'rxjs', 'html-css', 'testing'].includes(
+          item.category
+        )
+          ? item.category
+          : 'roadmap')
+      "
+      ><lab-icon name="left" [size]="15" /> Back to learning</a
+    >
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">{{ item.category }} · {{ item.moduleId }}</div>
+        <h1>{{ item.title }}</h1>
+        <p>{{ item.summary }}</p>
+      </div>
+      <div class="flex">
+        <button
+          class="btn"
+          (click)="study.bookmark(id(), 'lesson')"
+          [attr.aria-pressed]="bookmarked()"
+        >
+          <lab-icon name="bookmark" /> {{ bookmarked() ? 'Saved' : 'Bookmark' }}</button
+        ><span class="badge">{{ item.minutes }} min</span>
+      </div>
+    </div>
+    <div class="grid-2 lesson-columns">
+      <article class="card prose">
+        <h2 style="margin-top: 0">What you'll learn</h2>
+        <ul>
+          @for (goal of item.objectives; track goal) {
+            <li>{{ goal }}</li>
+          }
+        </ul>
+        <h2>Understand the concept</h2>
+        @for (paragraph of settings.settings().spanish ? item.paragraphs : []; track paragraph) {
+          <p>{{ paragraph }}</p>
+        }
+        @for (example of item.examples; track example.title) {
+          <h2>{{ example.title }}</h2>
+          <pre><code>{{example.code}}</code></pre>
+          <p>{{ example.explanation }}</p>
+        }
+        <h2>Use it in a real application</h2>
+        <ul>
+          @for (use of item.useCases; track use) {
+            <li>{{ use }}</li>
+          }
+        </ul>
+        <h2>Common mistakes</h2>
+        <div class="info-box">
+          @for (mistake of item.mistakes; track mistake) {
+            <p>{{ mistake }}</p>
+          }
+        </div>
+        <h2>Senior engineering perspective</h2>
+        @for (practice of item.bestPractices; track practice) {
+          <p>{{ practice }}</p>
+        }
+        <h2>Explain it in English</h2>
+        <h3>{{ item.interviewQuestion }}</h3>
+        <p><strong>Short answer:</strong> {{ item.shortAnswer }}</p>
+        <button class="btn btn-sm" (click)="showSenior.set(!showSenior())">
+          {{ showSenior() ? 'Hide' : 'Show' }} advanced answer
+        </button>
+        @if (showSenior()) {
+          <div class="info-box" style="margin-top: 1rem">{{ item.seniorAnswer }}</div>
+        }
+        <h3>Follow-up questions</h3>
+        <ul>
+          @for (followUp of item.followUps; track followUp) {
+            <li>{{ followUp }}</li>
+          }
+        </ul>
+        <h2>Practice deliberately</h2>
+        <p>{{ item.exercise }}</p>
+        @if (item.quiz[0]; as question) {
+          <h2>Check your understanding</h2>
+          <p>{{ question.question }}</p>
+          <div class="stack">
+            @for (option of question.options; track option; let i = $index) {
+              <label class="flex"
+                ><input
+                  type="radio"
+                  [name]="'quiz-' + item.id"
+                  [checked]="answer() === i"
+                  (change)="answer.set(i); checked.set(false)"
+                />{{ option }}</label
+              >
+            }
+          </div>
+          <button class="btn" style="margin-top: 1rem" (click)="quiz()" [disabled]="answer() < 0">
+            Check answer
+          </button>
+          @if (checked()) {
+            <div class="info-box" role="status" style="margin-top: 1rem">
+              <strong>{{ answer() === question.answer ? 'Correct.' : 'Keep reviewing.' }}</strong>
+              {{ question.explanation }}
+            </div>
+          }
+        }
+        <h2>Official references</h2>
+        <ul>
+          @for (reference of item.references; track reference.url) {
+            <li>
+              <a [href]="reference.url" target="_blank" rel="noopener noreferrer"
+                >{{ reference.label }} <lab-icon name="external" [size]="12"
+              /></a>
+            </li>
+          }
+        </ul>
+      </article>
+      <aside class="stack">
+        <section class="card stack">
+          <h2>Your learning state</h2>
+          <label
+            >Status<select [value]="progress().status" (change)="status($event)">
+              @for (status of statuses; track status) {
+                <option [value]="status" [selected]="status === progress().status">
+                  {{ status }}
+                </option>
+              }
+            </select></label
+          ><button class="btn btn-primary" (click)="complete()">
+            <lab-icon name="check" /> Mark completed</button
+          ><small class="muted"
+            >Mastered is your self-assessment. Quiz results are recorded separately.</small
+          >
+        </section>
+        <section class="card stack">
+          <h2>Personal notes</h2>
+          <textarea
+            aria-label="Personal lesson notes"
+            placeholder="Explain it in your own words. What would you say in an interview?"
+            [value]="note()"
+            (input)="note.set(text($event))"
+          ></textarea
+          ><button class="btn" (click)="saveNote()">Save note</button>
+          @if (notice()) {
+            <small role="status" class="primary">{{ notice() }}</small>
+          }
+        </section>
+        <section class="card">
+          <h2>Related practice</h2>
+          @for (challengeId of item.challengeIds; track challengeId) {
+            <a class="list-item" [routerLink]="'/challenges/' + challengeId"
+              ><lab-icon name="terminal" [size]="15" />
+              <div class="grow">
+                <h3>{{ catalogue.challenge(challengeId)?.title }}</h3>
+              </div>
+              <lab-icon name="arrow" [size]="14"
+            /></a>
+          } @empty {
+            <p class="muted" style="font-size: 0.8rem; margin-top: 0.7rem">
+              Use the practical prompt above or explore the question bank.
+            </p>
+          }
+          <a class="btn btn-sm" routerLink="/questions" style="margin-top: 1rem"
+            >Interview questions</a
+          >
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <section class="card empty">
+      <h1>Lesson not found</h1>
+      <p>Choose a lesson from the roadmap.</p>
+      <a class="btn" routerLink="/roadmap">Open roadmap</a>
+    </section>
+  }
+</div>

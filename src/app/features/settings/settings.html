@@ -1,0 +1,107 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Make it yours</div>
+      <h1>Settings</h1>
+      <p>Your study environment, your rules. Preferences stay on this device.</p>
+    </div>
+  </div>
+  <div class="grid-2">
+    <section class="card stack">
+      <h2>Study profile</h2>
+      <label
+        >Your name<input
+          [value]="preferences.settings().name"
+          (input)="preferences.update({ name: text($event) })"
+          autocomplete="given-name"
+          placeholder="How should we greet you?"
+      /></label>
+      <label
+        >Interview date<input
+          type="date"
+          [value]="preferences.settings().interviewDate"
+          (change)="preferences.update({ interviewDate: text($event) })"
+      /></label>
+      <label
+        >Daily study availability (minutes)<input
+          type="number"
+          min="10"
+          max="240"
+          [value]="preferences.settings().dailyMinutes"
+          (change)="preferences.update({ dailyMinutes: +text($event) })"
+      /></label>
+      <p class="muted" style="font-size: 0.78rem">
+        Your date and availability drive the countdown and study planner.
+      </p>
+    </section>
+    <section class="card stack">
+      <h2>Appearance & editor</h2>
+      <label
+        >Theme<select
+          [value]="preferences.settings().theme"
+          (change)="preferences.update({ theme: text($event) === 'light' ? 'light' : 'dark' })"
+        >
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select></label
+      >
+      <label
+        >Editor font size<input
+          type="number"
+          min="12"
+          max="24"
+          [value]="preferences.settings().fontSize"
+          (change)="preferences.update({ fontSize: +text($event) })"
+      /></label>
+      <label class="flex"
+        ><input
+          type="checkbox"
+          [checked]="preferences.settings().autocomplete"
+          (change)="preferences.update({ autocomplete: checked($event) })"
+        />
+        Enable code autocomplete</label
+      >
+      <label class="flex"
+        ><input
+          type="checkbox"
+          [checked]="preferences.settings().spanish"
+          (change)="preferences.update({ spanish: checked($event) })"
+        />
+        Show Spanish explanations</label
+      >
+      <p class="muted" style="font-size: 0.78rem">
+        Practice without autocomplete to simulate live coding. Interview prompts remain in English.
+      </p>
+    </section>
+  </div>
+  <section class="card stack" style="margin-top: 1rem">
+    <h2>Your data</h2>
+    <p class="muted" style="font-size: 0.85rem">
+      Attempts, notes, reviews and focus sessions are stored in this browser. Export a backup before
+      switching devices or clearing browser data.
+    </p>
+    <div class="flex" style="flex-wrap: wrap">
+      <button class="btn" (click)="export()"><lab-icon name="download" /> Export progress</button
+      ><label class="btn" style="cursor: pointer"
+        ><lab-icon name="plus" /> Import progress<input
+          type="file"
+          accept=".json,application/json"
+          (change)="import($event)"
+          style="display: none"
+          aria-label="Import progress JSON" /></label
+      ><button class="btn" (click)="confirmReset.set(true)">Reset progress</button>
+    </div>
+    @if (confirmReset()) {
+      <div class="error-box">
+        This removes your learning progress, attempts and notes from this browser.
+        <div class="flex" style="margin-top: 0.8rem">
+          <button class="btn" (click)="confirmReset.set(false)">Keep my progress</button
+          ><button class="btn" (click)="reset()">Confirm reset</button>
+        </div>
+      </div>
+    }
+    @if (message()) {
+      <p role="status" class="primary">{{ message() }}</p>
+    }
+  </section>
+</div>

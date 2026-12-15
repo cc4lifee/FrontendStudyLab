@@ -1,0 +1,98 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Senior frontend architecture</span>
+      <h1>Frontend system design</h1>
+      <p>11 original scenarios. Start by clarifying requirements, then justify your decisions.</p>
+    </div>
+    <a class="btn" routerLink="/questions" [queryParams]="{ category: 'architecture' }"
+      >Architecture questions</a
+    >
+  </div>
+  <div class="card">
+    <label
+      >Scenario<select [value]="selected()" (change)="selected.set(text($event)); saved.set(false)">
+        @for (s of scenarios; track s.id) {
+          <option [value]="s.id">{{ s.title }}</option>
+        }
+      </select></label
+    >
+    <h2>{{ scenario().title }}</h2>
+    <div
+      class="architecture"
+      role="img"
+      [attr.aria-label]="'Architecture: accessible views connect to a feature facade, an API adapter and server-authorized data'"
+    >
+      @for (c of scenario().components; track c) {
+        <span class="badge">{{ c }}</span><span aria-hidden="true"> → </span>
+      }
+      <span class="badge">Server-authorized data</span>
+    </div>
+    <p class="muted">
+      The API adapter is an injected boundary. Views depend on a contract, which lets tests and
+      future backends replace the implementation.
+    </p>
+  </div>
+  <div class="grid two">
+    @for (section of sections(); track section[0]) {
+      <section class="card">
+        <h2>{{ section[0] }}</h2>
+        <p>{{ section[1] }}</p>
+      </section>
+    }
+    <section class="card">
+      <h2>Interviewer follow-ups</h2>
+      <ul>
+        @for (q of scenario().questions; track q) {
+          <li>{{ q }}</li>
+        }
+      </ul>
+    </section>
+  </div>
+  <div class="grid two">
+    <section class="card">
+      <h2>Your architecture decision record</h2>
+      <p>
+        Write the context, options, chosen approach and consequences. Use real constraints; do not
+        invent traffic or service targets.
+      </p>
+      <label
+        >Design notes<textarea
+          rows="9"
+          [value]="notes()"
+          (input)="notes.set(text($event))"
+          placeholder="Context / requirements / alternatives / decision / risks"
+        ></textarea></label
+      ><button class="btn primary" (click)="save()">Save decisions</button>
+      @if (saved()) {
+        <span class="success" role="status">Saved locally</span>
+      }
+    </section>
+    <section class="card">
+      <h2>Principles to explain</h2>
+      <p>
+        <strong>Single responsibility:</strong> separate rendering, orchestration and transport so
+        each changes for one reason.
+      </p>
+      <p>
+        <strong>Dependency inversion:</strong> depend on an API/repository interface and inject its
+        implementation.
+      </p>
+      <p>
+        <strong>Clean code:</strong> name domain concepts, bound complexity and make error paths
+        explicit.
+      </p>
+      <p>
+        <strong>Patterns:</strong> facade for orchestration, adapter for integration, strategy for
+        replaceable policies; introduce them when they solve a concrete problem.
+      </p>
+      <p>
+        <strong>Feature architecture:</strong> keep domain behavior together; share stable
+        primitives rather than coupling features through a global utility service.
+      </p>
+      <a href="https://angular.dev/guide/di" target="_blank" rel="noopener noreferrer"
+        >Angular dependency injection documentation ↗</a
+      >
+    </section>
+  </div>
+</div>

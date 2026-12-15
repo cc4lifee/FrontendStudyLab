@@ -1,0 +1,64 @@
+<h2>{{ challenge().title }}</h2>
+<p>{{ challenge().description }}</p>
+@if (!englishOnly()) {
+  <p class="muted">{{ challenge().descriptionEs }}</p>
+}
+<div class="toolbar">
+  <span class="badge">{{ challenge().difficulty }}</span><span class="badge">{{ language() }}</span>
+</div>
+<ul>
+  @for (c of challenge().constraints; track c) {
+    <li>{{ c }}</li>
+  }
+</ul>
+@if (!hideHints()) {
+  <button class="btn" (click)="hint.set(!hint())">{{ hint() ? 'Hide' : 'Show' }} first hint</button>
+  @if (hint()) {
+    <p class="callout">{{ challenge().hints[0] }}</p>
+  }
+}
+<div style="height: 360px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden">
+  <lab-code-editor
+    [code]="code()"
+    (codeChange)="edit($event)"
+    [language]="language()"
+    [autocomplete]="autocomplete()"
+    [theme]="settings.settings().theme"
+    [fontSize]="settings.settings().fontSize"
+    (runRequested)="run()"
+  />
+</div>
+<div class="toolbar">
+  <button class="btn primary" [disabled]="busy()" (click)="run()">
+    {{ busy() ? 'Running…' : 'Run all tests' }}
+  </button>
+  @if (busy()) {
+    <button class="btn" (click)="runner.cancel()">Cancel</button>
+  }
+  <span class="muted small">3s runtime timeout · local study code · solutions hidden</span>
+</div>
+@if (result(); as r) {
+  <p aria-live="polite">{{ r.status }} · {{ r.durationMs.toFixed(1) }}ms</p>
+  @if (r.error) {
+    <p class="error">{{ r.error }}</p>
+  }
+  @for (d of r.diagnostics; track $index) {
+    <pre>{{ d }}</pre>
+  }
+  @for (t of r.results; track t.id) {
+    <details>
+      <summary [class.success]="t.passed" [class.error]="!t.passed">
+        {{ t.passed ? 'Pass' : 'Fail' }} · {{ t.label }}
+      </summary>
+      <p>
+        Expected: <code>{{ pretty(t.expected) }}</code>
+      </p>
+      <p>
+        Actual: <code>{{ pretty(t.actual) }}</code>
+      </p>
+      @if (t.error) {
+        <p>{{ t.error }}</p>
+      }
+    </details>
+  }
+}

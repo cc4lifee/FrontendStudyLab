@@ -1,0 +1,43 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Your saved library</span>
+      <h1>Bookmarks</h1>
+      <p>Return to useful lessons, exercises and questions.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <label>Search<input [value]="query()" (input)="query.set(text($event))" /></label
+      ><label
+        >Type<select [value]="kind()" (change)="kind.set(text($event))">
+          <option value="all">All types</option>
+          <option value="lesson">Lessons</option>
+          <option value="challenge">Challenges</option>
+          <option value="question">Questions</option>
+        </select></label
+      >
+    </div>
+    @for (b of items(); track b.kind + b.id) {
+      <div class="list-row">
+        <div>
+          <span class="badge">{{ b.kind }}</span
+          ><a [routerLink]="b.path" [queryParams]="b.params">{{ b.title }}</a>
+        </div>
+        <button
+          class="btn"
+          (click)="study.bookmark(b.id, b.kind)"
+          [attr.aria-label]="'Remove bookmark ' + b.title"
+        >
+          Remove
+        </button>
+      </div>
+    } @empty {
+      <div class="empty">
+        <h3>No matching bookmarks</h3>
+        <p>Use the bookmark button in a lesson, question or challenge.</p>
+        <a routerLink="/roadmap" class="btn">Explore the roadmap</a>
+      </div>
+    }
+  </div>
+</div>

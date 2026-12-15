@@ -1,0 +1,98 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Think. Code. Explain.</div>
+      <h1>Coding challenges</h1>
+      <p>
+        Practice without a safety net. Real test cases for function exercises; honest, guided
+        acceptance for Angular components.
+      </p>
+    </div>
+    <span class="badge badge-primary"
+      >{{ study.completedChallenges().length }} verified ·
+      {{ study.progress().guidedCompleted.length }} guided reviews</span
+    >
+  </div>
+  <div class="toolbar">
+    <input
+      aria-label="Search challenges"
+      placeholder="Search a challenge or concept…"
+      [value]="query()"
+      (input)="query.set(text($event))"
+    /><select
+      aria-label="Challenge difficulty"
+      [value]="difficulty()"
+      (change)="difficulty.set(text($event))"
+    >
+      <option value="all">All difficulties</option>
+      <option>Easy</option>
+      <option>Medium</option>
+      <option>Hard</option></select
+    ><select
+      aria-label="Challenge category"
+      [value]="category()"
+      (change)="category.set(text($event))"
+    >
+      <option value="all">All categories</option>
+      @for (category of categories; track category) {
+        <option [value]="category">{{ category }}</option>
+      }</select
+    ><select aria-label="Challenge status" [value]="status()" (change)="status.set(text($event))">
+      <option value="all">All progress</option>
+      <option value="complete">Completed / reviewed</option>
+      <option value="pending">Pending</option></select
+    ><button class="btn" [attr.aria-pressed]="onlySaved()" (click)="onlySaved.set(!onlySaved())">
+      <lab-icon name="bookmark" [size]="15" /> Saved
+    </button>
+  </div>
+  <div class="card" style="padding: 0.3rem 1.4rem">
+    @for (challenge of challenges(); track challenge.id) {
+      <div class="list-item">
+        <span
+          class="badge"
+          [class.badge-success]="challenge.complete"
+          [class.badge-primary]="challenge.guidedComplete"
+          ><lab-icon
+            [name]="
+              challenge.complete ? 'check' : challenge.mode === 'guided' ? 'book' : 'terminal'
+            "
+            [size]="18" /></span
+        ><a class="grow" [routerLink]="'/challenges/' + challenge.id"
+          ><h3>{{ challenge.title }}</h3>
+          <p>
+            {{ challenge.category }} · {{ challenge.minutes }} min ·
+            {{
+              challenge.mode === 'guided'
+                ? 'Guided Angular workspace'
+                : 'Executable ' + challenge.language
+            }}
+          </p></a
+        ><span
+          class="badge"
+          [class.badge-success]="challenge.difficulty === 'Easy'"
+          [class.badge-warning]="challenge.difficulty === 'Medium'"
+          >{{ challenge.difficulty }}</span
+        ><small class="muted">{{ challenge.attempts }} attempts</small
+        ><button
+          class="icon-btn"
+          aria-label="Bookmark challenge"
+          [attr.aria-pressed]="challenge.saved"
+          (click)="study.bookmark(challenge.id, 'challenge')"
+        >
+          <lab-icon name="bookmark" [size]="16" /></button
+        ><a
+          class="icon-btn"
+          [routerLink]="'/challenges/' + challenge.id"
+          [attr.aria-label]="'Practice ' + challenge.title"
+          ><lab-icon name="arrow" [size]="17"
+        /></a>
+      </div>
+    } @empty {
+      <div class="empty">No exercises match these filters.</div>
+    }
+  </div>
+  <p class="muted" style="font-size: 0.7rem; margin-top: 1rem">
+    Original common-interview and complementary exercises. No exercise is attributed to Tech
+    Mahindra without verified evidence.
+  </p>
+</div>

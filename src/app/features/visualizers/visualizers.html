@@ -1,0 +1,103 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Understand each operation</span>
+      <h1>Algorithm visualizers</h1>
+      <p>Trace data, pointers and intermediate state. Every step follows the selected algorithm.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="controls">
+      <label
+        >Algorithm<select [value]="mode()" (change)="select($event)">
+          @for (a of algorithms; track a[0]) {
+            <option [value]="a[0]">{{ a[1] }}</option>
+          }
+        </select></label
+      >
+      @if (mode() !== 'event-loop' && mode() !== 'rxjs') {
+        <label>Input<input [value]="raw()" (input)="raw.set(text($event))" /></label>
+      }
+      @if (needsTarget()) {
+        <label
+          >{{ timing() ? 'Wait (ms)' : 'Target'
+          }}<input type="number" [value]="target()" (change)="changeTarget($event)"
+        /></label>
+      }
+      @if (mode() !== 'rxjs') {
+        <label
+          >Step duration<select [value]="speed()" (change)="speedChange($event)">
+            <option value="1400">Slow · 1.4s</option>
+            <option value="700">Normal · 0.7s</option>
+            <option value="200">Fast · 0.2s</option>
+          </select></label
+        >
+      }
+    </div>
+  </div>
+  @if (mode() === 'rxjs') {
+    <lab-rxjs-playground [embedded]="true" />
+  } @else {
+    @if (computation().error) {
+      <p class="callout error" role="alert">{{ computation().error }}</p>
+    } @else {
+      <div class="card">
+        <div class="toolbar">
+          <button class="btn primary" (click)="playing() ? pause() : play()">
+            {{ playing() ? 'Pause' : 'Play' }}</button
+          ><button class="btn" (click)="move(-1)" [disabled]="step() === 0">Previous step</button
+          ><button class="btn" (click)="move(1)" [disabled]="step() >= frames().length - 1">
+            Next step</button
+          ><button class="btn" (click)="reset()">Reset</button
+          ><span class="muted">Step {{ step() + 1 }} / {{ frames().length }}</span>
+        </div>
+        <div class="cells">
+          @for (value of frame()?.array; track $index) {
+            <div
+              class="cell"
+              [class.current]="$index === frame()?.i"
+              [class.pointer]="$index === frame()?.j"
+            >
+              <span>{{ value }}</span
+              ><small>{{ $index }}</small>
+            </div>
+          }
+        </div>
+        <p class="explanation" aria-live="polite">{{ frame()?.description }}</p>
+        <div class="result">
+          <span class="muted">Current result</span><code>{{ json(frame()?.result) }}</code>
+        </div>
+      </div>
+      <div class="grid two">
+        <section class="card">
+          <h2>Execution state</h2>
+          @for (entry of variables(); track entry[0]) {
+            <div class="variable">
+              <code>{{ entry[0] }}</code
+              ><code>{{ json(entry[1]) }}</code>
+            </div>
+          }
+          @if (frame()?.entries?.length) {
+            <h3>Map / Set entries</h3>
+            <div class="entries">
+              @for (entry of frame()?.entries; track entry[0]) {
+                <span class="badge">{{ entry[0] }} → {{ json(entry[1]) }}</span>
+              }
+            </div>
+          }
+        </section>
+        <section class="card">
+          <h2>Code trace</h2>
+          <div class="code-lines">
+            @for (line of lines(); track $index) {
+              <div [class.active]="$index + 1 === frame()?.line">
+                <span>{{ $index + 1 }}</span
+                ><code>{{ line }}</code>
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,127 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Practice around your schedule</span>
+      <h1>Study planner</h1>
+      <p>
+        Prioritize unresolved errors, then unfinished exercises. Time suggestions are estimates.
+      </p>
+    </div>
+  </div>
+  <div class="grid three">
+    <section class="card">
+      <label
+        >Interview date<input
+          type="date"
+          [value]="settings.settings().interviewDate"
+          (change)="date($event)"
+      /></label>
+      <p>
+        {{
+          days() === null
+            ? 'Set a date to plan toward your interview.'
+            : days() + ' days until the interview date.'
+        }}
+      </p>
+    </section>
+    <section class="card">
+      <label
+        >Daily availability (minutes)<input
+          type="number"
+          min="10"
+          max="240"
+          [value]="settings.settings().dailyMinutes"
+          (change)="availability($event)"
+      /></label>
+      <p class="muted">Saved with your preferences.</p>
+    </section>
+    <section class="card">
+      <label
+        >Current session<select [value]="minutes()" (change)="minutes.set(+text($event))">
+          @for (n of durations; track n) {
+            <option [value]="n">{{ n }} minutes</option>
+          }
+        </select></label
+      ><button class="btn primary" (click)="start()">
+        {{ focus.running() ? 'Focus timer is running' : 'Start focus timer' }}
+      </button>
+    </section>
+  </div>
+  <section class="card">
+    <h2>Quick study</h2>
+    <div class="grid three">
+      @if (nextChallenge(); as c) {
+        <a class="mini-card" [routerLink]="['/challenges', c.id]" (click)="start()"
+          ><span class="badge">Code · {{ c.minutes }} min</span>
+          <h3>{{ c.title }}</h3>
+          <p>{{ c.reason }}</p></a
+        >
+      }
+      <a class="mini-card" routerLink="/flashcards" [queryParams]="{ limit: 5 }" (click)="start()"
+        ><span class="badge">Review</span>
+        <h3>Five flashcards</h3>
+        <p>Recall first, then reveal.</p></a
+      ><a class="mini-card" routerLink="/questions" [queryParams]="{ count: 3 }" (click)="start()"
+        ><span class="badge">Explain</span>
+        <h3>Three technical questions</h3>
+        <p>Answer out loud before reading.</p></a
+      >
+      @if (nextLesson(); as l) {
+        <a class="mini-card" [routerLink]="['/lessons', l.id]" (click)="start()"
+          ><span class="badge">Read · {{ l.minutes }} min</span>
+          <h3>{{ l.title }}</h3>
+          <p>Summarize one key idea.</p></a
+        >
+      }
+      <a class="mini-card" routerLink="/english-coach" (click)="start()"
+        ><span class="badge">English</span>
+        <h3>One written explanation</h3>
+        <p>Clarify assumptions and trade-offs.</p></a
+      >
+    </div>
+  </section>
+  <section class="card">
+    <h2>Suggested calendar</h2>
+    <p class="muted">
+      Up to 28 days. Recomputed from your progress and availability; sessions are suggestions until
+      you study.
+    </p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Date (UTC)</th>
+            <th>Available</th>
+            <th>Focus</th>
+            <th>Suggested challenge</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (day of calendar(); track day.date) {
+            <tr>
+              <td>{{ day.date }}</td>
+              <td>{{ day.minutes }} min</td>
+              <td>{{ day.focus }}</td>
+              <td>
+                @if (day.challenge; as c) {
+                  <a [routerLink]="['/challenges', c.id]">{{ c.title }}</a>
+                } @else {
+                  All executable challenges completed
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Next priorities</h2>
+    @for (c of priorities().slice(0, 8); track c.id) {
+      <a class="list-row" [routerLink]="['/challenges', c.id]"
+        ><strong>{{ c.title }}</strong
+        ><span class="muted">{{ c.difficulty }} · {{ c.reason }}</span></a
+      >
+    }
+  </section>
+</div>

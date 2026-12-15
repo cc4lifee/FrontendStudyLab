@@ -1,0 +1,9 @@
+.lesson-columns {
+  grid-template-columns: minmax(0, 2.3fr) minmax(15rem, 1fr);
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .lesson-columns {
+    grid-template-columns: 1fr;
+  }
+}

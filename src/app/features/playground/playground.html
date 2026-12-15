@@ -1,0 +1,510 @@
+<div class="playground" [class.fullscreen]="full()">
+  @if (challenge(); as item) {
+    <header class="playground-header">
+      <div class="flex">
+        <a class="icon-btn" routerLink="/challenges" aria-label="Back to challenges"
+          ><lab-icon name="left"
+        /></a>
+        <div>
+          <small class="muted">Coding challenges / {{ item.category }}</small>
+          <h1>{{ item.title }}</h1>
+        </div>
+        <span class="badge" [class.badge-success]="item.difficulty === 'Easy'">{{
+          item.difficulty
+        }}</span>
+      </div>
+      <div class="flex">
+        <button
+          class="icon-btn"
+          (click)="study.bookmark(item.id, 'challenge')"
+          aria-label="Bookmark challenge"
+        >
+          <lab-icon name="bookmark" /></button
+        ><button
+          class="icon-btn"
+          (click)="full.set(!full())"
+          [attr.aria-label]="full() ? 'Exit fullscreen' : 'Fullscreen'"
+        >
+          <lab-icon name="panel" />
+        </button>
+      </div>
+    </header>
+    <div class="playground-panels" [style.--split]="split() + '%'">
+      <section class="problem-panel">
+        <div class="panel-title">
+          <lab-icon name="book" [size]="15" /> Problem <span>{{ item.minutes }} min suggested</span>
+        </div>
+        <div class="problem-body prose">
+          <h2>{{ item.title }}</h2>
+          <p>{{ item.description }}</p>
+          @if (preferences.settings().spanish) {
+            <details>
+              <summary>Spanish explanation</summary>
+              <p>{{ item.descriptionEs }}</p>
+            </details>
+          }
+          <div class="flex" style="flex-wrap: wrap">
+            <span class="badge">{{ item.category }}</span><span class="badge">{{
+              item.origin === 'common-interview'
+                ? 'Common interview practice'
+                : 'Complementary practice'
+            }}</span>
+          </div>
+          <h3>Examples</h3>
+          @for (test of visibleTests(); track test.id) {
+            <div class="example">
+              <strong>{{ test.label }}</strong>
+              <pre><code>Input: {{pretty(test.args)}}
+Expected: {{pretty(test.expectedError??test.expected)}}</code></pre>
+            </div>
+          }
+          <h3>Constraints</h3>
+          <ul>
+            @for (constraint of item.constraints; track constraint) {
+              <li>{{ constraint }}</li>
+            }
+          </ul>
+          <h3>Edge cases to consider</h3>
+          <ul>
+            @for (edge of item.edgeCases; track edge) {
+              <li>{{ edge }}</li>
+            }
+          </ul>
+          @if (item.mode === 'guided') {
+            <div class="info-box">
+              <strong>Guided Angular workspace</strong>
+              <p>
+                These files require a real Angular project. Local review is self-assessment, not
+                component compilation.
+              </p>
+              <a
+                class="btn btn-sm"
+                href="https://stackblitz.com/fork/angular"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Open Angular sandbox <lab-icon name="external" [size]="13"
+              /></a>
+              <p>Check the sandbox version and use Angular 22-compatible dependencies.</p>
+            </div>
+            <h3>Acceptance checklist</h3>
+            @for (criterion of item.rubric; track criterion; let i = $index) {
+              <label class="flex" style="align-items: flex-start; margin: 0.8rem 0"
+                ><input
+                  type="checkbox"
+                  [checked]="guidedChecks().has(i)"
+                  (change)="check(i, $event)"
+                />{{ criterion }}</label
+              >
+            }
+            <button
+              class="btn btn-primary"
+              (click)="saveGuided()"
+              [disabled]="guidedChecks().size !== item.rubric?.length"
+            >
+              Save guided self-assessment
+            </button>
+          }
+          <h3>Progressive hints</h3>
+          @for (hint of item.hints.slice(0, hintLevel()); track hint) {
+            <div class="info-box" style="margin: 0.6rem 0">{{ hint }}</div>
+          }
+          @if (hintLevel() < item.hints.length) {
+            <button class="btn btn-sm" (click)="hintLevel.set(hintLevel() + 1)">
+              Reveal next hint
+            </button>
+          }
+          @if (item.signature) {
+            <h3>Function contract</h3>
+            <pre class="function-contract"><code>{{ item.signature }}</code></pre>
+            <p class="small muted">
+              {{
+                language() === 'typescript'
+                  ? 'Inputs and return value are typed in the starter code.'
+                  : 'JavaScript uses JSDoc for types. Select TypeScript for inline annotations.'
+              }}
+            </p>
+          }
+          @if (testAdapterNote()) {
+            <p class="info-box">{{ testAdapterNote() }}</p>
+          }
+          <h3>Solutions</h3>
+          @if (!revealed()) {
+            <p>Try the problem and explain your approach before reviewing a solution.</p>
+            <button class="btn btn-sm" (click)="confirmReveal.set(true)">Reveal solution</button>
+          }
+          @if (confirmReveal() && !revealed()) {
+            <div class="info-box">
+              Ready to compare approaches?
+              <div class="flex" style="margin-top: 0.7rem">
+                <button class="btn btn-sm" (click)="confirmReveal.set(false)">
+                  Keep practicing</button
+                ><button
+                  class="btn btn-sm btn-primary"
+                  (click)="revealed.set(true); confirmReveal.set(false)"
+                >
+                  Reveal now
+                </button>
+              </div>
+            </div>
+          }
+          @if (revealed()) {
+            <div class="tabs">
+              <button
+                [class.active]="solutionTab() === 'optimized'"
+                (click)="solutionTab.set('optimized')"
+              >
+                Optimized</button
+              ><button
+                [class.active]="solutionTab() === 'basic'"
+                (click)="solutionTab.set('basic')"
+              >
+                Basic
+              </button>
+            </div>
+            @if (solution(); as solution) {
+              @if (solutionFiles().length) {
+                @for (file of solutionFiles(); track file.name) {
+                  <lab-code-block
+                    [code]="file.code"
+                    [language]="file.language"
+                    [label]="file.name"
+                  />
+                }
+              } @else {
+                <lab-code-block
+                  data-testid="solution-code"
+                  [code]="solutionCode()"
+                  [language]="language()"
+                  label="Reference solution"
+                />
+              }
+              <section class="solution-teaching">
+                <h4>{{ preferences.settings().spanish ? 'Cómo funciona' : 'How it works' }}</h4>
+                <p>
+                  {{
+                    preferences.settings().spanish
+                      ? solution.explanationEs || solution.explanation
+                      : solution.explanation
+                  }}
+                </p>
+                @if (solution.structures?.length) {
+                  <h4>
+                    {{
+                      preferences.settings().spanish
+                        ? 'Estructuras y APIs utilizadas'
+                        : 'Structures and APIs used'
+                    }}
+                  </h4>
+                  @for (structure of solution.structures; track $index) {
+                    <div class="solution-structure">
+                      <code>{{ structure.name }}</code>
+                      <p>
+                        {{
+                          preferences.settings().spanish ? structure.purposeEs : structure.purpose
+                        }}
+                      </p>
+                    </div>
+                  }
+                }
+                <h4>{{ preferences.settings().spanish ? 'Paso a paso' : 'Step by step' }}</h4>
+                <ol>
+                  @for (step of solutionSteps(); track $index) {
+                    <li>{{ step }}</li>
+                  }
+                </ol>
+                @if (solution.walkthrough?.length) {
+                  <h4>
+                    {{ preferences.settings().spanish ? 'Ejemplo explicado' : 'Worked example' }}
+                  </h4>
+                  <p class="muted">
+                    Input: <code>{{ solution.walkthroughInput }}</code>
+                  </p>
+                  <p class="muted small">
+                    {{
+                      preferences.settings().spanish
+                        ? 'Este ejemplo muestra el algoritmo de referencia, paso a paso.'
+                        : 'This example traces the reference algorithm step by step.'
+                    }}
+                  </p>
+                  @for (step of solution.walkthrough; track $index) {
+                    <div class="solution-trace-step">
+                      <strong>{{ $index + 1 }} · value = {{ step.value }}</strong>
+                      <div>
+                        @for (state of step.state; track state.name) {
+                          <span
+                            ><code>{{ state.name }}</code> = {{ state.value }}</span
+                          >
+                        }
+                      </div>
+                      <p>
+                        {{ preferences.settings().spanish ? step.explanationEs : step.explanation }}
+                      </p>
+                    </div>
+                  }
+                }
+                <div class="solution-complexity">
+                  <div>
+                    <span>Time complexity</span><strong>{{ solution.time }}</strong>
+                  </div>
+                  <div>
+                    <span>Space complexity</span><strong>{{ solution.space }}</strong>
+                  </div>
+                </div>
+                @if (solution.alternatives.length) {
+                  <h4>Alternative approaches</h4>
+                  <ul>
+                    @for (alternative of solution.alternatives; track alternative) {
+                      <li>{{ alternative }}</li>
+                    }
+                  </ul>
+                }
+              </section>
+            }
+            @for (variant of variants(); track variant.title) {
+              <details class="solution-variant">
+                <summary>
+                  {{ variant.title }} <span class="muted">{{ variant.time }}</span>
+                </summary>
+                <lab-code-block
+                  [code]="variant.displayCode"
+                  [language]="language()"
+                  [label]="variant.title"
+                />
+                <p>
+                  {{
+                    preferences.settings().spanish
+                      ? variant.explanationEs || variant.explanation
+                      : variant.explanation
+                  }}
+                </p>
+                <p>Time: {{ variant.time }} · Space: {{ variant.space }}</p>
+              </details>
+            }
+          }
+          <h3>Explain your approach</h3>
+          <p>{{ item.englishExplanation }}</p>
+          <h3>Follow-up questions</h3>
+          <ul>
+            @for (question of item.followUps; track question) {
+              <li>{{ question }}</li>
+            }
+          </ul>
+          <h3>References</h3>
+          @for (reference of item.references; track reference.url) {
+            <a [href]="reference.url" target="_blank" rel="noopener noreferrer"
+              >{{ reference.label }} <lab-icon name="external" [size]="12"
+            /></a>
+          }
+        </div>
+      </section>
+      <div
+        class="resize-handle"
+        cdkDrag
+        cdkDragLockAxis="x"
+        (cdkDragMoved)="resize($event)"
+        (cdkDragEnded)="$event.source.reset()"
+        (keydown)="resizeKey($event)"
+        tabindex="0"
+        role="separator"
+        aria-label="Resize problem and editor panels"
+        aria-orientation="vertical"
+        [attr.aria-valuenow]="split()"
+        aria-valuemin="25"
+        aria-valuemax="65"
+      ></div>
+      <section class="editor-panel">
+        <div class="editor-toolbar">
+          @if (item.mode === 'function') {
+            <select
+              aria-label="Editor language"
+              [value]="language()"
+              (change)="setLanguage($event)"
+            >
+              <option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option>
+            </select>
+          } @else {
+            <select
+              aria-label="Active exercise file"
+              [value]="file()"
+              (change)="selectFile($event)"
+            >
+              @for (name of fileNames(); track name) {
+                <option [value]="name">{{ name }}</option>
+              }
+            </select>
+          }
+          <span class="autosave">{{
+            study.saving() || draftsPending() ? 'Saving…' : 'Auto-saved locally'
+          }}</span><button class="icon-btn" (click)="editor()?.format()" aria-label="Format code">
+            <lab-icon name="code" [size]="15" /></button
+          ><button class="icon-btn" (click)="copy()" aria-label="Copy code">
+            <lab-icon name="cards" [size]="15" /></button
+          ><button class="icon-btn" (click)="reset()" aria-label="Reset starter code">
+            <lab-icon name="reset" [size]="15" />
+          </button>
+        </div>
+        <lab-code-editor
+          [code]="code()"
+          (codeChange)="changeCode($event)"
+          [language]="editorLanguage()"
+          [fontSize]="preferences.settings().fontSize"
+          [autocomplete]="preferences.settings().autocomplete"
+          [theme]="preferences.settings().theme"
+          (runRequested)="run(false)"
+        />
+        <div class="run-toolbar">
+          <label class="flex"
+            ><input
+              type="checkbox"
+              [checked]="preferences.settings().autocomplete"
+              (change)="preferences.update({ autocomplete: $any($event.target).checked })"
+            />
+            Autocomplete</label
+          ><small class="muted">Ctrl + Enter to run</small>
+          @if (busy()) {
+            <button class="btn btn-sm" (click)="cancel()">Cancel</button>
+          }
+          <button
+            class="btn btn-sm"
+            (click)="run(false)"
+            [disabled]="busy() || item.mode === 'guided'"
+            data-testid="run-code"
+          >
+            <lab-icon name="play" [size]="13" /> {{ busy() ? 'Running…' : 'Run code' }}</button
+          ><button
+            class="btn btn-sm btn-primary"
+            (click)="run(true)"
+            [disabled]="busy() || item.mode === 'guided'"
+            data-testid="submit-solution"
+          >
+            Submit solution
+          </button>
+        </div>
+        @if (notice()) {
+          <div class="run-notice" role="status">{{ notice() }}</div>
+        }
+        <div class="results-panel">
+          <div class="results-tabs">
+            <button [class.active]="tab() === 'tests'" (click)="tab.set('tests')">
+              Test results</button
+            ><button [class.active]="tab() === 'console'" (click)="tab.set('console')">
+              Console</button
+            ><button [class.active]="tab() === 'history'" (click)="tab.set('history')">
+              Attempts <span>{{ attempts().length }}</span>
+            </button>
+          </div>
+          @if (tab() === 'tests') {
+            @if (result(); as result) {
+              <div class="result-summary" role="status" data-testid="result-summary">
+                <span
+                  [class.success]="
+                    result.status === 'completed' && passed() === result.results.length
+                  "
+                  [class.danger]="result.status !== 'completed' || passed() < result.results.length"
+                  >{{
+                    result.status === 'completed'
+                      ? passed() + ' / ' + result.results.length + ' tests passed'
+                      : result.status
+                  }}</span><small>{{ result.durationMs.toFixed(2) }} ms execution</small>
+              </div>
+              @if (result.error) {
+                <div class="error-box">{{ result.error }}</div>
+              }
+              @for (diagnostic of result.diagnostics; track diagnostic) {
+                <pre class="danger">{{ diagnostic }}</pre>
+              }
+              @for (test of result.results; track test.id) {
+                <details class="test-result" [class.passed]="test.passed">
+                  <summary>
+                    <lab-icon [name]="test.passed ? 'check' : 'close'" [size]="14" />{{
+                      test.label
+                    }}
+                    @if (test.hidden) {
+                      <span class="badge">Additional</span>
+                    }
+                    <small>{{ test.durationMs.toFixed(2) }} ms</small>
+                  </summary>
+                  <div class="grid-2">
+                    <div>
+                      <small class="muted">EXPECTED</small>
+                      <pre><code>{{pretty(test.expected)}}</code></pre>
+                    </div>
+                    <div>
+                      <small class="muted">ACTUAL</small>
+                      <pre><code>{{pretty(test.actual)}}</code></pre>
+                    </div>
+                  </div>
+                </details>
+              }
+            } @else {
+              <div class="empty">
+                <lab-icon name="terminal" [size]="26" />
+                <h3>
+                  {{
+                    item.mode === 'guided'
+                      ? 'Validate in an Angular workspace'
+                      : 'Your next test run starts here.'
+                  }}
+                </h3>
+                <p>
+                  {{
+                    item.mode === 'guided'
+                      ? 'Use the file editor and acceptance checklist.'
+                      : 'Run visible examples, then submit to include ' +
+                        extras() +
+                        ' additional cases.'
+                  }}
+                </p>
+              </div>
+            }
+            @if (item.mode === 'function') {
+              <details class="custom-tests">
+                <summary>Custom test cases</summary>
+                <p class="muted">
+                  JSON array of objects with args and expected. Special exercises use the same
+                  argument descriptors as their visible examples.
+                </p>
+                <textarea
+                  aria-label="Custom test cases"
+                  [value]="custom()"
+                  (input)="custom.set(text($event))"
+                  placeholder='[{"args": [[1,2,1]], "expected": [1]}]'
+                ></textarea>
+              </details>
+            }
+          } @else if (tab() === 'console') {
+            <pre><code>{{result()?.logs?.join('\n')||'Console output will appear here.'}}</code></pre>
+          } @else {
+            @for (attempt of attempts(); track attempt.id) {
+              <div class="attempt">
+                <div>
+                  <strong>{{
+                    attempt.result.status === 'manual-review'
+                      ? 'Guided self-assessment'
+                      : attempt.passed + ' / ' + attempt.total + ' tests'
+                  }}</strong><small
+                    >{{ attempt.at.slice(0, 19).replace('T', ' ') }} · {{ attempt.language }} ·
+                    {{ attempt.submitted ? 'submission' : 'practice run' }}</small
+                  >
+                </div>
+                <button class="btn btn-sm" (click)="restore(attempt)">Restore</button>
+              </div>
+            } @empty {
+              <div class="empty">Your attempts are saved here after you run or submit.</div>
+            }
+          }
+        </div>
+        <footer class="runner-scope">
+          Local study code runs in a disposable Worker with a 3-second timeout. This is not a
+          security sandbox for third-party code. Type checking is separate from runtime tests.
+        </footer>
+      </section>
+    </div>
+  } @else {
+    <div class="page empty">
+      <h1>Challenge not found</h1>
+      <a class="btn" routerLink="/challenges">Explore challenges</a>
+    </div>
+  }
+</div>
