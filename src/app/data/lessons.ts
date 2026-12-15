@@ -245,7 +245,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "const label = 'outer';\nfunction read() { return label; }\nfunction call() { const label = 'inner'; return read(); }\nconsole.log(call()); // outer",
+        code: "const label = 'outer';\nfunction read() {\n  return label;\n}\nfunction call() {\n  const label = 'inner';\n  return read();\n}\nconsole.log(call()); // outer",
         explanation:
           'El alcance léxico depende de dónde se define una función, no de dónde se invoca. Cada función busca identificadores en su entorno exterior hasta llegar al global. Los bloques con let y const crean límites adicionales que evitan que variables temporales se filtren a código ajeno.',
       },
@@ -542,7 +542,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "const original = { user: { name: 'Ana' }, active: true };\nconst updated = { ...original, user: { ...original.user, name: 'Sam' } };\nfunction sum(...values) { return values.reduce((a, b) => a + b, 0); }",
+        code: "const original = { user: { name: 'Ana' }, active: true };\nconst updated = {\n  ...original,\n  user: { ...original.user, name: 'Sam' },\n};\nfunction sum(...values) {\n  return values.reduce((a, b) => a + b, 0);\n}",
         explanation:
           'Spread expande un iterable o copia propiedades propias enumerables; rest recoge lo que sobra. La copia de objetos con spread es superficial, así que las referencias anidadas siguen compartidas. Para actualizar estado, copia únicamente la ruta modificada y conserva las demás identidades.',
       },
@@ -690,7 +690,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "const seen = new Set([1, 2, 2]);\nconst usersById = new Map([{ id: 1, name: 'Ana' }].map(u => [u.id, u]));\nconsole.log([...seen], usersById.get(1));",
+        code: "const seen = new Set([1, 2, 2]);\nconst usersById = new Map(\n  [{ id: 1, name: 'Ana' }].map((u) => [u.id, u]),\n);\nconsole.log([...seen], usersById.get(1));",
         explanation:
           'Set mantiene valores únicos y Map asocia claves de cualquier tipo con valores. Sus operaciones tienen eficiencia promedio sublineal según el lenguaje; en implementaciones habituales se espera O(1) promedio para lookup. Los objetos se identifican por referencia, así que para deduplicar entidades suele convenir usar su ID.',
       },
@@ -764,7 +764,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "const labels = [1, 2, 3].map((n, i) => '#'+i+': '+n);\nconst view = users.map(({id, name}) => ({id, label: name.toUpperCase()}));",
+        code: "const labels = [1, 2, 3].map((n, i) => '#' + i + ': ' + n);\nconst view = users.map(({ id, name }) => ({\n  id,\n  label: name.toUpperCase(),\n}));",
         explanation:
           'map recibe callback(value, index, array), thisArg opcional. Retorna un array nuevo con una salida por elemento visitado. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n) + coste del callback. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Transformar cada elemento manteniendo el orden y la cardinalidad. No usarlo solo para efectos secundarios ni asumir que clona los objetos retornados.',
       },
@@ -837,7 +837,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "const positive = [-1, 0, 3].filter(n => n > 0);\nconst visible = users.filter(user => user.active && user.role === 'admin');",
+        code: "const positive = [-1, 0, 3].filter((n) => n > 0);\nconst visible = users.filter(\n  (user) => user.active && user.role === 'admin',\n);",
         explanation:
           'filter recibe predicate(value, index, array), thisArg opcional. Retorna un array nuevo con los elementos que cumplen el predicado. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n) + coste del predicado. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Seleccionar un subconjunto sin modificar la colección. No mutar elementos dentro del predicado; las referencias se comparten.',
       },
@@ -910,7 +910,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const total = [2, 3, 5].reduce((sum, n) => sum + n, 0);\nconst groups = users.reduce((out, user) => { (out[user.role] ??= []).push(user); return out; }, {});',
+        code: 'const total = [2, 3, 5].reduce((sum, n) => sum + n, 0);\nconst groups = users.reduce((out, user) => {\n  (out[user.role] ??= []).push(user);\n  return out;\n}, {});',
         explanation:
           'reduce recibe reducer(accumulator, value, index, array), initialValue recomendado. Retorna el acumulador final de cualquier tipo. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n); puede degradarse a O(n²) si se copia un acumulador creciente en cada paso. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Agregar, agrupar o construir un resultado único. Sin initialValue falla en un array vacío; evita spread repetido sobre acumuladores grandes.',
       },
@@ -983,7 +983,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const first = [1, 4, 7].find(n => n > 3);\nconst selected = users.find(user => user.id === selectedId);',
+        code: 'const first = [1, 4, 7].find((n) => n > 3);\nconst selected = users.find((user) => user.id === selectedId);',
         explanation:
           'find recibe predicate(value, index, array), thisArg opcional. Retorna primer elemento encontrado o undefined. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n) peor caso; termina al encontrar coincidencia. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Buscar una entidad cuando solo interesa el primer match. Distinguir un elemento undefined de no encontrar coincidencia si tu dominio admite undefined.',
       },
@@ -1056,7 +1056,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const index = [3, 8, 9].findIndex(n => n === 8);\nconst next = users.findIndex(user => user.id === targetId);',
+        code: 'const index = [3, 8, 9].findIndex((n) => n === 8);\nconst next = users.findIndex((user) => user.id === targetId);',
         explanation:
           'findIndex recibe predicate(value, index, array), thisArg opcional. Retorna primer índice encontrado o -1. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n) peor caso; termina al encontrar coincidencia. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Localizar una posición para una actualización o inserción. Comprobar -1 antes de usar splice, porque -1 apunta al final.',
       },
@@ -1130,7 +1130,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const hasError = results.some(result => result.error);\nconsole.log([].some(Boolean)); // false',
+        code: 'const hasError = results.some((result) => result.error);\nconsole.log([].some(Boolean)); // false',
         explanation:
           'some recibe predicate(value, index, array), thisArg opcional. Retorna boolean: existe al menos una coincidencia. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n) peor caso; puede terminar temprano. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Preguntar por existencia o validación parcial. Evitar filter(...).length para una consulta que puede terminar antes.',
       },
@@ -1203,7 +1203,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const allValid = fields.every(field => field.valid);\nconsole.log([].every(Boolean)); // true',
+        code: 'const allValid = fields.every((field) => field.valid);\nconsole.log([].every(Boolean)); // true',
         explanation:
           'every recibe predicate(value, index, array), thisArg opcional. Retorna boolean: todos los elementos visitados cumplen. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n) peor caso; termina en el primer false. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Validar todas las entradas o comprobar invariantes. Un array vacío devuelve true; comprueba longitud si necesitas al menos un elemento.',
       },
@@ -1642,7 +1642,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "const words = ['hello world', 'senior frontend'].flatMap(text => text.split(' '));\nconst activeItems = users.flatMap(user => user.active ? [user.id] : []);",
+        code: "const words = ['hello world', 'senior frontend'].flatMap((text) =>\n  text.split(' '),\n);\nconst activeItems = users.flatMap((user) =>\n  user.active ? [user.id] : [],\n);",
         explanation:
           'flatMap recibe callback(value, index, array), thisArg opcional. Retorna array nuevo después de map y aplanado de un nivel. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n + m), donde m es el tamaño de salida. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Expandir cero, uno o varios resultados por entrada. Solo aplana un nivel; no sustituye un flat profundo.',
       },
@@ -1789,7 +1789,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const updated = users.map(u => u.id === id ? { ...u, active: true } : u);\nconst removed = users.filter(u => u.id !== id);',
+        code: 'const updated = users.map((u) =>\n  u.id === id ? { ...u, active: true } : u,\n);\nconst removed = users.filter((u) => u.id !== id);',
         explanation:
           'La identidad de una colección es parte del contrato cuando un consumidor usa igualdad por referencia. Actualizar con map, filter o spread facilita invalidar selectors y change detection, pero no implica clonar todos los objetos. Prefiere compartir referencias no cambiadas y copiar la ruta editada; evita deep clone como solución general de estado.',
       },
@@ -1936,7 +1936,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "function first() { second(); }\nfunction second() { console.log('stack'); }\nfirst();\nconsole.log('after');",
+        code: "function first() {\n  second();\n}\nfunction second() {\n  console.log('stack');\n}\nfirst();\nconsole.log('after');",
         explanation:
           'Cada llamada síncrona crea un execution context que se apila sobre el anterior. El stack se vacía antes de que se procesen callbacks asíncronos; una función larga bloquea pintura e interacción aunque use datos obtenidos de forma async. Para trabajo pesado, divide tareas o usa un Worker, porque añadir async a una función no hace paralelo su trabajo CPU.',
       },
@@ -2085,7 +2085,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "async function load() {\n  try { return await fetch('/api/items').then(r => r.json()); }\n  finally { console.log('cleanup'); }\n}",
+        code: "async function load() {\n  try {\n    return await fetch('/api/items').then((r) => r.json());\n  } finally {\n    console.log('cleanup');\n  }\n}",
         explanation:
           'Una Promise representa un resultado futuro que se resuelve una sola vez. await suspende la continuación de la función async, no todo el hilo, y una función async siempre retorna una Promise. Maneja errores con try/catch al hacer await, usa finally para cleanup y decide explícitamente si las operaciones dependen entre sí o pueden ejecutarse en paralelo.',
       },
@@ -2159,7 +2159,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const [profile, permissions] = await Promise.all([loadProfile(), loadPermissions()]);',
+        code: 'const [profile, permissions] = await Promise.all([\n  loadProfile(),\n  loadPermissions(),\n]);',
         explanation:
           'Promise.all mantiene el orden de entrada y rechaza cuando una entrada rechaza. Ese rechazo no cancela las otras operaciones. Úsalo para resultados que forman una unidad lógica y maneja una lista vacía, que se resuelve con un array vacío. Si quieres conocer cada resultado individual aunque falle alguno, el contrato corresponde a allSettled.',
       },
@@ -2233,7 +2233,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "const outcomes = await Promise.allSettled([loadA(), loadB()]);\nconst errors = outcomes.filter(x => x.status === 'rejected');",
+        code: "const outcomes = await Promise.allSettled([loadA(), loadB()]);\nconst errors = outcomes.filter((x) => x.status === 'rejected');",
         explanation:
           'allSettled espera a que todas las entradas terminen y devuelve objetos fulfilled o rejected por posición. Sirve para procesos parciales, batch work y pantallas con recursos independientes. El caller debe decidir cómo presentar fallos; que la Promise global se resuelva no significa que todo el trabajo haya salido bien.',
       },
@@ -2383,7 +2383,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "const user = { name: 'Ana', read() { return this.name; } };\nconst read = user.read.bind(user);\nconsole.log(read()); // Ana",
+        code: "const user = {\n  name: 'Ana',\n  read() {\n    return this.name;\n  },\n};\nconst read = user.read.bind(user);\nconsole.log(read()); // Ana",
         explanation:
           'En una función ordinaria, this depende de cómo se llama: como método, con new, mediante call/apply o con un binding. Las arrow functions capturan this léxicamente y no pueden rebindearlo con call. bind crea una nueva función y también permite preconfigurar argumentos, pero cambiar la identidad del callback afecta la eliminación de listeners.',
       },
@@ -2458,7 +2458,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "class Person { constructor(name) { this.name = name; } }\nclass Developer extends Person { role() { return 'frontend'; } }\nconst dev = new Developer('Ana');",
+        code: "class Person {\n  constructor(name) {\n    this.name = name;\n  }\n}\nclass Developer extends Person {\n  role() {\n    return 'frontend';\n  }\n}\nconst dev = new Developer('Ana');",
         explanation:
           'Los objetos delegan búsquedas de propiedades a su prototype cuando no tienen una propiedad propia. class es sintaxis sobre este modelo, con reglas adicionales para constructores y métodos. Distingue prototype de una función constructora y el prototype de una instancia; evita modificar prototypes globales en una aplicación.',
       },
@@ -2532,7 +2532,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const add = a => b => a + b;\nconst addFive = add(5);\nconsole.log(addFive(3)); // 8',
+        code: 'const add = (a) => (b) => a + b;\nconst addFive = add(5);\nconsole.log(addFive(3)); // 8',
         explanation:
           'Currying transforma una función de varios argumentos en una cadena de funciones. Partial application fija algunos argumentos y produce una función para los restantes; son conceptos relacionados, no idénticos. Úsalos para componer validadores o configuraciones sin convertir interfaces simples en cadenas difíciles de depurar.',
       },
@@ -2606,7 +2606,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'function memoize(fn) {\n  const cache = new Map();\n  return key => { if (!cache.has(key)) cache.set(key, fn(key)); return cache.get(key); };\n}',
+        code: 'function memoize(fn) {\n  const cache = new Map();\n  return (key) => {\n    if (!cache.has(key)) cache.set(key, fn(key));\n    return cache.get(key);\n  };\n}',
         explanation:
           'Memoizar guarda resultados de una función determinista para entradas repetidas. Una clave incorrecta provoca collisions o resultados stale; una cache sin límite retiene memoria indefinidamente. En un frontend, identifica primero el coste real y define invalidación y tamaño: cachear operaciones baratas puede empeorar el rendimiento.',
       },
@@ -2679,7 +2679,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'function debounce(fn, wait) {\n  let timer;\n  return function(...args) { clearTimeout(timer); timer = setTimeout(() => fn.apply(this, args), wait); };\n}',
+        code: 'function debounce(fn, wait) {\n  let timer;\n  return function (...args) {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn.apply(this, args), wait);\n  };\n}',
         explanation:
           'Debounce ejecuta cuando deja de llegar actividad durante un intervalo. Es apropiado para búsquedas y autosave; especifica si soporta leading, trailing, cancel y flush. Una búsqueda debounced también necesita manejar respuestas antiguas: limitar llamadas y cancelar efectos stale son problemas distintos.',
       },
@@ -2752,7 +2752,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'function throttle(fn, wait) {\n  let last = -Infinity;\n  return (...args) => { const now = Date.now(); if (now-last >= wait) { last=now; fn(...args); } };\n}',
+        code: 'function throttle(fn, wait) {\n  let last = -Infinity;\n  return (...args) => {\n    const now = Date.now();\n    if (now - last >= wait) {\n      last = now;\n      fn(...args);\n    }\n  };\n}',
         explanation:
           'Throttle limita la frecuencia de ejecución aunque la actividad continúe. Para scroll o resize decide leading y trailing y evita perder el último estado si es importante. Un timer no garantiza un frame exacto; para animación visual suele convenir requestAnimationFrame con un contrato específico de rendering.',
       },
@@ -2901,7 +2901,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "const controller = new AbortController();\nwindow.addEventListener('resize', onResize, { signal: controller.signal });\ncontroller.abort(); // remove listener",
+        code: "const controller = new AbortController();\nwindow.addEventListener('resize', onResize, {\n  signal: controller.signal,\n});\ncontroller.abort(); // remove listener",
         explanation:
           'El collector recupera objetos inalcanzables, no objetos que ya no te interesan pero siguen referenciados. Listeners, timers, closures, caches y subscriptions pueden retener árboles completos. Usa heap snapshots, compara retención tras navegar varias veces y limpia las conexiones con sistemas externos en el ciclo de vida adecuado.',
       },
@@ -3050,7 +3050,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'function factorial(n) { if (n <= 1) return 1; return n * factorial(n - 1); }',
+        code: 'function factorial(n) {\n  if (n <= 1) return 1;\n  return n * factorial(n - 1);\n}',
         explanation:
           'Una función recursiva necesita un caso base y una medida que avance hacia él. El coste depende del árbol de llamadas, no solo de las líneas de código: Fibonacci ingenuo es exponencial aunque parezca corto. Analiza también profundidad de stack y considera iteración para entradas grandes o profundas.',
       },
@@ -3124,7 +3124,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "const controller = new AbortController();\nconst response = await fetch('/api/items', { signal: controller.signal });\nif (!response.ok) throw new Error('HTTP ' + response.status);",
+        code: "const controller = new AbortController();\nconst response = await fetch('/api/items', {\n  signal: controller.signal,\n});\nif (!response.ok) throw new Error('HTTP ' + response.status);",
         explanation:
           'Un error de dominio, una falla HTTP y una cancelación no siempre deben mostrarse igual. fetch no rechaza por un status 404: valida response.ok antes de parsear el payload. Conserva contexto útil, utiliza AbortController para cancellation y no captures errores solo para devolver un valor que parece éxito.',
       },
@@ -3272,7 +3272,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'interface User { id: number; name: string; }\ntype Result = { ok: true; value: User } | { ok: false; error: string };',
+        code: 'interface User {\n  id: number;\n  name: string;\n}\ntype Result = { ok: true; value: User } | { ok: false; error: string };',
         explanation:
           'Interfaces describen contratos de objetos y admiten declaration merging. Un type alias puede representar unions, tuples, primitives y transformaciones, además de objetos. Ninguno valida datos en runtime; elige según la extensión requerida y la semántica del contrato, no porque uno sea siempre más rápido o más seguro.',
       },
@@ -3348,7 +3348,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "type Id = string | number;\ntype AuditedUser = User & { createdAt: Date };\nfunction print(id: Id) { return typeof id === 'string' ? id.toUpperCase() : id.toFixed(0); }",
+        code: "type Id = string | number;\ntype AuditedUser = User & { createdAt: Date };\nfunction print(id: Id) {\n  return typeof id === 'string' ? id.toUpperCase() : id.toFixed(0);\n}",
         explanation:
           'Una union representa alternativas: solo puedes usar propiedades comunes hasta hacer narrowing. Una intersection exige satisfacer todos los contratos y puede producir never si dos propiedades son incompatibles. Para estados mutuamente excluyentes, una discriminated union suele ser más clara que muchas propiedades opcionales.',
       },
@@ -3422,7 +3422,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'function first<T>(items: readonly T[]): T | undefined { return items[0]; }\nfunction get<T, K extends keyof T>(object: T, key: K): T[K] { return object[key]; }',
+        code: 'function first<T>(items: readonly T[]): T | undefined {\n  return items[0];\n}\nfunction get<T, K extends keyof T>(object: T, key: K): T[K] {\n  return object[key];\n}',
         explanation:
           'Un generic conserva la relación entre tipos de entrada y salida. Una constraint limita qué operaciones son válidas sin convertir todos los argumentos al tipo base. Evita parámetros genéricos que no conectan ningún valor: complican la API sin ofrecer información adicional al caller.',
       },
@@ -3719,7 +3719,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "function isString(value: unknown): value is string { return typeof value === 'string'; }\nfunction normalize(value: unknown) { if (isString(value)) return value.trim(); throw new Error('Expected string'); }",
+        code: "function isString(value: unknown): value is string {\n  return typeof value === 'string';\n}\nfunction normalize(value: unknown) {\n  if (isString(value)) return value.trim();\n  throw new Error('Expected string');\n}",
         explanation:
           'TypeScript reduce una union mediante typeof, in, instanceof, checks de null y predicados personalizados. Un predicate user-defined promete al compilador que comprobó una forma; si su implementación miente, el programa conserva errores de runtime. Verifica propiedades requeridas y sus tipos en límites de datos desconocidos.',
       },
@@ -3794,7 +3794,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "type State = { kind: 'loading' } | { kind: 'ready'; data: string[] } | { kind: 'error'; message: string };\nfunction unreachable(value: never): never { throw new Error('Unexpected state'); }",
+        code: "type State =\n  | { kind: 'loading' }\n  | { kind: 'ready'; data: string[] }\n  | { kind: 'error'; message: string };\nfunction unreachable(value: never): never {\n  throw new Error('Unexpected state');\n}",
         explanation:
           'Una propiedad literal compartida permite discriminar variantes y evitar estados imposibles. Un switch exhaustivo puede asignar el caso restante a never para detectar nuevas variantes sin manejar. Es un patrón útil para estados loading, success y error, respuestas de API y comandos.',
       },
@@ -3869,7 +3869,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "function parse(value: string): number;\nfunction parse(value: number): string;\nfunction parse(value: string | number): string | number { return typeof value === 'string' ? Number(value) : String(value); }",
+        code: "function parse(value: string): number;\nfunction parse(value: number): string;\nfunction parse(value: string | number): string | number {\n  return typeof value === 'string' ? Number(value) : String(value);\n}",
         explanation:
           'Las overloads ofrecen firmas públicas diferentes sobre una implementación compatible con todas. La implementación no es una overload que los callers puedan invocar directamente. Si una union simple expresa la relación entre argumentos y retorno, suele ser más mantenible que muchas firmas.',
       },
@@ -3945,7 +3945,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "function consume(value: unknown) { if (typeof value === 'number') return value + 1; }\nfunction fail(message: string): never { throw new Error(message); }",
+        code: "function consume(value: unknown) {\n  if (typeof value === 'number') return value + 1;\n}\nfunction fail(message: string): never {\n  throw new Error(message);\n}",
         explanation:
           'unknown permite recibir cualquier valor pero exige narrowing antes de usarlo; any desactiva comprobaciones y propaga inseguridad. never representa una posibilidad imposible o una función que nunca retorna normalmente. void expresa que el caller no debe depender de un valor retornado, sin ser equivalente a null.',
       },
@@ -4020,7 +4020,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "interface Identified { id: number; }\nconst detailed = { id: 1, name: 'Ana' };\nconst basic: Identified = detailed;",
+        code: "interface Identified {\n  id: number;\n}\nconst detailed = { id: 1, name: 'Ana' };\nconst basic: Identified = detailed;",
         explanation:
           'TypeScript compara formas, no nombres de clases o interfaces, en la mayoría de contratos. Los excess property checks de object literals no convierten el lenguaje en nominal typing. Puedes usar branded types para distinguir identificadores con la misma representación, pero debes mantener una estrategia coherente de creación y validación.',
       },
@@ -4170,7 +4170,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'function pluck<T, K extends keyof T>(items: readonly T[], key: K): T[K][] {\n  return items.map(item => item[key]);\n}',
+        code: 'function pluck<T, K extends keyof T>(\n  items: readonly T[],\n  key: K,\n): T[K][] {\n  return items.map((item) => item[key]);\n}',
         explanation:
           'Una función genérica reutilizable debe preservar información útil sin esconder errores con casts amplios. Diseña primero casos de uso concretos y luego extrae la relación de tipos; demasiados parámetros genéricos suelen indicar sobrearquitectura. Prefiere contratos que devuelvan unknown cuando no puedes demostrar la forma de salida.',
       },
@@ -4394,7 +4394,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'type UserSummary = Pick<User, "id" | "name">;',
+        code: "type UserSummary = Pick<User, 'id' | 'name'>;",
         explanation:
           'Selecciona un subconjunto de claves existentes y conserva sus tipos y modificadores. Estos utility types se calculan durante la compilación y se borran del JavaScript final. Son útiles para expresar APIs específicas sin mantener varias interfaces que se puedan desincronizar.',
       },
@@ -4469,7 +4469,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'type PublicUser = Omit<User, "passwordHash">;',
+        code: "type PublicUser = Omit<User, 'passwordHash'>;",
         explanation:
           'Construye un contrato sin las claves seleccionadas, pero no borra propiedades en runtime. Estos utility types se calculan durante la compilación y se borran del JavaScript final. Son útiles para expresar APIs específicas sin mantener varias interfaces que se puedan desincronizar.',
       },
@@ -4918,7 +4918,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'src/app/features/orders/\n  orders-page.ts\n  orders-state.service.ts\n  orders-api.service.ts\n  order.models.ts',
+        code: 'src / app / features / orders / orders - page.ts;\norders - state.service.ts;\norders - api.service.ts;\norder.models.ts;',
         explanation:
           'Angular organiza UI, estado y acceso a sistemas externos mediante componentes, servicios, DI y routing. Una arquitectura por features mantiene juntos contratos y casos de uso que cambian juntos. No conviertas cada helper en un servicio: define primero ownership del estado y límites de la feature, y extrae abstracciones cuando eliminan duplicación real.',
       },
@@ -4993,7 +4993,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "@Component({ selector: 'app-user', imports: [RouterLink], template: '<a routerLink=\"/users\">Users</a>' })\nexport class UserPage {}",
+        code: "@Component({\n  selector: 'app-user',\n  imports: [RouterLink],\n  template: '<a routerLink=\"/users\">Users</a>',\n})\nexport class UserPage {}",
         explanation:
           'Standalone Components declaran sus dependencias de template en imports y facilitan lazy loading por ruta. NgModules siguen siendo importantes al mantener aplicaciones legacy y librerías basadas en ese mecanismo. Migrar requiere verificar providers, scopes y routing: eliminar un módulo sin entender su ownership puede cambiar el lifetime de servicios.',
       },
@@ -5068,7 +5068,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'private readonly injector = inject(Injector);\nfocusNewRow() {\n  afterNextRender(() => this.firstInput()?.nativeElement.focus(), { injector: this.injector });\n}',
+        code: 'private readonly injector = inject(Injector);\nfocusNewRow() {\n  afterNextRender(() => this.firstInput()?.nativeElement.focus(), {\n    injector: this.injector,\n  });\n}',
         explanation:
           'El constructor establece dependencias y estado inicial; los inputs requeridos pueden no estar disponibles todavía. ngOnInit procesa una inicialización que ya tiene inputs, y los hooks de vista corresponden al DOM creado. Para una operación DOM tras el siguiente render usa afterNextRender; no retrases lógica de negocio con timers para arreglar orden de ejecución.',
       },
@@ -5142,7 +5142,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "@Injectable()\nexport class PageState {}\n@Component({ providers: [PageState], template: '' })\nexport class Page { readonly state = inject(PageState); }",
+        code: "@Injectable()\nexport class PageState {}\n@Component({ providers: [PageState], template: '' })\nexport class Page {\n  readonly state = inject(PageState);\n}",
         explanation:
           'DI resuelve un token desde el injector local hacia sus ancestros. Un provider en un componente crea un lifetime distinto al de un servicio root; el alcance debe coincidir con el caso de uso. inject funciona en un injection context, no en cualquier callback asíncrono: captura las dependencias durante construcción o usa un contexto explícito.',
       },
@@ -5293,7 +5293,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "readonly count = input(0);\nreadonly closed = output<void>();\nreadonly value = model('');\nclose() { this.closed.emit(); }",
+        code: "readonly count = input(0);\nreadonly closed = output<void>();\nreadonly value = model('');\nclose() {\n  this.closed.emit();\n}",
         explanation:
           'input produce un valor readonly para el consumidor; output crea un canal de eventos tipado y model expone una edición con evento Change correspondiente. Declara readonly la referencia de estas APIs y separa values obligatorios de opcionales. Un alias cambia el nombre público del binding, no la variable que lees en el componente.',
       },
@@ -5444,7 +5444,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'readonly users = signal<User[]>([]);\nactivate(id: number) { this.users.update(list => list.map(u => u.id === id ? { ...u, active: true } : u)); }',
+        code: 'readonly users = signal<User[]>([]);\nactivate(id: number) {\n  this.users.update((list) =>\n    list.map((u) => (u.id === id ? { ...u, active: true } : u)),\n  );\n}',
         explanation:
           'Change detection evalúa los bindings afectados y sincroniza el DOM. OnPush reduce las comprobaciones de subárboles según inputs, eventos y dependencias reactivas, pero no elimina la actualización por eventos ni signals. Una mutación silenciosa de objetos compartidos puede dejar UI stale; usa referencias y ownership claros en lugar de detectChanges como parche permanente.',
       },
@@ -5520,7 +5520,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'readonly loading = signal(false);\nasync load() { this.loading.set(true); try { await this.fetch(); } finally { this.loading.set(false); } }',
+        code: 'readonly loading = signal(false);\nasync load() {\n  this.loading.set(true);\n  try {\n    await this.fetch();\n  } finally {\n    this.loading.set(false);\n  }\n}',
         explanation:
           'Zone.js intercepta tareas asíncronas para ayudar a Angular a saber cuándo comprobar cambios. Zoneless Angular usa notificaciones explícitas como signals, eventos y APIs del framework, reduciendo dependencias de ese patching global. La migración debe identificar estado mutable que no notifica y comprobar librerías que asumían NgZone.',
       },
@@ -5594,7 +5594,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'private readonly _count = signal(0);\nreadonly count = this._count.asReadonly();\nincrement() { this._count.update(value => value + 1); }',
+        code: 'private readonly _count = signal(0);\nreadonly count = this._count.asReadonly();\nincrement() {\n  this._count.update((value) => value + 1);\n}',
         explanation:
           'Una signal contiene un valor observable por Angular y sus dependencias. set reemplaza el valor y update calcula el siguiente desde el actual; ambos necesitan una actualización que respecte el equality configurado. Expón readonly signals para consumidores y reserva mutaciones para el owner del estado; esto simplifica tracing y pruebas.',
       },
@@ -5668,7 +5668,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'readonly items = signal<Item[]>([]);\nreadonly total = computed(() => this.items().reduce((sum, item) => sum + item.price, 0));',
+        code: 'readonly items = signal<Item[]>([]);\nreadonly total = computed(() =>\n  this.items().reduce((sum, item) => sum + item.price, 0),\n);',
         explanation:
           'computed deriva un valor de signals y memoriza el resultado hasta que una dependencia cambia. Sus dependencias son dinámicas: solo se registran las leídas durante esa evaluación. Debe ser una transformación pura; no hagas requests, persistencia ni mutaciones dentro de una computed.',
       },
@@ -5742,7 +5742,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'effect(onCleanup => {\n  const id = setTimeout(() => log(this.query()), 300);\n  onCleanup(() => clearTimeout(id));\n});',
+        code: 'effect((onCleanup) => {\n  const id = setTimeout(() => log(this.query()), 300);\n  onCleanup(() => clearTimeout(id));\n});',
         explanation:
           'effect es un puente entre signals y sistemas imperativos como charts, almacenamiento o logging. Se reejecuta al cambiar dependencias y debe limpiar recursos creados en la ejecución anterior cuando corresponda. No es el mecanismo normal para propagar estado derivado: computed o un handler explícito suelen expresar mejor ese flujo.',
       },
@@ -5816,7 +5816,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'readonly selectedId = linkedSignal({\n  source: this.options,\n  computation: (options, previous) => options.some(o => o.id === previous?.value) ? previous!.value : options[0]?.id ?? null,\n});',
+        code: 'readonly selectedId = linkedSignal({\n  source: this.options,\n  computation: (options, previous) =>\n    options.some((o) => o.id === previous?.value)\n      ? previous!.value\n      : (options[0]?.id ?? null),\n});',
         explanation:
           'linkedSignal modela estado editable que se reinicia o reconcilia al cambiar una fuente. A diferencia de computed, permite set y update; a diferencia de dos signals con un effect, expresa la relación de dependencia directamente. Puede usar el valor anterior para conservar una selección si sigue siendo válida tras refrescar la lista.',
       },
@@ -5889,7 +5889,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "readonly filters = signal({ query: '', page: 1 }, {\n  equal: (a, b) => a.query === b.query && a.page === b.page,\n});",
+        code: "readonly filters = signal(\n  { query: '', page: 1 },\n  {\n    equal: (a, b) => a.query === b.query && a.page === b.page,\n  },\n);",
         explanation:
           'Por defecto una signal detecta cambios con Object.is. Una equality personalizada puede evitar recomputaciones, pero una comparación demasiado amplia oculta cambios importantes y una deep comparison puede costar más que actualizar la UI. Define la semántica del dato antes de optimizar y mide escenarios representativos.',
       },
@@ -5964,7 +5964,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "readonly query = signal('');\nreadonly results = toSignal(toObservable(this.query).pipe(debounceTime(250), switchMap(q => this.api.search(q))), { initialValue: [] });",
+        code: "readonly query = signal('');\nreadonly results = toSignal(\n  toObservable(this.query).pipe(\n    debounceTime(250),\n    switchMap((q) => this.api.search(q)),\n  ),\n  { initialValue: [] },\n);",
         explanation:
           'toSignal convierte un Observable en una lectura de estado y necesita una política inicial antes de la primera emisión. toObservable expone una signal como stream, útil para pipelines de búsqueda y cancellation. Mantén una única suscripción por conversión y entiende que errors y completion del stream no son simplemente un valor extra de UI.',
       },
@@ -6040,7 +6040,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "const form = new FormGroup({ email: new FormControl('', { nonNullable: true }) });\nform.controls.email.valueChanges.subscribe(value => console.log(value));",
+        code: "const form = new FormGroup({\n  email: new FormControl('', { nonNullable: true }),\n});\nform.controls.email.valueChanges.subscribe((value) =>\n  console.log(value),\n);",
         explanation:
           'Reactive Forms ofrece un modelo explícito de controles, validators y streams; template-driven forms usa directivas como ngModel para formularios pequeños. Debes conocer ambos en entrevistas y migraciones legacy. En código moderno de esta aplicación se favorecen signals y APIs actuales, sin fingir que los modelos legacy dejaron de existir.',
       },
@@ -6117,7 +6117,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "import { form, required, email, FormField } from '@angular/forms/signals';\nreadonly values = signal({ email: '' });\nreadonly fields = form(this.values, path => { required(path.email); email(path.email); });",
+        code: "import {\n  form,\n  required,\n  email,\n  FormField,\n} from '@angular/forms/signals';\n\nreadonly values = signal({ email: '' });\nreadonly fields = form(this.values, (path) => {\n  required(path.email);\n  email(path.email);\n});",
         explanation:
           'La instalación de esta aplicación usa Angular 22.3.3, donde form y las APIs públicas de Signal Forms están disponibles en @angular/forms/signals. El backing model signal contiene los valores, y el field tree expone validación, touched y disabled. Verifica la documentación y las anotaciones de tu versión antes de migrar: el API experimental WebMCP es un mecanismo distinto y no cambia el estado de todo Signal Forms.',
       },
@@ -6192,7 +6192,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "const matching = (group: AbstractControl) => group.get('password')?.value === group.get('confirm')?.value ? null : { mismatch: true };",
+        code: "const matching = (group: AbstractControl) =>\n  group.get('password')?.value === group.get('confirm')?.value\n    ? null\n    : { mismatch: true };",
         explanation:
           'Un validator síncrono devuelve errores o null según el contrato del sistema de forms; no modifica otros controles como efecto secundario. Los async validators deben manejar cancellation, pending y errores de transporte sin bloquear para siempre el formulario. Validar disponibilidad de un nombre en el cliente no reemplaza una constraint del servidor.',
       },
@@ -6267,7 +6267,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'writeValue(value: string): void { this.value = value; }\nregisterOnChange(fn: (value: string) => void): void { this.onChange = fn; }\nuserChanged(value: string): void { this.value = value; this.onChange(value); }',
+        code: 'writeValue(value: string): void {\n  this.value = value;\n}\nregisterOnChange(fn: (value: string) => void): void {\n  this.onChange = fn;\n}\nuserChanged(value: string): void {\n  this.value = value;\n  this.onChange(value);\n}',
         explanation:
           'Dynamic forms construye campos a partir de un schema o de datos del dominio; conserva IDs estables para no perder foco y estado. ControlValueAccessor conecta un control personalizado con Reactive Forms mediante writeValue, callbacks change/touched y disabled. No debe emitir onChange como consecuencia de writeValue, porque eso crea feedback loops.',
       },
@@ -6342,7 +6342,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "export const authGuard: CanActivateFn = () => inject(AuthState).loggedIn() || inject(Router).createUrlTree(['/login']);",
+        code: "export const authGuard: CanActivateFn = () =>\n  inject(AuthState).loggedIn() ||\n  inject(Router).createUrlTree(['/login']);",
         explanation:
           'El Router mapea URLs a estados de pantalla y puede lazy-load features. Guards controlan navegación en el cliente y resolvers preparan datos, pero ninguno sustituye autorización del backend. Evita bloquear toda la navegación por datos secundarios; usa loading states y define errores y redirects de forma explícita.',
       },
@@ -6416,7 +6416,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "export const auth: HttpInterceptorFn = (request, next) => {\n  const token = inject(AuthState).token();\n  return next(token ? request.clone({ setHeaders: { Authorization: 'Bearer '+token } }) : request);\n};",
+        code: "export const auth: HttpInterceptorFn = (request, next) => {\n  const token = inject(AuthState).token();\n  return next(\n    token\n      ? request.clone({\n          setHeaders: { Authorization: 'Bearer ' + token },\n        })\n      : request,\n  );\n};",
         explanation:
           'HttpClient retorna Observables cold: la request se inicia al subscribirse. Los interceptors funcionales pueden agregar auth, tracing o errores comunes; clona requests porque sus propiedades son inmutables. Una política de refresh token debe coordinar requests concurrentes y no enviar credenciales a origins ajenos.',
       },
@@ -6491,9 +6491,16 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "{ path: 'reports', loadComponent: () => import('./reports').then(m => m.Reports) }\n// template: @defer (on viewport) { <heavy-chart/> } @placeholder { <chart-skeleton/> }",
+        code: "const routes = [\n  {\n    path: 'reports',\n    loadComponent: () =>\n      import('./reports').then((module) => module.Reports),\n  },\n];",
         explanation:
           'Lazy routes separan código por feature y se cargan cuando una navegación lo necesita. @defer separa una parte del template según triggers y requiere placeholders, loading y error adecuados. No son equivalentes a server-side streaming ni una solución universal: evita diferir contenido crítico visible de inmediato.',
+      },
+      {
+        title: 'Deferred template',
+        language: 'html',
+        code: '@defer (on viewport) {\n  <heavy-chart />\n} @placeholder {\n  <chart-skeleton />\n}',
+        explanation:
+          'La ruta carga el componente bajo demanda. En el template, @defer espera a que el contenido entre en el viewport y muestra un placeholder mientras tanto.',
       },
     ],
     useCases: [
@@ -6566,7 +6573,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "readonly host = viewChild.required('host', { read: ViewContainerRef });\nopen() { const ref = this.host().createComponent(Details); ref.setInput('id', 42); }",
+        code: "readonly host = viewChild.required('host', {\n  read: ViewContainerRef,\n});\nopen() {\n  const ref = this.host().createComponent(Details);\n  ref.setInput('id', 42);\n}",
         explanation:
           'Los componentes dinámicos permiten cargar contenido según configuración, pero deben conservar contratos claros y ownership de providers. Angular ofrece NgComponentOutlet y creación programática mediante ViewContainerRef; no necesitan construir HTML arbitrario. Define cleanup, inputs, outputs y una política de componentes permitidos antes de usar esta capacidad para un plugin system.',
       },
@@ -6641,7 +6648,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "@Directive({ selector: '[appHighlight]', host: { '[class.highlight]': 'enabled()' } })\nexport class Highlight { readonly enabled = input(true); }",
+        code: "@Directive({\n  selector: '[appHighlight]',\n  host: { '[class.highlight]': 'enabled()' },\n})\nexport class Highlight {\n  readonly enabled = input(true);\n}",
         explanation:
           'Una directiva encapsula comportamiento reutilizable asociado a un elemento o a un patrón de template. Puede usar inputs y host bindings para expresar el contrato sin duplicar componentes visuales. Evita acceso directo a DOM cuando un binding expresa lo mismo; limpia listeners y usa abstracciones compatibles con SSR cuando corresponda.',
       },
@@ -6716,7 +6723,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "@Pipe({ name: 'initials' })\nexport class Initials implements PipeTransform { transform(name: string): string { return name.split(' ').map(x => x[0]).join(''); } }",
+        code: "@Pipe({ name: 'initials' })\nexport class Initials implements PipeTransform {\n  transform(name: string): string {\n    return name\n      .split(' ')\n      .map((x) => x[0])\n      .join('');\n  }\n}",
         explanation:
           'Un pipe pure se recalcula cuando cambian sus entradas por referencia o valor, no por cualquier mutación interna. Un pipe impure puede ejecutarse con mucha frecuencia y debe ser realmente barato. Para formatos simples usa pipes; para estado derivado complejo usa computed o selectors y evita filtrar una gran colección en cada comprobación.',
       },
@@ -6791,7 +6798,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "import { MatDialog } from '@angular/material/dialog';\nprivate readonly dialog = inject(MatDialog);\nopen() { this.dialog.open(DetailsDialog, { restoreFocus: true }); }",
+        code: "import { MatDialog } from '@angular/material/dialog';\n\nprivate readonly dialog = inject(MatDialog);\nopen() {\n  this.dialog.open(DetailsDialog, { restoreFocus: true });\n}",
         explanation:
           'Material aporta componentes visuales con comportamiento accesible, y CDK ofrece primitivas de interacción sin imponer una apariencia completa. Usa los tokens de tema y las APIs documentadas en vez de selectores profundos frágiles. La accesibilidad no termina al importar Material: labels, foco, contraste y flujo de teclado siguen siendo responsabilidad de la aplicación.',
       },
@@ -6942,7 +6949,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'afterNextRender(() => { /* browser-only DOM work */ });\n// Prefer HttpClient transfer caching for eligible SSR requests.',
+        code: 'afterNextRender(() => {\n  /* browser-only DOM work */\n});\n// Prefer HttpClient transfer caching for eligible SSR requests.',
         explanation:
           'SSR genera HTML inicial en el servidor; hydration conecta Angular con ese HTML sin recrear todo el árbol. Evita acceder a window, localStorage o DOM durante código que también corre en servidor. Datos inconsistentes entre servidor y cliente pueden provocar mismatches, por lo que necesitas una estrategia coherente de transferencia de estado y rendering.',
       },
@@ -7017,9 +7024,16 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: '@for (item of items(); track item.id) { <app-item [item]="item"/> }\nreadonly visible = computed(() => this.items().filter(item => item.active));',
+        code: 'readonly visible = computed(() =>\n  this.items().filter((item) => item.active),\n);',
         explanation:
           'Optimiza después de medir: identifica long tasks, render repetido, transferencias y bundle cost. Signals y OnPush ayudan a limitar trabajo reactivo, pero una computed con un algoritmo caro sigue siendo cara. Usa lazy loading, IDs estables, virtualización y APIs de profiling para atacar el cuello de botella real.',
+      },
+      {
+        title: 'Track rendered items',
+        language: 'html',
+        code: '@for (item of items(); track item.id) {\n  <app-item [item]="item" />\n}',
+        explanation:
+          'track item.id conserva la identidad de los elementos al actualizar la lista y permite reutilizar sus vistas.',
       },
     ],
     useCases: [
@@ -7241,7 +7255,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });\nconst request = TestBed.inject(HttpTestingController).expectOne('/api/items');\nrequest.flush([{ id: 1 }]);",
+        code: "TestBed.configureTestingModule({\n  providers: [provideHttpClient(), provideHttpClientTesting()],\n});\nconst request = TestBed.inject(HttpTestingController).expectOne(\n  '/api/items',\n);\nrequest.flush([{ id: 1 }]);",
         explanation:
           'Una migración debe proteger comportamiento observado, no solo actualizar imports. Usa TestBed para DI y rendering, HTTP testing para requests y tests directos para lógica pura. Migra una feature a la vez, documenta contracts y elimina dependencias antiguas solo después de comprobar callers, rutas y casos de error.',
       },
@@ -7391,7 +7405,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'private readonly subject = new BehaviorSubject<State>({ items: [] });\nreadonly state$ = this.subject.asObservable();\nupdate(items: Item[]) { this.subject.next({ items }); }',
+        code: 'private readonly subject = new BehaviorSubject<State>({ items: [] });\nreadonly state$ = this.subject.asObservable();\nupdate(items: Item[]) {\n  this.subject.next({ items });\n}',
         explanation:
           'BehaviorSubject es útil si el consumidor necesita streams con un valor actual y composición RxJS. Signals ofrecen lecturas síncronas y derivación con computed. Ninguno garantiza por sí solo consistencia, persistencia o cancelación: esas políticas pertenecen al store y a sus métodos.',
       },
@@ -7466,7 +7480,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "const increment = createAction('[Counter] Increment');\nconst reducer = createReducer({ count: 0 }, on(increment, state => ({ ...state, count: state.count + 1 })));",
+        code: "const increment = createAction('[Counter] Increment');\nconst reducer = createReducer(\n  { count: 0 },\n  on(increment, (state) => ({ ...state, count: state.count + 1 })),\n);",
         explanation:
           'Actions describen eventos o intents, reducers producen el siguiente estado de manera pura y selectors derivan lecturas memoizadas. Effects manejan trabajo externo y deben elegir intencionalmente concurrency y cancellation. NgRx aporta disciplina y tooling, pero su coste de estructura debe justificarlo la complejidad y el equipo.',
       },
@@ -7542,7 +7556,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'const CounterStore = signalStore(withState({ count: 0 }), withMethods(store => ({ increment: () => patchState(store, { count: store.count() + 1 }) })));',
+        code: 'const CounterStore = signalStore(\n  withState({ count: 0 }),\n  withMethods((store) => ({\n    increment: () => patchState(store, { count: store.count() + 1 }),\n  })),\n);',
         explanation:
           'SignalStore compone estado, selectors y métodos sobre signals y puede integrarse con RxJS para flujos asíncronos. Es una opción para equipos que quieren convenciones de store sin todo el patrón clásico de actions/reducers. La decisión debe considerar testing, debugging, ownership y reglas de concurrency, no solo menos código.',
       },
@@ -7617,7 +7631,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "const state = { entities: { 1: { id: 1, name: 'Ana' } }, selectedId: 1 };\nconst next = { ...state, entities: { ...state.entities, 1: { ...state.entities[1], name: 'Sam' } } };",
+        code: "const state = {\n  entities: { 1: { id: 1, name: 'Ana' } },\n  selectedId: 1,\n};\nconst next = {\n  ...state,\n  entities: {\n    ...state.entities,\n    1: { ...state.entities[1], name: 'Sam' },\n  },\n};",
         explanation:
           'Normalizar entidades por ID evita actualizar copias inconsistentes y facilita lookup. Guarda orden o selección por separado cuando tienen un significado propio. Una actualización inmutable debe conservar referencias de entidades no cambiadas para que selectors y rendering puedan aprovechar estabilidad de identidad.',
       },
@@ -7693,7 +7707,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'let requestId = 0;\nasync function search(query: string) { const id = ++requestId; const result = await api(query); if (id === requestId) setRows(result); }',
+        code: 'let requestId = 0;\nasync function search(query: string) {\n  const id = ++requestId;\n  const result = await api(query);\n  if (id === requestId) setRows(result);\n}',
         explanation:
           'La persistencia necesita versionado, validación de imports y una estrategia de serialización. Guardar toda la UI en LocalStorage no es apropiado para datos grandes o sensibles; IndexedDB permite operaciones asíncronas y transacciones. Para requests concurrentes identifica qué respuesta todavía pertenece al query actual antes de aplicar resultados.',
       },
@@ -7770,7 +7784,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const stream$ = new Observable(subscriber => { subscriber.next(1); return () => console.log("cleanup"); });',
+        code: "const stream$ = new Observable((subscriber) => {\n  subscriber.next(1);\n  return () => console.log('cleanup');\n});",
         explanation:
           'Una Promise representa un resultado único y suele comenzar al construirse; un Observable puede emitir cero, uno o múltiples valores y normalmente es lazy. Subscribirse produce ejecución y unsubscribe puede detener trabajo si el producer implementa cleanup. No todo Observable puede cancelar una operación subyacente, especialmente si solo envuelve una Promise ya iniciada.',
       },
@@ -7846,7 +7860,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const cold$ = defer(() => of(Math.random()));\nconst hot$ = fromEvent(button, "click");',
+        code: "const cold$ = defer(() => of(Math.random()));\nconst hot$ = fromEvent(button, 'click');",
         explanation:
           'Un Observable cold crea ejecución para cada subscriber; uno hot comparte un producer que existe independientemente de ese subscriber. HttpClient suele ser cold y eventos de un DOM element son hot. Compartir un stream requiere decidir replay, errores, lifetime y desconexión cuando ya no hay consumidores.',
       },
@@ -7996,7 +8010,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const state$ = new BehaviorSubject({ kind: "idle" });',
+        code: "const state$ = new BehaviorSubject({ kind: 'idle' });",
         explanation:
           'BehaviorSubject necesita un valor inicial y entrega el actual a cada subscriber nuevo. Resulta útil para stores sencillos, pero el valor inicial debe representar un estado válido como idle o loading. No lo uses para esconder la diferencia entre no cargado y una colección realmente vacía.',
       },
@@ -8071,7 +8085,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const replay = new ReplaySubject<number>(2);\nconst last = new AsyncSubject<number>();',
+        code: 'replay = new ReplaySubject<number>(2);\nlast = new AsyncSubject<number>();',
         explanation:
           'ReplaySubject retiene un buffer de emisiones para nuevos subscribers y puede limitarlo por cantidad o tiempo. AsyncSubject entrega el último valor cuando completa, por lo que sin completion no produce ese resultado. Un replay buffer sin límite puede consumir memoria indefinidamente.',
       },
@@ -8147,7 +8161,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'of(1, 2, 3).pipe(filter(n => n > 1), map(n => n * 2), tap(console.log));',
+        code: 'of(1, 2, 3).pipe(\n  filter((n) => n > 1),\n  map((n) => n * 2),\n  tap(console.log),\n);',
         explanation:
           'map transforma cada emisión, filter decide si continúa y tap observa efectos secundarios sin cambiar el valor emitido. Un return dentro de tap no reemplaza el valor del stream. Mantén derivaciones puras y usa tap para logging o sincronización explícita, no para ocultar transformaciones.',
       },
@@ -8222,7 +8236,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'query$.pipe(switchMap(query => api.search(query)));',
+        code: 'query$.pipe(switchMap((query) => api.search(query)));',
         explanation:
           'switchMap unsubscribe del inner anterior cuando llega una nueva emisión y conserva el más reciente. Es adecuado para búsquedas donde solo importa el query actual, pero puede descartar writes importantes si lo eliges para guardar. Cancellation de una request subyacente depende de que esa fuente soporte cleanup.',
       },
@@ -8296,7 +8310,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'tasks$.pipe(mergeMap(task => execute(task), 3));',
+        code: 'tasks$.pipe(mergeMap((task) => execute(task), 3));',
         explanation:
           'mergeMap permite inner subscriptions concurrentes y las salidas pueden intercalarse según sus tiempos. Tiene un límite opcional de concurrency para controlar presión sobre recursos. Úsalo cuando el orden no es obligatorio y cada operación puede terminar de forma independiente.',
       },
@@ -8370,7 +8384,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'commands$.pipe(concatMap(command => save(command)));',
+        code: 'commands$.pipe(concatMap((command) => save(command)));',
         explanation:
           'concatMap procesa inner streams uno por uno y guarda las emisiones siguientes en una cola. Preserva orden de ejecución, pero una fuente rápida o un inner que no completa puede crear backlog permanente. Para writes secuenciales suele ser apropiado cuando cada operación es necesaria.',
       },
@@ -8517,7 +8531,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'combineLatest([query$, page$]).pipe(switchMap(([query, page]) => load(query, page)));',
+        code: 'combineLatest([query$, page$]).pipe(\n  switchMap(([query, page]) => load(query, page)),\n);',
         explanation:
           'combineLatest emite la combinación más reciente después de que cada fuente haya emitido al menos una vez. Una fuente que nunca emite puede impedir resultados aunque las otras cambien. Para forms y filtros, define valores iniciales con startWith cuando corresponda al contrato.',
       },
@@ -8741,7 +8755,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'search$.pipe(debounceTime(250), distinctUntilChanged(), switchMap(q => api.search(q)));',
+        code: 'search$.pipe(\n  debounceTime(250),\n  distinctUntilChanged(),\n  switchMap((q) => api.search(q)),\n);',
         explanation:
           'debounceTime espera silencio antes de emitir y distinctUntilChanged compara con la emisión previa. Para objetos, el comparator por defecto compara referencias; elige una clave o comparator que corresponda al query. Esto reduce requests repetidas pero no reemplaza cancellation de resultados stale.',
       },
@@ -8818,7 +8832,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const items$ = api.items().pipe(shareReplay({ bufferSize: 1, refCount: true }));',
+        code: 'const items$ = api\n  .items()\n  .pipe(shareReplay({ bufferSize: 1, refCount: true }));',
         explanation:
           'shareReplay comparte una ejecución y entrega valores retenidos a subscribers tardíos. Su configuración de buffer y refCount afecta memoria, desconexión y cuánto vive la cache. Una request cached necesita invalidación explícita; compartir el stream no define cuándo el dato deja de ser vigente.',
       },
@@ -8892,7 +8906,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'query$.pipe(switchMap(q => api.search(q).pipe(catchError(error => of({ kind: "error", error })))));',
+        code: "query$.pipe(\n  switchMap((q) =>\n    api\n      .search(q)\n      .pipe(catchError((error) => of({ kind: 'error', error }))),\n  ),\n);",
         explanation:
           'catchError reemplaza un stream fallido por otro Observable; su ubicación determina si el stream exterior sobrevive. retry resubscribe y puede repetir efectos del producer, por lo que en writes requiere idempotencia. No conviertas todos los errores en [] si la UI necesita diferenciar empty y failure.',
       },
@@ -9041,7 +9055,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'events$.pipe(takeUntilDestroyed()).subscribe(event => handle(event));',
+        code: 'events$.pipe(takeUntilDestroyed()).subscribe((event) => handle(event));',
         explanation:
           'take limita una cantidad de emisiones; takeUntil termina cuando un notifier emite y takeUntilDestroyed conecta cleanup con DestroyRef de Angular. Streams HTTP que completan solos no tienen el mismo lifetime que listeners o Subjects. Un notifier que solo completa sin emitir no dispara takeUntil.',
       },
@@ -9117,7 +9131,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'scheduler.run(({ cold, expectObservable }) => {\n  expectObservable(cold("-a-b-|").pipe(map(x => x.toUpperCase()))).toBe("-A-B-|");\n});',
+        code: "scheduler.run(({ cold, expectObservable }) => {\n  expectObservable(\n    cold('-a-b-|').pipe(map((x) => x.toUpperCase())),\n  ).toBe('-A-B-|');\n});",
         explanation:
           'Los tests de mármoles usan tiempo virtual para verificar orden, cancellation y completion sin esperar timers reales. Mantén subscriptions agregadas cuando no hay completion fiable y evita nested subscribe para flujos que pueden componerse. Testea particularmente errores internos y fuentes que nunca completan.',
       },
@@ -9193,7 +9207,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'html',
-        code: '<main><h1>Orders</h1><button type="button">Refresh</button><a href="/orders/new">Create order</a></main>',
+        code: '<main>\n  <h1>Orders</h1>\n  <button type="button">Refresh</button\n  ><a href="/orders/new">Create order</a>\n</main>',
         explanation:
           'El HTML semántico comunica roles y estructura a navegadores, lectores de pantalla y herramientas. Usa button para acciones, a para navegación y headings que expresen jerarquía. El DOM es un árbol mutable del documento, pero su apariencia y comportamiento dependen también de CSS, eventos y estado del navegador.',
       },
@@ -9268,7 +9282,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "list.addEventListener('click', event => { const button = event.target.closest('button[data-id]'); if (button) select(button.dataset.id); });",
+        code: "list.addEventListener('click', (event) => {\n  const button = event.target.closest('button[data-id]');\n  if (button) select(button.dataset.id);\n});",
         explanation:
           'Los eventos recorren fases de captura, target y bubbling cuando el tipo de evento lo soporta. Delegation usa un listener en un ancestro y reconoce el target, útil para listas dinámicas. preventDefault evita la acción por defecto; stopPropagation cambia propagación y no son equivalentes.',
       },
@@ -9343,8 +9357,8 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
-        code: '.card { color: var(--text); }\n.card.is-active { border-color: var(--primary); }',
+        language: 'css',
+        code: '.card {\n  color: var(--text);\n}\n.card.is-active {\n  border-color: var(--primary);\n}',
         explanation:
           'La cascade considera origen, importancia, layers, specificity y orden, no solo el número de selectores. Un selector con alta specificity crea deuda al impedir overrides sencillos. Usa clases y design tokens, y evita !important como estrategia general de integración de componentes.',
       },
@@ -9417,8 +9431,8 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
-        code: '* { box-sizing: border-box; }\n.panel { width: 100%; padding: 1rem; min-width: 0; }',
+        language: 'css',
+        code: '* {\n  box-sizing: border-box;\n}\n\n.panel {\n  width: 100%;\n  padding: 1rem;\n  min-width: 0;\n}',
         explanation:
           'El box model combina content, padding, border y margin. Con content-box, width excluye padding y border; con border-box los incluye, facilitando layouts predecibles. Revisa también min-width de flex items y el tamaño intrínseco de contenidos que pueden desbordar.',
       },
@@ -9492,8 +9506,8 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
-        code: '.row { display: flex; gap: 1rem; }\n.main { flex: 1 1 0; min-width: 0; }\n.sidebar { flex: 0 0 15rem; }',
+        language: 'css',
+        code: '.row {\n  display: flex;\n  gap: 1rem;\n}\n.main {\n  flex: 1 1 0;\n  min-width: 0;\n}\n.sidebar {\n  flex: 0 0 15rem;\n}',
         explanation:
           'Flexbox distribuye elementos en un eje principal y uno transversal; flex grow, shrink y basis influyen en el tamaño final. min-width:auto puede impedir que un hijo se reduzca aunque tenga flex-shrink. Es adecuado para grupos lineales; no lo conviertas en una simulación compleja de layouts bidimensionales.',
       },
@@ -9566,8 +9580,8 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
-        code: '.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }',
+        language: 'css',
+        code: '.cards {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: 1rem;\n}',
         explanation:
           'Grid define columnas y filas explícitas o implícitas y facilita layouts bidimensionales. minmax(0,1fr) evita que contenido intrínseco ancho haga crecer columnas más de lo esperado. Usa auto-fit con un mínimo razonable para cards responsive, manteniendo un orden DOM comprensible.',
       },
@@ -9640,8 +9654,8 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
-        code: '.panel { position: relative; }\n.action { position: absolute; inset-inline-end: 1rem; inset-block-start: 1rem; }',
+        language: 'css',
+        code: '.panel {\n  position: relative;\n}\n.action {\n  position: absolute;\n  inset-inline-end: 1rem;\n  inset-block-start: 1rem;\n}',
         explanation:
           'absolute se posiciona según su containing block; fixed suele referirse al viewport y sticky depende del scroll container. Un stacking context encierra el orden de z-index: un número enorme no permite escapar del contexto de un ancestro. transform, opacity y otros estilos pueden crear contextos nuevos.',
       },
@@ -9715,8 +9729,8 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
-        code: ':root { --space: 1rem; }\n.layout { gap: var(--space); }\n@media (max-width: 48rem) { .layout { grid-template-columns: 1fr; } }',
+        language: 'css',
+        code: ':root {\n  --space: 1rem;\n}\n.layout {\n  gap: var(--space);\n}\n@media (max-width: 48rem) {\n  .layout {\n    grid-template-columns: 1fr;\n  }\n}',
         explanation:
           'Responsive design adapta contenido y controles a espacio disponible, no solo a nombres de dispositivos. Centraliza color, spacing y dimensiones en custom properties y usa breakpoints donde el contenido necesita cambiar. Comprueba textos largos, zoom y teclado, no únicamente un screenshot de escritorio.',
       },
@@ -9790,7 +9804,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "const widths = elements.map(element => element.getBoundingClientRect().width);\nelements.forEach((element, i) => { element.style.width = widths[i] + 'px'; });",
+        code: "const widths = elements.map(\n  (element) => element.getBoundingClientRect().width,\n);\nelements.forEach((element, i) => {\n  element.style.width = widths[i] + 'px';\n});",
         explanation:
           'El navegador construye estructuras de estilo y layout, pinta y compone capas. Cambiar dimensiones puede disparar layout; leer medidas inmediatamente después de escribir estilos puede forzar trabajo síncrono. Agrupa lecturas y escrituras, evita layout thrashing y mide el resultado en DevTools.',
       },
@@ -10166,7 +10180,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: mockApi }] });\nconst state = TestBed.runInInjectionContext(() => new State());',
+        code: 'TestBed.configureTestingModule({\n  providers: [{ provide: Api, useValue: mockApi }],\n});\nconst state = TestBed.runInInjectionContext(() => new State());',
         explanation:
           'TestBed construye un entorno de DI y permite crear componentes, configurar providers y probar templates reales. Para lógica que no necesita DOM, runInInjectionContext permite construir objetos con inject. Los providers declarados en un componente pueden requerir overrideComponent en vez de un mock a nivel de módulo.',
       },
@@ -10316,7 +10330,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const count = signal(1); const double = computed(() => count() * 2);\ncount.set(3); expect(double()).toBe(6);',
+        code: 'const count = signal(1);\nconst double = computed(() => count() * 2);\ncount.set(3);\nexpect(double()).toBe(6);',
         explanation:
           'Los tests de signals deben comprobar valores derivados y transiciones relevantes, no el número de efectos internos. Los tests de streams también necesitan orden, completion, errores y cancellation. Para timing determinista usa TestScheduler o fake timers en lugar de sleeps arbitrarios.',
       },
@@ -10391,7 +10405,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "vi.useFakeTimers();\nrunDebounced('A'); runDebounced('B');\nawait vi.advanceTimersByTimeAsync(300);\nexpect(save).toHaveBeenCalledExactlyOnceWith('B');",
+        code: "vi.useFakeTimers();\nrunDebounced('A');\nrunDebounced('B');\nawait vi.advanceTimersByTimeAsync(300);\nexpect(save).toHaveBeenCalledExactlyOnceWith('B');",
         explanation:
           'Await debe cubrir la operación que produce el resultado, y los timers falsos necesitan avanzar tanto scheduling como Promises cuando la librería lo requiere. Define una Promise controlada para mantener una request pendiente y comprobar concurrency. Un test de debounce debe verificar que no ejecuta temprano y que utiliza la última entrada.',
       },
@@ -10615,7 +10629,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: '// Reserve media dimensions and defer non-critical code.\n<img src="hero.webp" width="800" height="450" alt="Product overview"/>',
+        code: '// Reserve media dimensions and defer non-critical code.\n<img src="hero.webp" width="800" height="450" alt="Product overview" />;',
         explanation:
           'LCP mide contenido principal visible, INP mide respuesta de interacción y CLS mide estabilidad visual. Los datos de campo reflejan usuarios reales, mientras Lighthouse es una medición de laboratorio con condiciones controladas. Optimizar una métrica puede afectar otra: prioriza recursos críticos, reserva espacio y reduce long tasks.',
       },
@@ -11290,7 +11304,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: "const worker = new Worker(new URL('./runner.worker', import.meta.url), { type: 'module' });\nconst timeout = setTimeout(() => worker.terminate(), 3000);",
+        code: "const worker = new Worker(new URL('./runner.worker', import.meta.url), {\n  type: 'module',\n});\nconst timeout = setTimeout(() => worker.terminate(), 3000);",
         explanation:
           'CSP limita fuentes de recursos y ejecución según una política del servidor, pero requiere probar third-party scripts y Workers. Un Web Worker separa trabajo CPU del hilo principal y puede terminarse ante timeout. No es una sandbox segura de código hostil: puede tener acceso a red y otros recursos del origin.',
       },
@@ -11516,7 +11530,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'interface OrdersRepository { load(): Promise<Order[]>; }\nclass OrdersState { constructor(private repository: OrdersRepository) {} }',
+        code: 'interface OrdersRepository {\n  load(): Promise<Order[]>;\n}\nclass OrdersState {\n  constructor(private repository: OrdersRepository) {}\n}',
         explanation:
           'SOLID ofrece preguntas sobre responsabilidades, extensión, sustitución, contratos y dependencias. En frontend evita aplicarlo como una obligación de crear muchas clases: lo relevante es que cambios de UI, estado y API no se propaguen innecesariamente. Un componente pequeño no implica single responsibility si mezcla autorización, networking y rendering.',
       },
@@ -11591,7 +11605,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: 'interface StudyRepository { load(): Promise<Progress>; save(value: Progress): Promise<void>; }',
+        code: 'interface StudyRepository {\n  load(): Promise<Progress>;\n  save(value: Progress): Promise<void>;\n}',
         explanation:
           'Dependency inversion coloca contratos alrededor de decisiones que pueden cambiar, como persistencia o acceso remoto. La lógica de progreso puede depender de una interfaz de repository en vez de IndexedDB directamente. No conviertas cada capa en un passthrough: una frontera debe proteger un caso de uso real o permitir una sustitución útil.',
       },
@@ -11743,7 +11757,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'typescript',
-        code: "type State<T> = { kind: 'loading' } | { kind: 'ready'; data: T; stale: boolean } | { kind: 'error'; message: string };",
+        code: "type State<T> =\n  | { kind: 'loading' }\n  | { kind: 'ready'; data: T; stale: boolean }\n  | { kind: 'error'; message: string };",
         explanation:
           'Un frontend con varios recursos necesita diferenciar loading, empty, error y stale data. La cache requiere claves por query, invalidación y ownership de datos; no basta con almacenar el último array global. Define qué parte de la pantalla puede fallar sin bloquear el resto y cómo reintentar sin duplicar operaciones.',
       },
@@ -11817,7 +11831,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'typescript',
+        language: 'plaintext',
         code: 'Requirements → UI boundaries → state ownership → API contract → caching → failures → tests',
         explanation:
           'Antes de dibujar componentes, pregunta por usuarios, volumen, latencia, consistencia, dispositivos y requisitos de negocio. Separa functional de non-functional requirements y prioriza un MVP coherente. Explica trade-offs con un escenario concreto y un criterio de decisión, en vez de enumerar tecnologías sin conexión.',
@@ -11893,7 +11907,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'typescript',
+        language: 'plaintext',
         code: 'Shell → feature contracts → independently delivered domains\nShared: design tokens, auth contract, navigation protocol',
         explanation:
           'Microfrontends pueden dar autonomía de delivery a equipos con límites estables, pero agregan integración, versionado, routing y costes de performance. Define contratos compartidos y evita duplicar frameworks o auth state sin coordinación. Un monolito modular puede ser mejor cuando el equipo y el producto no necesitan deployment independiente.',
@@ -11967,7 +11981,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'typescript',
+        language: 'plaintext',
         code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
         explanation:
           'El escenario requiere parallel widgets, filters and permissions. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar independent resource states and query-keyed caches; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
@@ -12042,7 +12056,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'typescript',
+        language: 'plaintext',
         code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
         explanation:
           'El escenario requiere catalogue, cart and checkout. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar server-owned prices, inventory and payment transitions; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
@@ -12116,7 +12130,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'typescript',
+        language: 'plaintext',
         code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
         explanation:
           'El escenario requiere line items, discounts and totals. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar one canonical cart and derived totals with server validation; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
@@ -12191,7 +12205,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'typescript',
+        language: 'plaintext',
         code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
         explanation:
           'El escenario requiere search, pagination and role management. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar stable list contracts and per-resource authorization; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
@@ -12266,7 +12280,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'typescript',
+        language: 'plaintext',
         code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
         explanation:
           'El escenario requiere debounced queries and ranked results. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar cancellation, stale-response protection and accessible keyboard navigation; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
@@ -12341,7 +12355,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'typescript',
+        language: 'plaintext',
         code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
         explanation:
           'El escenario requiere sorting, filtering and very large datasets. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar server pagination, stable keys and virtualized rendering; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
@@ -12416,7 +12430,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'typescript',
+        language: 'plaintext',
         code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
         explanation:
           'El escenario requiere connection lifecycle and unread counts. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar reconnection policy, deduplication and ordered events; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
@@ -12492,7 +12506,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'typescript',
+        language: 'plaintext',
         code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
         explanation:
           'El escenario requiere tokens, accessible controls and component APIs. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar versioned contracts, theme support and visual regression; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
@@ -12567,7 +12581,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'typescript',
+        language: 'plaintext',
         code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
         explanation:
           'El escenario requiere file selection, upload and retry. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar size/type validation, progress, resumability and server checks; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
@@ -12642,7 +12656,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'typescript',
+        language: 'plaintext',
         code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
         explanation:
           'El escenario requiere login, refresh and logout. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar secure credential policy and coordinated refresh concurrency; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
@@ -12716,7 +12730,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
         explanation:
           'STAR estructura Situation, Task, Action y Result sin inventar logros. Describe tu contribución, límites y aprendizaje, y utiliza cifras solo si las puedes respaldar. Para presentarte, conecta experiencia real, fortalezas técnicas y el tipo de responsabilidad que quieres asumir.',
@@ -12792,7 +12806,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
         explanation:
           'Liderazgo técnico no requiere un cargo formal: puede ser aclarar decisiones, reducir riesgo y coordinar trabajo. Explica cómo identificaste el problema, acordaste criterios y mantuviste a otros informados. Ownership incluye seguimiento después de la entrega y reconocer cuándo pedir ayuda.',
@@ -12868,7 +12882,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
         explanation:
           'Un desacuerdo técnico mejora cuando se comparan opciones con constraints compartidos y evidencia. Cuenta cómo escuchaste la preocupación, propusiste un experimento o criterio y apoyaste la decisión final. Evita atribuir malas intenciones a la otra persona o presentar cada conflicto como una victoria personal.',
@@ -12943,7 +12957,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
         explanation:
           'Mentoría efectiva ayuda a desarrollar criterio, no solo a corregir líneas. Describe preguntas, ejemplos y follow-up que permitieron a otra persona resolver problemas de forma más independiente. En code review diferencia blockers, recomendaciones y preferencias, y explica el impacto de cada comentario.',
@@ -13018,7 +13032,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
         explanation:
           'Bajo presión prioriza por impacto y riesgo, comunica qué puede entregarse con seguridad y evita promesas sin evidencia. Describe cómo dividiste el trabajo, verificaste lo crítico y mantuviste rollback disponible. Un buen resultado incluye aprendizaje sobre cómo prevenir la misma urgencia.',
@@ -13094,7 +13108,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
         explanation:
           'La ambigüedad requiere preguntas concretas, supuestos explícitos y decisiones reversibles. Explica qué información faltaba, qué pudiste validar y cómo evitaste bloquear al equipo. Un prototype sirve para aprender, pero no debe presentarse como una solución completa sin límites.',
@@ -13169,7 +13183,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
         explanation:
           'Technical debt describe costes futuros de decisiones y constraints actuales, no todo código que no te gusta. Explica el riesgo, frecuencia de cambio y oportunidad de refactor antes de pedir una reescritura. Usa migraciones incrementales y tests de regresión para mantener comportamiento importante.',
@@ -13243,7 +13257,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
         explanation:
           'Un stakeholder difícil puede tener prioridades o información que no has entendido. Explica cómo aclaraste expectativas, tradujiste constraints técnicos a impactos y acordaste un plan verificable. No uses una historia para desacreditar a una persona: muestra comunicación y resolución.',
@@ -13319,7 +13333,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
         explanation:
           'Aprender una tecnología incluye probar su compatibilidad, limites y coste de adopción en un caso real. Describe cómo comparaste opciones, consultaste documentación y compartiste conocimientos con el equipo. Evita confundir un tutorial completado con experiencia de producción.',
@@ -13395,7 +13409,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
         explanation:
           'Una historia de incidente debe explicar detección, contención, comunicación, diagnóstico y prevención. Separa hechos de hipótesis y menciona evidencia y rollback cuando correspondan. No inventes métricas de impacto: deja el resultado editable hasta poder respaldarlo.',
@@ -13470,7 +13484,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
         explanation:
           'Una migración de Angular puede demostrar evaluación de dependencias, automatización y coordinación entre features. Completa la historia con tu versión de origen/destino, constraints y pruebas realmente realizadas. No presentes una migración idealizada como un logro propio si solo la estás usando como plantilla.',
@@ -13546,7 +13560,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
         explanation:
           'Usa experiencias reales de unit testing, CI/CD y optimización para mostrar cómo conectas decisiones técnicas con calidad de entrega. Explica un baseline, un cambio verificable y cómo mediste el resultado. Si no tienes cifras, describe evidencia cualitativa honesta y lo que medirías después.',
@@ -13622,7 +13636,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Clarify → Explain → Implement → Test → Analyze → Reflect',
         explanation:
           'Antes de escribir código confirma inputs, output, constraints y edge cases. Expresa un enfoque simple, analiza su coste y luego busca una optimización si el tiempo lo permite. Mantén al entrevistador informado: programar en silencio no demuestra tu razonamiento.',
@@ -13698,7 +13712,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Clarify → Explain → Implement → Test → Analyze → Reflect',
         explanation:
           'Explica el invariant que mantienes y qué cambia en cada iteración, no solo cada línea. Usa un ejemplo pequeño y un caso límite antes de generalizar. Termina con complejidad temporal y espacial, incluyendo estructuras auxiliares y stack de recursión.',
@@ -13773,7 +13787,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Clarify → Explain → Implement → Test → Analyze → Reflect',
         explanation:
           'Cuando detectes un error, dilo con claridad, identifica la causa y corrige un caso pequeño verificable. No reinicies toda la solución sin explicar qué falló. Si te falta tiempo, prioriza una implementación correcta y comunica límites antes de prometer una optimización incompleta.',
@@ -13847,7 +13861,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Clarify → Explain → Implement → Test → Analyze → Reflect',
         explanation:
           'Presenta una decisión junto al constraint que resuelve y el coste que introduce. Explica qué alternativa descartaste y bajo qué condiciones la reconsiderarías. Este formato muestra criterio y hace que el entrevistador pueda cuestionar una hipótesis específica.',
@@ -13924,7 +13938,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Clarify → Explain → Implement → Test → Analyze → Reflect',
         explanation:
           'La entrevista con cliente evalúa comunicación, comprensión del dominio y capacidad de diseñar soluciones bajo constraints reales. Practica explicar arquitectura, riesgos y validación en lenguaje claro y acompaña el segundo code challenge con razonamiento visible. No asumas que las preguntas de una empresa están garantizadas por reportes anecdóticos.',
@@ -14000,7 +14014,7 @@ export const LESSONS: readonly Lesson[] = [
     examples: [
       {
         title: 'Worked example',
-        language: 'javascript',
+        language: 'plaintext',
         code: 'Clarify → Explain → Implement → Test → Analyze → Reflect',
         explanation:
           'Un mock útil tiene duración, prompts, constraints de herramientas y una rúbrica explícita. Autoevalúa claridad, corrección y trade-offs, y separa esa reflexión de los resultados objetivos de tests. Esta aplicación usa evidencia y autoevaluación; no simula un evaluador de inteligencia artificial.',
@@ -14076,7 +14090,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'for (const value of values) { seen.add(value); } // expected O(n)\nfor (const a of values) for (const b of values) compare(a, b); // O(n²)',
+        code: 'for (const value of values) {\n  seen.add(value);\n} // expected O(n)\nfor (const a of values) for (const b of values) compare(a, b); // O(n²)',
         explanation:
           'Big O describe crecimiento asintótico, no milisegundos exactos. Cuenta trabajo según tamaño de entrada, operaciones repetidas y tamaño de salida. Distingue expected, amortized y worst-case cuando uses hash collections o estructuras dinámicas; el espacio auxiliar no incluye automáticamente el input original.',
       },
@@ -14152,7 +14166,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const counts = new Map();\nfor (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);',
+        code: 'const counts = new Map();\nfor (const value of values)\n  counts.set(value, (counts.get(value) ?? 0) + 1);',
         explanation:
           'Una tabla de frecuencias permite resumir ocurrencias en una pasada y consultar counts sin rescans. Mantén el valor previo y la condición de agregar un duplicate para no repetirlo en el output. El orden de salida y el tipo de clave son parte del contrato que debes aclarar.',
       },
@@ -14227,7 +14241,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'while (left < right) { const sum = values[left] + values[right]; if (sum === target) return [left, right]; if (sum < target) left++; else right--; }',
+        code: 'while (left < right) {\n  const sum = values[left] + values[right];\n  if (sum === target) return [left, right];\n  if (sum < target) left++;\n  else right--;\n}',
         explanation:
           'Two pointers funciona cuando una propiedad permite descartar candidatos sin perder soluciones, como un array ordenado o una comparación simétrica. El invariant explica por qué mover izquierda o derecha es correcto. No uses el patrón en datos sin el orden requerido solo porque logra un loop lineal.',
       },
@@ -14301,7 +14315,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'while (seen.has(text[right])) { seen.delete(text[left]); left++; }\nseen.add(text[right]); best = Math.max(best, right-left+1);',
+        code: 'while (seen.has(text[right])) {\n  seen.delete(text[left]);\n  left++;\n}\nseen.add(text[right]);\nbest = Math.max(best, right - left + 1);',
         explanation:
           'Una sliding window mantiene un rango y actualiza su estado al agregar o quitar extremos. Es útil cuando la validez se puede restaurar avanzando un extremo, como un substring sin repetidos. Incluye el coste de cada avance: aunque haya un while dentro del for, cada elemento puede entrar y salir una sola vez.',
       },
@@ -14376,7 +14390,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'while (left <= right) { const mid = left + Math.floor((right-left)/2); if (a[mid] === target) return mid; if (a[mid] < target) left=mid+1; else right=mid-1; }',
+        code: 'while (left <= right) {\n  const mid = left + Math.floor((right - left) / 2);\n  if (a[mid] === target) return mid;\n  if (a[mid] < target) left = mid + 1;\n  else right = mid - 1;\n}',
         explanation:
           'Binary search descarta la mitad del espacio de búsqueda manteniendo un invariant sobre dónde puede existir el target. Necesita un orden o predicate monotónico; los límites inclusivos y exclusivos requieren fórmulas consistentes. Valida input vacío, target fuera del rango y casos con uno o dos elementos.',
       },
@@ -14449,7 +14463,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'const stack = [];\nfor (const char of text) { if (opening.has(char)) stack.push(char); else if (stack.pop() !== matching[char]) return false; }',
+        code: 'const stack = [];\nfor (const char of text) {\n  if (opening.has(char)) stack.push(char);\n  else if (stack.pop() !== matching[char]) return false;\n}',
         explanation:
           'Una stack modela último en entrar, primero en salir. Al validar brackets, guarda aperturas y comprueba que cada cierre corresponde a la cima; un count total no detecta nesting incorrecto. El resultado es válido solo si no hubo mismatch y la stack terminó vacía.',
       },
@@ -14524,7 +14538,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'let current = values[0], best = values[0];\nfor (let i=1;i<values.length;i++) { current=Math.max(values[i], current+values[i]); best=Math.max(best,current); }',
+        code: 'let current = values[0],\n  best = values[0];\nfor (let i = 1; i < values.length; i++) {\n  current = Math.max(values[i], current + values[i]);\n  best = Math.max(best, current);\n}',
         explanation:
           'Kadane decide en cada posición si conviene extender la suma anterior o comenzar un nuevo rango. El mejor global debe inicializarse con un valor de entrada para soportar arrays con todos los números negativos. Define explícitamente qué hacer con input vacío antes de elegir una inicialización.',
       },
@@ -14599,7 +14613,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         title: 'Worked example',
         language: 'javascript',
-        code: 'while (i<a.length && j<b.length) result.push(a[i] <= b[j] ? a[i++] : b[j++]);\nreturn result.concat(a.slice(i), b.slice(j));',
+        code: 'while (i < a.length && j < b.length)\n  result.push(a[i] <= b[j] ? a[i++] : b[j++]);\nreturn result.concat(a.slice(i), b.slice(j));',
         explanation:
           'Ordenar permite técnicas posteriores como two pointers, pero cambia la complejidad y puede alterar el orden original. Para unir arrays ya ordenados, dos índices producen un resultado lineal y evitan volver a ordenar todo. Diferencia mutation permitida, estabilidad de sort y coste de construir el output.',
       },

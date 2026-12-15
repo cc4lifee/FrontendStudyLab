@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { MonacoLoader } from '../code-editor/code-editor';
 import type * as Monaco from 'monaco-editor';
+import { normalizeCodeLanguage } from '../../../core/utils/code-language';
 interface Segment {
   text: string;
   kind: string;
@@ -31,7 +32,10 @@ function linesFor(code: string, tokens?: ReturnType<typeof Monaco.editor.tokeniz
 export class CodeBlock {
   readonly code = input.required<string>();
   readonly language = input('typescript');
-  readonly label = input('Solution code');
+  readonly label = input('Code example');
+  readonly activeLine = input<number | null>(null);
+  readonly syntaxLanguage = computed(() => normalizeCodeLanguage(this.language()));
+  private readonly source = computed(() => this.code().replace(/\r\n?/g, '\n'));
   private readonly highlighted = signal<{
     code: string;
     language: string;
@@ -39,9 +43,9 @@ export class CodeBlock {
   } | null>(null);
   readonly lines = computed(() => {
     const highlighted = this.highlighted();
-    return highlighted?.code === this.code() && highlighted.language === this.language()
+    return highlighted?.code === this.source() && highlighted.language === this.syntaxLanguage()
       ? highlighted.lines
-      : linesFor(this.code());
+      : linesFor(this.source());
   });
   readonly notice = signal('');
   private readonly loader = inject(MonacoLoader);
@@ -49,10 +53,15 @@ export class CodeBlock {
   private destroyed = false;
   constructor() {
     effect(() => {
-      const code = this.code();
-      const language = this.language();
+      const code = this.source();
+      const language = this.syntaxLanguage();
       this.notice.set('');
-      void this.highlight(code, language);
+      if (language === 'plaintext') {
+        this.generation++;
+        this.highlighted.set(null);
+      } else {
+        void this.highlight(code, language);
+      }
     });
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;

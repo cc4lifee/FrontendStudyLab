@@ -1,3 +1,4 @@
+import { CodeBlock } from '../../shared/components/code-block/code-block';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { StudyState } from '../../core/services/study-state.service';
@@ -8,11 +9,19 @@ import { Icon } from '../../shared/components/icon/icon';
 import { dayKey, percent } from '../../core/utils/analytics';
 @Component({
   selector: 'lab-dashboard',
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, CodeBlock],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
 export class Dashboard {
+  readonly journeyCode = `const journey = new SeniorFrontend();
+
+// Small steps. Real progress.
+await journey.learn();
+await journey.practice();
+await journey.reflect();
+
+journey.showUpWithConfidence();`;
   readonly study = inject(StudyState);
   readonly settings = inject(SettingsService);
   readonly catalogue = inject(Catalogue);

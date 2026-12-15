@@ -228,6 +228,9 @@ export class Playground {
     this.language.set(value);
     this.study.saveDraft(this.id() + ':language', value);
   }
+  json(value: unknown): string {
+    return JSON.stringify(value, null, 2) ?? 'undefined';
+  }
   pretty(value: unknown): string {
     return value === undefined
       ? 'undefined'

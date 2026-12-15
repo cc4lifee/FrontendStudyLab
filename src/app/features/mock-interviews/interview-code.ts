@@ -1,3 +1,4 @@
+import { CodeBlock } from '../../shared/components/code-block/code-block';
 import {
   Component,
   DestroyRef,
@@ -17,7 +18,7 @@ import { isChallengeLanguage, isStarterDraft } from '../../core/utils/challenge-
 import { ExecutionResult } from '../../core/models/study.models';
 @Component({
   selector: 'lab-interview-code',
-  imports: [CodeEditor],
+  imports: [CodeEditor, CodeBlock],
   templateUrl: './interview-code.html',
 })
 export class InterviewCode {
@@ -100,6 +101,6 @@ export class InterviewCode {
     }
   }
   pretty(value: unknown): string {
-    return JSON.stringify(value);
+    return JSON.stringify(value, null, 2) ?? 'undefined';
   }
 }

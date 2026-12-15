@@ -1,8 +1,13 @@
+import { CodeBlock } from '../../shared/components/code-block/code-block';
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { Catalogue } from '../../core/services/catalogue.service';
 import { StudyState } from '../../core/services/study-state.service';
 import { Icon } from '../../shared/components/icon/icon';
-@Component({ selector: 'lab-questions', imports: [Icon], templateUrl: './questions.html' })
+@Component({
+  selector: 'lab-questions',
+  imports: [Icon, CodeBlock],
+  templateUrl: './questions.html',
+})
 export class QuestionBank {
   readonly catalogue = inject(Catalogue);
   readonly study = inject(StudyState);

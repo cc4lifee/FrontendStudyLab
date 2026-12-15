@@ -1,3 +1,4 @@
+import { CodeBlock } from '../../shared/components/code-block/code-block';
 import { Component, computed, DestroyRef, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { interval, Subscription } from 'rxjs';
@@ -5,7 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Operator, simulate } from './simulator';
 @Component({
   selector: 'lab-rxjs-playground',
-  imports: [RouterLink],
+  imports: [RouterLink, CodeBlock],
   templateUrl: './rxjs-playground.html',
   styleUrl: './rxjs-playground.scss',
 })
@@ -52,7 +53,15 @@ export class RxjsPlayground {
   );
   readonly code = computed(
     () =>
-      `source$.pipe(\n  ${this.operator()}(value =>\n    timer(${this.duration()}).pipe(map(() => value))\n  )\n).subscribe(console.log);`,
+      `source$
+  .pipe(
+    ${this.operator()}((value) =>
+      timer(${this.duration()}).pipe(
+        map(() => value),
+      ),
+    ),
+  )
+  .subscribe(console.log);`,
   );
   private timer: Subscription | undefined;
   private readonly destroy = inject(DestroyRef);

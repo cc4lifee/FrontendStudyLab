@@ -1,3 +1,4 @@
+import { CodeBlock } from '../../shared/components/code-block/code-block';
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { interval, Subscription } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -5,7 +6,7 @@ import { ALGORITHMS, DEFAULT_INPUTS, TRACE_CODE, trace } from './traces';
 import { RxjsPlayground } from '../rxjs-playground/rxjs-playground';
 @Component({
   selector: 'lab-visualizers',
-  imports: [RxjsPlayground],
+  imports: [RxjsPlayground, CodeBlock],
   templateUrl: './visualizers.html',
   styleUrl: './visualizers.scss',
 })
@@ -26,7 +27,7 @@ export class Visualizers {
   });
   readonly frames = computed(() => this.computation().frames);
   readonly frame = computed(() => this.frames()[this.step()]);
-  readonly lines = computed(() => TRACE_CODE[this.mode()]?.split('\n') ?? []);
+  readonly code = computed(() => TRACE_CODE[this.mode()] ?? '');
   readonly variables = computed(() => Object.entries(this.frame()?.variables ?? {}));
   readonly needsTarget = computed(() =>
     ['two-sum', 'two-pointers', 'binary', 'debounce', 'throttle'].includes(this.mode()),

@@ -82,7 +82,11 @@
                 <h3>{{ b.text }}</h3>
               }
               @case ('code') {
-                <pre>{{ b.text }}</pre>
+                <lab-code-block
+                  [code]="b.text"
+                  [language]="b.language ?? 'plaintext'"
+                  label="Note code"
+                />
               }
               @default {
                 <p>{{ b.text }}</p>

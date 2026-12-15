@@ -54,8 +54,12 @@
           @for (test of visibleTests(); track test.id) {
             <div class="example">
               <strong>{{ test.label }}</strong>
-              <pre><code>Input: {{pretty(test.args)}}
-Expected: {{pretty(test.expectedError??test.expected)}}</code></pre>
+              <lab-code-block [code]="json(test.args)" language="json" label="Input arguments" />
+              <lab-code-block
+                [code]="json(test.expectedError ?? test.expected)"
+                language="json"
+                [label]="test.expectedError ? 'Expected error' : 'Expected result'"
+              />
             </div>
           }
           <h3>Constraints</h3>
@@ -115,7 +119,11 @@ Expected: {{pretty(test.expectedError??test.expected)}}</code></pre>
           }
           @if (item.signature) {
             <h3>Function contract</h3>
-            <pre class="function-contract"><code>{{ item.signature }}</code></pre>
+            <lab-code-block
+              [code]="item.signature"
+              language="typescript"
+              label="Function contract"
+            />
             <p class="small muted">
               {{
                 language() === 'typescript'
@@ -216,9 +224,13 @@ Expected: {{pretty(test.expectedError??test.expected)}}</code></pre>
                   <h4>
                     {{ preferences.settings().spanish ? 'Ejemplo explicado' : 'Worked example' }}
                   </h4>
-                  <p class="muted">
-                    Input: <code>{{ solution.walkthroughInput }}</code>
-                  </p>
+                  <lab-code-block
+                    [code]="solution.walkthroughInput ?? ''"
+                    language="plaintext"
+                    [label]="
+                      preferences.settings().spanish ? 'Entrada del ejemplo' : 'Walkthrough input'
+                    "
+                  />
                   <p class="muted small">
                     {{
                       preferences.settings().spanish
@@ -427,12 +439,18 @@ Expected: {{pretty(test.expectedError??test.expected)}}</code></pre>
                   </summary>
                   <div class="grid-2">
                     <div>
-                      <small class="muted">EXPECTED</small>
-                      <pre><code>{{pretty(test.expected)}}</code></pre>
+                      <lab-code-block
+                        [code]="json(test.expected)"
+                        language="json"
+                        label="Expected result"
+                      />
                     </div>
                     <div>
-                      <small class="muted">ACTUAL</small>
-                      <pre><code>{{pretty(test.actual)}}</code></pre>
+                      <lab-code-block
+                        [code]="json(test.actual)"
+                        language="json"
+                        label="Actual result"
+                      />
                     </div>
                   </div>
                 </details>
@@ -469,12 +487,16 @@ Expected: {{pretty(test.expectedError??test.expected)}}</code></pre>
                   aria-label="Custom test cases"
                   [value]="custom()"
                   (input)="custom.set(text($event))"
-                  placeholder='[{"args": [[1,2,1]], "expected": [1]}]'
+                  placeholder='[&#10;  {&#10;    "args": [[1, 2, 1]],&#10;    "expected": [1]&#10;  }&#10;]'
                 ></textarea>
               </details>
             }
           } @else if (tab() === 'console') {
-            <pre><code>{{result()?.logs?.join('\n')||'Console output will appear here.'}}</code></pre>
+            <lab-code-block
+              [code]="result()?.logs?.join('\n') || 'Console output will appear here.'"
+              language="plaintext"
+              label="Console output"
+            />
           } @else {
             @for (attempt of attempts(); track attempt.id) {
               <div class="attempt">

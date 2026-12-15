@@ -70,30 +70,8 @@
   font-size: 0.56rem;
   color: var(--subtle);
 }
-.terminal-code {
-  padding: 1rem 0.7rem;
-  font-size: 0.65rem;
-  line-height: 1.85;
-  font-family: 'Cascadia Code', Consolas, monospace;
-  color: var(--muted);
-}
-.line {
-  display: inline-block;
-  color: #52525b;
-  width: 1.65rem;
-  user-select: none;
-}
-.purple {
-  color: #c4b5fd;
-}
-.blue {
-  color: #93c5fd;
-}
-.yellow {
-  color: #fde68a;
-}
-.comment {
-  color: var(--subtle);
+.hero-terminal lab-code-block {
+  margin: 0.75rem;
 }
 .terminal-bottom {
   border-top: 1px solid var(--border);
@@ -355,9 +333,6 @@
 @media (max-width: 1150px) {
   .hero-terminal {
     width: 22rem;
-  }
-  .terminal-code {
-    font-size: 0.58rem;
   }
   .hero h2 {
     font-size: 1.6rem;

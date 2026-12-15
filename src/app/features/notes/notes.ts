@@ -1,10 +1,11 @@
+import { CodeBlock } from '../../shared/components/code-block/code-block';
 import { Component, computed, inject, signal } from '@angular/core';
 import { StudyState } from '../../core/services/study-state.service';
 import { Catalogue } from '../../core/services/catalogue.service';
 import { StudyNote } from '../../core/models/study.models';
 import { downloadFile } from '../../core/utils/analytics';
 import { markdownBlocks } from './markdown';
-@Component({ selector: 'lab-notes', templateUrl: './notes.html' })
+@Component({ selector: 'lab-notes', imports: [CodeBlock], templateUrl: './notes.html' })
 export class Notes {
   readonly study = inject(StudyState);
   readonly catalogue = inject(Catalogue);

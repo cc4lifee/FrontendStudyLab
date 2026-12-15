@@ -43,13 +43,11 @@
   <div class="grid two">
     <section class="card">
       <h2>Recognize the pattern</h2>
-      <pre>
-O(1):      return values[0];
-O(log n):  binarySearch(sortedValues, target);
-O(n):      for (const x of values) visit(x);
-O(n log n): comparisonMergeSort(values);
-O(n²):     for each a: for each b: compare(a,b);
-O(2ⁿ):     enumerate every subset of n items;</pre>
+      <lab-code-block
+        [code]="patterns"
+        language="plaintext"
+        label="Complexity patterns (pseudocode)"
+      />
       <p>
         Space counts additional memory. A linear loop can use O(1) extra space; copying its output
         requires O(n). Recursive stack frames also count.
@@ -61,7 +59,7 @@ O(2ⁿ):     enumerate every subset of n items;</pre>
     </section>
     <section class="card">
       <h2>Complexity quiz</h2>
-      <pre>{{ quizCode }}</pre>
+      <lab-code-block [code]="quizCode" language="typescript" label="sumPairs" />
       <label
         >Time complexity<select [value]="answer()" (change)="answer.set(text($event))">
           <option value="">Choose</option>

@@ -45,8 +45,12 @@
     <p class="callout">{{ labels[operator()] }} Changing the configuration resets playback.</p>
     <div class="toolbar">
       <button class="btn primary" (click)="playing() ? pause() : play()">
-        {{ playing() ? 'Pause' : 'Play' }}</button
-      ><button class="btn" (click)="move(-1)" [disabled]="step() === 0">Previous</button
+        {{ playing() ? 'Pause' : 'Play' }}</button><button
+        class="btn"
+        (click)="move(-1)"
+        [disabled]="step() === 0"
+      >
+        Previous</button
       ><button class="btn" (click)="move(1)" [disabled]="step() >= trace().length - 1">
         Next step</button
       ><button class="btn" (click)="reset()">Reset</button
@@ -102,7 +106,7 @@
           {{ errorValue() ? 'An error may terminate the stream.' : '' }}
         </p>
       }
-      <pre>{{ code() }}</pre>
+      <lab-code-block [code]="code()" [label]="operator() + ' example'" language="typescript" />
       <p class="small muted">
         The visualizer uses the actual RxJS operator and TestScheduler. This code is a teaching
         equivalent; “Error on value” adds an inner error.

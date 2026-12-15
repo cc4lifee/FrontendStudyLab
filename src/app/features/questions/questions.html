@@ -57,8 +57,9 @@
       <article class="card">
         <div class="between">
           <div class="flex">
-            <span class="badge badge-primary">{{ question.category }}</span
-            ><span class="badge">{{ question.difficulty }}</span
+            <span class="badge badge-primary">{{ question.category }}</span><span class="badge">{{
+              question.difficulty
+            }}</span
             ><span class="badge">{{ question.status }}</span>
           </div>
           <button
@@ -77,8 +78,7 @@
             (click)="toggle(question.id)"
             [attr.aria-expanded]="expanded() === question.id"
           >
-            {{ expanded() === question.id ? 'Hide answer' : 'Reveal answer' }}</button
-          ><button
+            {{ expanded() === question.id ? 'Hide answer' : 'Reveal answer' }}</button><button
             class="btn btn-sm btn-ghost"
             (click)="study.setQuestionStatus(question.id, 'Practiced')"
           >
@@ -98,7 +98,13 @@
             <div class="info-box">{{ question.seniorAnswer }}</div>
             <h3>Understand it in Spanish</h3>
             <p>{{ question.explanation }}</p>
-            <pre><code>{{question.code}}</code></pre>
+            @if (question.code) {
+              <lab-code-block
+                [code]="question.code"
+                [language]="question.codeLanguage ?? 'typescript'"
+                label="Worked example"
+              />
+            }
             <h3>Follow-up questions</h3>
             <ul>
               @for (followUp of question.followUps; track followUp) {

@@ -54,22 +54,3 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.code-lines {
-  overflow: auto;
-}
-.code-lines > div {
-  display: flex;
-  gap: 15px;
-  padding: 5px 8px;
-  white-space: pre;
-  font-size: 12px;
-  min-width: max-content;
-}
-.code-lines > div > span {
-  color: var(--muted);
-  width: 20px;
-}
-.code-lines .active {
-  background: var(--primary-soft);
-  border-left: 2px solid var(--primary);
-}

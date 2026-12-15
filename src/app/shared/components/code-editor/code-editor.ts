@@ -135,6 +135,8 @@ export class CodeEditor {
         scrollBeyondLastLine: false,
         automaticLayout: false,
         tabSize: 2,
+        wordWrap: 'on',
+        wrappingIndent: 'same',
         padding: { top: 18, bottom: 18 },
         quickSuggestions: this.autocomplete(),
         suggestOnTriggerCharacters: this.autocomplete(),

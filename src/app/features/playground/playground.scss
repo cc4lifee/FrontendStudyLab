@@ -74,9 +74,6 @@
 .example strong {
   font-size: 0.68rem;
 }
-.example pre {
-  margin: 0.5rem 0 1rem;
-}
 .problem-body details {
   margin: 1rem 0;
   color: var(--muted);
@@ -304,10 +301,6 @@ lab-code-editor {
   }
 }
 
-.function-contract {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
 .solution-teaching {
   margin-top: 1rem;
 }

@@ -44,8 +44,12 @@
       <div class="card">
         <div class="toolbar">
           <button class="btn primary" (click)="playing() ? pause() : play()">
-            {{ playing() ? 'Pause' : 'Play' }}</button
-          ><button class="btn" (click)="move(-1)" [disabled]="step() === 0">Previous step</button
+            {{ playing() ? 'Pause' : 'Play' }}</button><button
+            class="btn"
+            (click)="move(-1)"
+            [disabled]="step() === 0"
+          >
+            Previous step</button
           ><button class="btn" (click)="move(1)" [disabled]="step() >= frames().length - 1">
             Next step</button
           ><button class="btn" (click)="reset()">Reset</button
@@ -58,8 +62,7 @@
               [class.current]="$index === frame()?.i"
               [class.pointer]="$index === frame()?.j"
             >
-              <span>{{ value }}</span
-              ><small>{{ $index }}</small>
+              <span>{{ value }}</span><small>{{ $index }}</small>
             </div>
           }
         </div>
@@ -73,8 +76,7 @@
           <h2>Execution state</h2>
           @for (entry of variables(); track entry[0]) {
             <div class="variable">
-              <code>{{ entry[0] }}</code
-              ><code>{{ json(entry[1]) }}</code>
+              <code>{{ entry[0] }}</code><code>{{ json(entry[1]) }}</code>
             </div>
           }
           @if (frame()?.entries?.length) {
@@ -88,14 +90,12 @@
         </section>
         <section class="card">
           <h2>Code trace</h2>
-          <div class="code-lines">
-            @for (line of lines(); track $index) {
-              <div [class.active]="$index + 1 === frame()?.line">
-                <span>{{ $index + 1 }}</span
-                ><code>{{ line }}</code>
-              </div>
-            }
-          </div>
+          <lab-code-block
+            [code]="code()"
+            language="javascript"
+            label="Algorithm trace"
+            [activeLine]="frame()?.line ?? null"
+          />
         </section>
       </div>
     }

@@ -12,6 +12,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I default to const and use let when reassignment is intentional. Block scope reduces accidental coupling; const protects the reference rather than freezing the object. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'var tiene alcance de función y permite redeclaración. let y const tienen alcance de bloque y no pueden usarse antes de su inicialización. const protege el binding, no el contenido de un objeto; usa const por defecto y let cuando el valor deba cambiar.',
+    codeLanguage: 'javascript',
     code: "const user = { name: 'Ana' };\nuser.name = 'Sam'; // valid\nlet attempts = 0;\nattempts += 1;",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -44,6 +45,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'JavaScript passes values. For an object, that value is a reference; mutation is shared, but reassignment is local to the parameter. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Los primitivos se comparan por valor; objetos y arrays se comparan por identidad. Al pasar un objeto a una función se copia el valor de su referencia: mutar sus propiedades afecta el mismo objeto, pero reasignar el parámetro no cambia la variable del caller. Este detalle explica muchos bugs de estado compartido.',
+    codeLanguage: 'javascript',
     code: 'const a = { id: 1 };\nconst b = a;\nconst c = { id: 1 };\nconsole.log(a === b, a === c); // true, false',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -76,6 +78,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I use strict equality and validate conversions at boundaries. Object.is has different semantics for NaN and signed zero, which matters for equality-based caching. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'La igualdad abstracta == aplica conversiones que pueden sorprender, mientras === exige el mismo tipo y valor. Object.is trata NaN como igual a sí mismo y distingue -0 de 0. Usa conversiones explícitas en los límites del sistema, especialmente al leer inputs HTML y parámetros de URL.',
+    codeLanguage: 'javascript',
     code: "console.log('0' == 0); // true\nconsole.log('0' === 0); // false\nconsole.log(Object.is(NaN, NaN)); // true",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -107,7 +110,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Lexical scope is determined by the declaration location. A function retains access to its surrounding environment regardless of which caller invokes it. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'El alcance léxico depende de dónde se define una función, no de dónde se invoca. Cada función busca identificadores en su entorno exterior hasta llegar al global. Los bloques con let y const crean límites adicionales que evitan que variables temporales se filtren a código ajeno.',
-    code: "const label = 'outer';\nfunction read() { return label; }\nfunction call() { const label = 'inner'; return read(); }\nconsole.log(call()); // outer",
+    codeLanguage: 'javascript',
+    code: "const label = 'outer';\nfunction read() {\n  return label;\n}\nfunction call() {\n  const label = 'inner';\n  return read();\n}\nconsole.log(call()); // outer",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -139,6 +143,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Hoisting prepares bindings before execution. let and const are hoisted but remain uninitialized in the temporal dead zone, so early access throws a ReferenceError. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Las declaraciones se preparan al crear el entorno de ejecución. var se inicializa a undefined y las declaraciones de función quedan disponibles, pero let, const y class permanecen sin inicializar en la Temporal Dead Zone. Hoisting no significa que se pueda usar cualquier variable antes de declararla.',
+    codeLanguage: 'javascript',
     code: 'console.log(value); // undefined\nvar value = 4;\n// console.log(total); // ReferenceError\nlet total = 2;',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -171,6 +176,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I use nullish coalescing when zero or an empty string is meaningful. Truthiness is a control-flow conversion, not an indication that an array has elements. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'false, 0, -0, 0n, "", null, undefined y NaN son falsy. Arrays y objetos vacíos son truthy. El operador ?? usa el fallback solo para null y undefined, mientras || también reemplaza valores válidos como cero y string vacío.',
+    codeLanguage: 'javascript',
     code: 'const price = 0;\nconsole.log(price || 10); // 10\nconsole.log(price ?? 10); // 0\nconsole.log(Boolean([])); // true',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -203,6 +209,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Destructuring improves readability but does not validate a payload. Its defaults apply to undefined, so I handle nullable API values explicitly. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Destructuring extrae propiedades o posiciones y puede renombrar variables. Los defaults se aplican a undefined, no a null. Combina destructuring con una validación explícita del contrato para no ocultar respuestas incompletas de la API.',
+    codeLanguage: 'javascript',
     code: "const { name: displayName, limit = 10 } = { name: 'Sam' };\nconst [first, ...rest] = [1, 2, 3];\nconsole.log(displayName, limit, first, rest);",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -235,7 +242,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Spread produces a shallow copy. Structural sharing lets me update the changed path without cloning the entire application state. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Spread expande un iterable o copia propiedades propias enumerables; rest recoge lo que sobra. La copia de objetos con spread es superficial, así que las referencias anidadas siguen compartidas. Para actualizar estado, copia únicamente la ruta modificada y conserva las demás identidades.',
-    code: "const original = { user: { name: 'Ana' }, active: true };\nconst updated = { ...original, user: { ...original.user, name: 'Sam' } };\nfunction sum(...values) { return values.reduce((a, b) => a + b, 0); }",
+    codeLanguage: 'javascript',
+    code: "const original = { user: { name: 'Ana' }, active: true };\nconst updated = {\n  ...original,\n  user: { ...original.user, name: 'Sam' },\n};\nfunction sum(...values) {\n  return values.reduce((a, b) => a + b, 0);\n}",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -265,6 +273,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Optional chaining handles absent relationships, not arbitrary errors. I still validate required data and preserve useful failures at API boundaries. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Optional chaining detiene una cadena si el operando es null o undefined. No reemplaza validación, no captura excepciones del método llamado y no protege un identificador global no declarado. Úsalo para relaciones legítimamente opcionales y evita esconder contratos que deberían ser obligatorios.',
+    codeLanguage: 'javascript',
     code: "const city = response.user?.address?.city ?? 'Unknown';\nconst result = callbacks.onSuccess?.();",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -295,7 +304,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I use Set for membership and Map for keyed lookup. Object identity remains reference-based, so entity deduplication should use a stable business key. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Set mantiene valores únicos y Map asocia claves de cualquier tipo con valores. Sus operaciones tienen eficiencia promedio sublineal según el lenguaje; en implementaciones habituales se espera O(1) promedio para lookup. Los objetos se identifican por referencia, así que para deduplicar entidades suele convenir usar su ID.',
-    code: "const seen = new Set([1, 2, 2]);\nconst usersById = new Map([{ id: 1, name: 'Ana' }].map(u => [u.id, u]));\nconsole.log([...seen], usersById.get(1));",
+    codeLanguage: 'javascript',
+    code: "const seen = new Set([1, 2, 2]);\nconst usersById = new Map(\n  [{ id: 1, name: 'Ana' }].map((u) => [u.id, u]),\n);\nconsole.log([...seen], usersById.get(1));",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -325,7 +335,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'map returns un array nuevo con una salida por elemento visitado. I check mutation, empty inputs and callback cost before choosing it; its complexity is O(n) + coste del callback. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'map recibe callback(value, index, array), thisArg opcional. Retorna un array nuevo con una salida por elemento visitado. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n) + coste del callback. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Transformar cada elemento manteniendo el orden y la cardinalidad. No usarlo solo para efectos secundarios ni asumir que clona los objetos retornados.',
-    code: "const labels = [1, 2, 3].map((n, i) => '#'+i+': '+n);\nconst view = users.map(({id, name}) => ({id, label: name.toUpperCase()}));",
+    codeLanguage: 'javascript',
+    code: "const labels = [1, 2, 3].map((n, i) => '#' + i + ': ' + n);\nconst view = users.map(({ id, name }) => ({\n  id,\n  label: name.toUpperCase(),\n}));",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -355,7 +366,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'filter returns un array nuevo con los elementos que cumplen el predicado. I check mutation, empty inputs and callback cost before choosing it; its complexity is O(n) + coste del predicado. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'filter recibe predicate(value, index, array), thisArg opcional. Retorna un array nuevo con los elementos que cumplen el predicado. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n) + coste del predicado. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Seleccionar un subconjunto sin modificar la colección. No mutar elementos dentro del predicado; las referencias se comparten.',
-    code: "const positive = [-1, 0, 3].filter(n => n > 0);\nconst visible = users.filter(user => user.active && user.role === 'admin');",
+    codeLanguage: 'javascript',
+    code: "const positive = [-1, 0, 3].filter((n) => n > 0);\nconst visible = users.filter(\n  (user) => user.active && user.role === 'admin',\n);",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -385,7 +397,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'reduce returns el acumulador final de cualquier tipo. I check mutation, empty inputs and callback cost before choosing it; its complexity is O(n); puede degradarse a O(n²) si se copia un acumulador creciente en cada paso. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'reduce recibe reducer(accumulator, value, index, array), initialValue recomendado. Retorna el acumulador final de cualquier tipo. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n); puede degradarse a O(n²) si se copia un acumulador creciente en cada paso. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Agregar, agrupar o construir un resultado único. Sin initialValue falla en un array vacío; evita spread repetido sobre acumuladores grandes.',
-    code: 'const total = [2, 3, 5].reduce((sum, n) => sum + n, 0);\nconst groups = users.reduce((out, user) => { (out[user.role] ??= []).push(user); return out; }, {});',
+    codeLanguage: 'javascript',
+    code: 'const total = [2, 3, 5].reduce((sum, n) => sum + n, 0);\nconst groups = users.reduce((out, user) => {\n  (out[user.role] ??= []).push(user);\n  return out;\n}, {});',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -415,7 +428,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'find returns primer elemento encontrado o undefined. I check mutation, empty inputs and callback cost before choosing it; its complexity is O(n) peor caso; termina al encontrar coincidencia. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'find recibe predicate(value, index, array), thisArg opcional. Retorna primer elemento encontrado o undefined. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n) peor caso; termina al encontrar coincidencia. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Buscar una entidad cuando solo interesa el primer match. Distinguir un elemento undefined de no encontrar coincidencia si tu dominio admite undefined.',
-    code: 'const first = [1, 4, 7].find(n => n > 3);\nconst selected = users.find(user => user.id === selectedId);',
+    codeLanguage: 'javascript',
+    code: 'const first = [1, 4, 7].find((n) => n > 3);\nconst selected = users.find((user) => user.id === selectedId);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -445,7 +459,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'findIndex returns primer índice encontrado o -1. I check mutation, empty inputs and callback cost before choosing it; its complexity is O(n) peor caso; termina al encontrar coincidencia. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'findIndex recibe predicate(value, index, array), thisArg opcional. Retorna primer índice encontrado o -1. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n) peor caso; termina al encontrar coincidencia. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Localizar una posición para una actualización o inserción. Comprobar -1 antes de usar splice, porque -1 apunta al final.',
-    code: 'const index = [3, 8, 9].findIndex(n => n === 8);\nconst next = users.findIndex(user => user.id === targetId);',
+    codeLanguage: 'javascript',
+    code: 'const index = [3, 8, 9].findIndex((n) => n === 8);\nconst next = users.findIndex((user) => user.id === targetId);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -475,7 +490,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'some returns boolean: existe al menos una coincidencia. I check mutation, empty inputs and callback cost before choosing it; its complexity is O(n) peor caso; puede terminar temprano. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'some recibe predicate(value, index, array), thisArg opcional. Retorna boolean: existe al menos una coincidencia. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n) peor caso; puede terminar temprano. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Preguntar por existencia o validación parcial. Evitar filter(...).length para una consulta que puede terminar antes.',
-    code: 'const hasError = results.some(result => result.error);\nconsole.log([].some(Boolean)); // false',
+    codeLanguage: 'javascript',
+    code: 'const hasError = results.some((result) => result.error);\nconsole.log([].some(Boolean)); // false',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -505,7 +521,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'every returns boolean: todos los elementos visitados cumplen. I check mutation, empty inputs and callback cost before choosing it; its complexity is O(n) peor caso; termina en el primer false. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'every recibe predicate(value, index, array), thisArg opcional. Retorna boolean: todos los elementos visitados cumplen. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n) peor caso; termina en el primer false. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Validar todas las entradas o comprobar invariantes. Un array vacío devuelve true; comprueba longitud si necesitas al menos un elemento.',
-    code: 'const allValid = fields.every(field => field.valid);\nconsole.log([].every(Boolean)); // true',
+    codeLanguage: 'javascript',
+    code: 'const allValid = fields.every((field) => field.valid);\nconsole.log([].every(Boolean)); // true',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -535,6 +552,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'includes returns boolean de pertenencia; usa samevaluezero. I check mutation, empty inputs and callback cost before choosing it; its complexity is O(n) peor caso. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'includes recibe searchElement, fromIndex opcional. Retorna boolean de pertenencia; usa samevaluezero. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n) peor caso. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Pertenencia simple en listas pequeñas. Para muchas búsquedas repetidas en una colección grande, construir un Set puede amortizar el coste.',
+    codeLanguage: 'javascript',
     code: "console.log([1, NaN].includes(NaN)); // true\nconst allowed = ['admin', 'editor'].includes(role);",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -565,6 +583,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'sort returns el mismo array, ordenado in place. I check mutation, empty inputs and callback cost before choosing it; its complexity is Dependiente del motor; típicamente O(n log n). I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'sort recibe compareFn(a, b) opcional. Retorna el mismo array, ordenado in place. Sí modifica el array original. Su complejidad aproximada es Dependiente del motor; típicamente O(n log n). El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Ordenar con un comparador consistente; usar toSorted o copiar para preservar estado. Sin comparador los números se comparan como strings; el comparador no debe devolver un boolean.',
+    codeLanguage: 'javascript',
     code: 'const sorted = [...scores].sort((a, b) => a - b);\nconst byName = users.toSorted((a, b) => a.name.localeCompare(b.name));',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -595,6 +614,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'slice returns copia superficial de un rango. I check mutation, empty inputs and callback cost before choosing it; its complexity is O(k), donde k es el número de elementos copiados. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'slice recibe start opcional, end exclusivo opcional. Retorna copia superficial de un rango. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(k), donde k es el número de elementos copiados. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Paginación local, rangos y copias superficiales. end no está incluido; los objetos del resultado siguen siendo los mismos.',
+    codeLanguage: 'javascript',
     code: 'const page = items.slice(offset, offset + size);\nconst lastTwo = [1, 2, 3].slice(-2);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -625,6 +645,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'splice returns un array con los elementos eliminados. I check mutation, empty inputs and callback cost before choosing it; its complexity is O(n) por desplazamientos y cantidad de inserciones. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'splice recibe start, deleteCount, ...items. Retorna un array con los elementos eliminados. Sí modifica el array original. Su complejidad aproximada es O(n) por desplazamientos y cantidad de inserciones. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Insertar, borrar o reemplazar en una estructura mutable local. No usar el retorno como si fuera el array actualizado; usar toSpliced si la identidad debe cambiar.',
+    codeLanguage: 'javascript',
     code: 'const values = [1, 2, 3];\nconst removed = values.splice(1, 1, 8, 9);\nconst immutable = [1, 2, 3].toSpliced(1, 1, 8);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -655,6 +676,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'flat returns array nuevo con niveles aplanados. I check mutation, empty inputs and callback cost before choosing it; its complexity is O(N) sobre los elementos visitados. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'flat recibe depth opcional, por defecto 1. Retorna array nuevo con niveles aplanados. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(N) sobre los elementos visitados. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Aplanar estructuras de arrays con profundidad conocida. No aplana propiedades de objetos; profundidad infinita no resuelve ciclos.',
+    codeLanguage: 'javascript',
     code: 'const once = [1, [2, [3]]].flat();\nconst deep = [1, [2, [3]]].flat(Infinity);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -685,7 +707,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'flatMap returns array nuevo después de map y aplanado de un nivel. I check mutation, empty inputs and callback cost before choosing it; its complexity is O(n + m), donde m es el tamaño de salida. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'flatMap recibe callback(value, index, array), thisArg opcional. Retorna array nuevo después de map y aplanado de un nivel. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n + m), donde m es el tamaño de salida. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Expandir cero, uno o varios resultados por entrada. Solo aplana un nivel; no sustituye un flat profundo.',
-    code: "const words = ['hello world', 'senior frontend'].flatMap(text => text.split(' '));\nconst activeItems = users.flatMap(user => user.active ? [user.id] : []);",
+    codeLanguage: 'javascript',
+    code: "const words = ['hello world', 'senior frontend'].flatMap((text) =>\n  text.split(' '),\n);\nconst activeItems = users.flatMap((user) =>\n  user.active ? [user.id] : [],\n);",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -715,6 +738,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Array.from returns array nuevo desde la fuente. I check mutation, empty inputs and callback cost before choosing it; its complexity is O(n) + coste del mapper. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Array.from recibe iterable o arrayLike, mapFn opcional, thisArg opcional. Retorna array nuevo desde la fuente. No modifica el array original, aunque los objetos de entrada pueden seguir compartidos. Su complejidad aproximada es O(n) + coste del mapper. El callback añade su propio coste: un loop anidado dentro de una operación lineal cambia el análisis. Normalizar iterables, NodeLists, Sets o generar secuencias. No modificar el DOM directamente en el mapper; una longitud grande requiere memoria proporcional.',
+    codeLanguage: 'javascript',
     code: 'const range = Array.from({ length: 5 }, (_, i) => i);\nconst ids = Array.from(new Set([1, 1, 2]));',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -747,7 +771,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Immutability makes identity-based updates predictable. Structural sharing preserves unchanged references and avoids the cost of cloning the entire state graph. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'La identidad de una colección es parte del contrato cuando un consumidor usa igualdad por referencia. Actualizar con map, filter o spread facilita invalidar selectors y change detection, pero no implica clonar todos los objetos. Prefiere compartir referencias no cambiadas y copiar la ruta editada; evita deep clone como solución general de estado.',
-    code: 'const updated = users.map(u => u.id === id ? { ...u, active: true } : u);\nconst removed = users.filter(u => u.id !== id);',
+    codeLanguage: 'javascript',
+    code: 'const updated = users.map((u) =>\n  u.id === id ? { ...u, active: true } : u,\n);\nconst removed = users.filter((u) => u.id !== id);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -777,6 +802,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'A closure keeps access to lexical bindings after the outer function returns. It is useful for encapsulation and factories, but retained callbacks can also retain memory. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Una closure combina una función con el entorno léxico que mantiene accesible. Es útil para encapsular estado, crear factories, memoizar y escribir callbacks; captura bindings, no una foto inmutable de sus valores. Una closure puede retener memoria mientras exista una referencia a la función, así que limpia listeners y caches cuando dejan de ser necesarios.',
+    codeLanguage: 'javascript',
     code: 'function counter() {\n  let count = 0;\n  return () => ++count;\n}\nconst next = counter();\nconsole.log(next(), next()); // 1, 2',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -809,7 +835,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'The call stack executes synchronous work. Async syntax does not move CPU work to another thread; long tasks still block rendering unless I yield or use a Worker. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Cada llamada síncrona crea un execution context que se apila sobre el anterior. El stack se vacía antes de que se procesen callbacks asíncronos; una función larga bloquea pintura e interacción aunque use datos obtenidos de forma async. Para trabajo pesado, divide tareas o usa un Worker, porque añadir async a una función no hace paralelo su trabajo CPU.',
-    code: "function first() { second(); }\nfunction second() { console.log('stack'); }\nfirst();\nconsole.log('after');",
+    codeLanguage: 'javascript',
+    code: "function first() {\n  second();\n}\nfunction second() {\n  console.log('stack');\n}\nfirst();\nconsole.log('after');",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -841,6 +868,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'After synchronous work, microtasks are drained before the next task. A zero-delay timer is not immediate, and an unbounded microtask chain can starve rendering. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Una task ejecuta su JavaScript y después se drena la cola de microtasks antes de que pueda empezar la siguiente task. Promises y queueMicrotask suelen usar microtasks; setTimeout registra una task futura y su delay es un mínimo, no una hora exacta. El navegador también necesita oportunidades de render: microtasks que se reencolan sin límite pueden impedirlas.',
+    codeLanguage: 'javascript',
     code: "console.log('A');\nsetTimeout(() => console.log('D'), 0);\nPromise.resolve().then(() => console.log('C'));\nconsole.log('B'); // A, B, C, D",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -872,7 +900,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Async/await makes promise sequencing readable. I distinguish dependent operations from independent work and use finally for cleanup regardless of success or failure. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Una Promise representa un resultado futuro que se resuelve una sola vez. await suspende la continuación de la función async, no todo el hilo, y una función async siempre retorna una Promise. Maneja errores con try/catch al hacer await, usa finally para cleanup y decide explícitamente si las operaciones dependen entre sí o pueden ejecutarse en paralelo.',
-    code: "async function load() {\n  try { return await fetch('/api/items').then(r => r.json()); }\n  finally { console.log('cleanup'); }\n}",
+    codeLanguage: 'javascript',
+    code: "async function load() {\n  try {\n    return await fetch('/api/items').then((r) => r.json());\n  } finally {\n    console.log('cleanup');\n  }\n}",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -902,7 +931,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Promise.all preserves input order and rejects on the first rejection. It does not cancel remaining operations; I use it when all results are required together. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Promise.all mantiene el orden de entrada y rechaza cuando una entrada rechaza. Ese rechazo no cancela las otras operaciones. Úsalo para resultados que forman una unidad lógica y maneja una lista vacía, que se resuelve con un array vacío. Si quieres conocer cada resultado individual aunque falle alguno, el contrato corresponde a allSettled.',
-    code: 'const [profile, permissions] = await Promise.all([loadProfile(), loadPermissions()]);',
+    codeLanguage: 'javascript',
+    code: 'const [profile, permissions] = await Promise.all([\n  loadProfile(),\n  loadPermissions(),\n]);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -932,7 +962,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'allSettled gives a complete outcome for each input. I explicitly inspect statuses and define partial-success behavior instead of treating completion as total success. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'allSettled espera a que todas las entradas terminen y devuelve objetos fulfilled o rejected por posición. Sirve para procesos parciales, batch work y pantallas con recursos independientes. El caller debe decidir cómo presentar fallos; que la Promise global se resuelva no significa que todo el trabajo haya salido bien.',
-    code: "const outcomes = await Promise.allSettled([loadA(), loadB()]);\nconst errors = outcomes.filter(x => x.status === 'rejected');",
+    codeLanguage: 'javascript',
+    code: "const outcomes = await Promise.allSettled([loadA(), loadB()]);\nconst errors = outcomes.filter((x) => x.status === 'rejected');",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -964,6 +995,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'race picks the first settled outcome; any picks the first fulfillment. Neither cancels other tasks, so cancellation and cleanup remain separate concerns. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'race adopta el primer resultado settled, sea success o failure; any espera el primer success y solo rechaza si todos fallan, con AggregateError. Una lista vacía deja race pendiente, pero any rechaza. Ambos necesitan cancelación externa si las tareas perdedoras consumen recursos: elegir un ganador no aborta el resto.',
+    codeLanguage: 'javascript',
     code: 'const firstResult = await Promise.race([request(), timeout()]);\nconst firstSuccess = await Promise.any([replicaA(), replicaB()]);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -996,7 +1028,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Ordinary functions receive this from the call site. Arrow functions capture it lexically; binding a callback once preserves the identity needed for later cleanup. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'En una función ordinaria, this depende de cómo se llama: como método, con new, mediante call/apply o con un binding. Las arrow functions capturan this léxicamente y no pueden rebindearlo con call. bind crea una nueva función y también permite preconfigurar argumentos, pero cambiar la identidad del callback afecta la eliminación de listeners.',
-    code: "const user = { name: 'Ana', read() { return this.name; } };\nconst read = user.read.bind(user);\nconsole.log(read()); // Ana",
+    codeLanguage: 'javascript',
+    code: "const user = {\n  name: 'Ana',\n  read() {\n    return this.name;\n  },\n};\nconst read = user.read.bind(user);\nconsole.log(read()); // Ana",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1026,7 +1059,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Prototype delegation lets instances share methods. I avoid modifying global prototypes and prefer composition when inheritance would create fragile coupling. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Los objetos delegan búsquedas de propiedades a su prototype cuando no tienen una propiedad propia. class es sintaxis sobre este modelo, con reglas adicionales para constructores y métodos. Distingue prototype de una función constructora y el prototype de una instancia; evita modificar prototypes globales en una aplicación.',
-    code: "class Person { constructor(name) { this.name = name; } }\nclass Developer extends Person { role() { return 'frontend'; } }\nconst dev = new Developer('Ana');",
+    codeLanguage: 'javascript',
+    code: "class Person {\n  constructor(name) {\n    this.name = name;\n  }\n}\nclass Developer extends Person {\n  role() {\n    return 'frontend';\n  }\n}\nconst dev = new Developer('Ana');",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1058,7 +1092,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Currying separates argument application into stages. Partial application pre-fills some arguments; both help composition, but readability should justify the abstraction. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Currying transforma una función de varios argumentos en una cadena de funciones. Partial application fija algunos argumentos y produce una función para los restantes; son conceptos relacionados, no idénticos. Úsalos para componer validadores o configuraciones sin convertir interfaces simples en cadenas difíciles de depurar.',
-    code: 'const add = a => b => a + b;\nconst addFive = add(5);\nconsole.log(addFive(3)); // 8',
+    codeLanguage: 'javascript',
+    code: 'const add = (a) => (b) => a + b;\nconst addFive = add(5);\nconsole.log(addFive(3)); // 8',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1088,7 +1123,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Memoization trades memory for repeated computation. Correct keys, deterministic inputs, invalidation and bounded cache size matter more than adding a Map to every function. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Memoizar guarda resultados de una función determinista para entradas repetidas. Una clave incorrecta provoca collisions o resultados stale; una cache sin límite retiene memoria indefinidamente. En un frontend, identifica primero el coste real y define invalidación y tamaño: cachear operaciones baratas puede empeorar el rendimiento.',
-    code: 'function memoize(fn) {\n  const cache = new Map();\n  return key => { if (!cache.has(key)) cache.set(key, fn(key)); return cache.get(key); };\n}',
+    codeLanguage: 'javascript',
+    code: 'function memoize(fn) {\n  const cache = new Map();\n  return (key) => {\n    if (!cache.has(key)) cache.set(key, fn(key));\n    return cache.get(key);\n  };\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1118,7 +1154,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Debounce waits for a quiet period. I define leading and trailing behavior, preserve arguments and context, and separately handle stale asynchronous responses. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Debounce ejecuta cuando deja de llegar actividad durante un intervalo. Es apropiado para búsquedas y autosave; especifica si soporta leading, trailing, cancel y flush. Una búsqueda debounced también necesita manejar respuestas antiguas: limitar llamadas y cancelar efectos stale son problemas distintos.',
-    code: 'function debounce(fn, wait) {\n  let timer;\n  return function(...args) { clearTimeout(timer); timer = setTimeout(() => fn.apply(this, args), wait); };\n}',
+    codeLanguage: 'javascript',
+    code: 'function debounce(fn, wait) {\n  let timer;\n  return function (...args) {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn.apply(this, args), wait);\n  };\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1148,7 +1185,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Throttle bounds execution frequency during continuous activity. I document leading and trailing semantics and choose frame-based scheduling for visual updates when appropriate. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Throttle limita la frecuencia de ejecución aunque la actividad continúe. Para scroll o resize decide leading y trailing y evita perder el último estado si es importante. Un timer no garantiza un frame exacto; para animación visual suele convenir requestAnimationFrame con un contrato específico de rendering.',
-    code: 'function throttle(fn, wait) {\n  let last = -Infinity;\n  return (...args) => { const now = Date.now(); if (now-last >= wait) { last=now; fn(...args); } };\n}',
+    codeLanguage: 'javascript',
+    code: 'function throttle(fn, wait) {\n  let last = -Infinity;\n  return (...args) => {\n    const now = Date.now();\n    if (now - last >= wait) {\n      last = now;\n      fn(...args);\n    }\n  };\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1180,6 +1218,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'A clone strategy depends on supported types and identity requirements. structuredClone supports many native values and cycles, while JSON cloning is limited to JSON-compatible data. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Una copia superficial mantiene referencias anidadas, mientras una deep copy reconstruye el grafo compatible. structuredClone soporta ciclos y varios tipos nativos, pero no funciones ni todos los objetos del DOM. JSON stringify/parse pierde undefined, prototypes y tipos como Date; elige una estrategia según el contrato, no como receta universal.',
+    codeLanguage: 'javascript',
     code: 'const copy = structuredClone({ date: new Date(), values: [1, 2] });\nconst shallow = { ...copy }; // shallow.values === copy.values',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -1212,7 +1251,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Garbage collection is about reachability. I look for retained listeners, subscriptions and unbounded caches, then verify cleanup with heap snapshots and repeated navigation. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'El collector recupera objetos inalcanzables, no objetos que ya no te interesan pero siguen referenciados. Listeners, timers, closures, caches y subscriptions pueden retener árboles completos. Usa heap snapshots, compara retención tras navegar varias veces y limpia las conexiones con sistemas externos en el ciclo de vida adecuado.',
-    code: "const controller = new AbortController();\nwindow.addEventListener('resize', onResize, { signal: controller.signal });\ncontroller.abort(); // remove listener",
+    codeLanguage: 'javascript',
+    code: "const controller = new AbortController();\nwindow.addEventListener('resize', onResize, {\n  signal: controller.signal,\n});\ncontroller.abort(); // remove listener",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1242,6 +1282,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Weak collections avoid retaining object keys solely because of the collection. They suit per-object metadata, but not iterable caches or primitive-key lookup. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Las colecciones weak no mantienen vivas sus claves objeto y no permiten iteración ni tamaño confiable. Son útiles para metadata asociada a objetos, bookkeeping de ciclos y caches ligadas al lifetime de una instancia. No sustituyen Map cuando necesitas enumerar entradas, inspeccionar tamaño o usar claves primitivas.',
+    codeLanguage: 'javascript',
     code: "const metadata = new WeakMap();\nconst element = document.createElement('div');\nmetadata.set(element, { visits: 1 });",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -1272,7 +1313,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I define a base case and a decreasing problem size. Recursion consumes stack space, and branching recursion may have exponential time even when the code is short. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Una función recursiva necesita un caso base y una medida que avance hacia él. El coste depende del árbol de llamadas, no solo de las líneas de código: Fibonacci ingenuo es exponencial aunque parezca corto. Analiza también profundidad de stack y considera iteración para entradas grandes o profundas.',
-    code: 'function factorial(n) { if (n <= 1) return 1; return n * factorial(n - 1); }',
+    codeLanguage: 'javascript',
+    code: 'function factorial(n) {\n  if (n <= 1) return 1;\n  return n * factorial(n - 1);\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1304,7 +1346,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I distinguish transport, domain and cancellation outcomes. fetch requires explicit status checks; failures should preserve useful context rather than silently becoming successful empty results. I would verify the contract with a minimal example and boundary input, then explain the algorithmic cost. I avoid changing mutation or ordering behavior while optimizing.',
     explanation:
       'Un error de dominio, una falla HTTP y una cancelación no siempre deben mostrarse igual. fetch no rechaza por un status 404: valida response.ok antes de parsear el payload. Conserva contexto útil, utiliza AbortController para cancellation y no captures errores solo para devolver un valor que parece éxito.',
-    code: "const controller = new AbortController();\nconst response = await fetch('/api/items', { signal: controller.signal });\nif (!response.ok) throw new Error('HTTP ' + response.status);",
+    codeLanguage: 'javascript',
+    code: "const controller = new AbortController();\nconst response = await fetch('/api/items', {\n  signal: controller.signal,\n});\nif (!response.ok) throw new Error('HTTP ' + response.status);",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1334,6 +1377,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I rely on local inference and annotate public boundaries. satisfies checks compatibility while preserving the specific inferred shape of the value. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'TypeScript infiere tipos a partir de inicializadores y contexto de uso. Una anotación ayuda en límites públicos, pero repetir el tipo de cada variable local reduce legibilidad sin aumentar seguridad. Distingue literal types de widening y utiliza satisfies para verificar un contrato sin perder información específica del valor.',
+    codeLanguage: 'typescript',
     code: "const level = 'senior'; // literal\nlet role = 'frontend'; // string\nconst config = { retries: 3 } satisfies { retries: number };",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -1367,7 +1411,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Interfaces support declaration merging; type aliases express unions and transformations. Both are erased at runtime, so runtime validation remains a separate responsibility. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Interfaces describen contratos de objetos y admiten declaration merging. Un type alias puede representar unions, tuples, primitives y transformaciones, además de objetos. Ninguno valida datos en runtime; elige según la extensión requerida y la semántica del contrato, no porque uno sea siempre más rápido o más seguro.',
-    code: 'interface User { id: number; name: string; }\ntype Result = { ok: true; value: User } | { ok: false; error: string };',
+    codeLanguage: 'typescript',
+    code: 'interface User {\n  id: number;\n  name: string;\n}\ntype Result = { ok: true; value: User } | { ok: false; error: string };',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1399,7 +1444,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'A union models alternatives; an intersection requires all contracts. I use narrowing for unions and watch for incompatible property intersections that collapse to never. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Una union representa alternativas: solo puedes usar propiedades comunes hasta hacer narrowing. Una intersection exige satisfacer todos los contratos y puede producir never si dos propiedades son incompatibles. Para estados mutuamente excluyentes, una discriminated union suele ser más clara que muchas propiedades opcionales.',
-    code: "type Id = string | number;\ntype AuditedUser = User & { createdAt: Date };\nfunction print(id: Id) { return typeof id === 'string' ? id.toUpperCase() : id.toFixed(0); }",
+    codeLanguage: 'typescript',
+    code: "type Id = string | number;\ntype AuditedUser = User & { createdAt: Date };\nfunction print(id: Id) {\n  return typeof id === 'string' ? id.toUpperCase() : id.toFixed(0);\n}",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1431,7 +1477,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Generics preserve relationships between inputs and outputs. Constraints expose only guaranteed capabilities; an unnecessary generic parameter adds complexity without improving the contract. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Un generic conserva la relación entre tipos de entrada y salida. Una constraint limita qué operaciones son válidas sin convertir todos los argumentos al tipo base. Evita parámetros genéricos que no conectan ningún valor: complican la API sin ofrecer información adicional al caller.',
-    code: 'function first<T>(items: readonly T[]): T | undefined { return items[0]; }\nfunction get<T, K extends keyof T>(object: T, key: K): T[K] { return object[key]; }',
+    codeLanguage: 'typescript',
+    code: 'function first<T>(items: readonly T[]): T | undefined {\n  return items[0];\n}\nfunction get<T, K extends keyof T>(object: T, key: K): T[K] {\n  return object[key];\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1461,6 +1508,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'keyof gives a key union and type-position typeof derives a type from a value. Neither replaces runtime iteration or validation. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'keyof obtiene la union de claves de un tipo, mientras typeof en posición de tipo deriva el tipo estático de un valor existente. keyof no devuelve valores en runtime; para iterar necesitas Object.keys y manejar su contrato de strings. Combina estas herramientas para construir APIs de acceso seguras sin mantener interfaces duplicadas.',
+    codeLanguage: 'typescript',
     code: "const options = { retries: 3, cache: true };\ntype Options = typeof options;\ntype OptionKey = keyof Options; // 'retries' | 'cache'",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -1491,6 +1539,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Mapped types transform contracts at compile time. Runtime objects still require explicit transformation; modifiers and key remapping help express reusable APIs. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Los mapped types recorren claves a nivel de tipos y construyen un nuevo contrato. Pueden agregar o quitar readonly y optional, y remapear claves con as. No transforman un objeto en runtime: la implementación real debe producir un valor compatible con el tipo declarado.',
+    codeLanguage: 'typescript',
     code: 'type Flags<T> = { [K in keyof T]: boolean };\ntype Mutable<T> = { -readonly [K in keyof T]: T[K] };',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -1521,6 +1570,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Conditional types express type-level decisions. I account for distributivity and use infer to extract structure instead of duplicating type parameters. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Un conditional type selecciona un tipo usando extends. Si el parámetro es una union desnuda, normalmente distribuye la condición entre sus miembros; envolverlo en tuples evita esa distribución. infer permite extraer partes de un tipo sin especificarlas como parámetros separados.',
+    codeLanguage: 'typescript',
     code: 'type Unwrap<T> = T extends Promise<infer U> ? U : T;\ntype IsString<T> = [T] extends [string] ? true : false;',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -1553,7 +1603,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'A type guard narrows unknown data, but its predicate must be truthful. Assertions only change the compiler view and cannot make malformed runtime data safe. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'TypeScript reduce una union mediante typeof, in, instanceof, checks de null y predicados personalizados. Un predicate user-defined promete al compilador que comprobó una forma; si su implementación miente, el programa conserva errores de runtime. Verifica propiedades requeridas y sus tipos en límites de datos desconocidos.',
-    code: "function isString(value: unknown): value is string { return typeof value === 'string'; }\nfunction normalize(value: unknown) { if (isString(value)) return value.trim(); throw new Error('Expected string'); }",
+    codeLanguage: 'typescript',
+    code: "function isString(value: unknown): value is string {\n  return typeof value === 'string';\n}\nfunction normalize(value: unknown) {\n  if (isString(value)) return value.trim();\n  throw new Error('Expected string');\n}",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1585,7 +1636,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Discriminated unions encode valid states. Exhaustive handling with never catches missing variants at compile time when the union evolves. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Una propiedad literal compartida permite discriminar variantes y evitar estados imposibles. Un switch exhaustivo puede asignar el caso restante a never para detectar nuevas variantes sin manejar. Es un patrón útil para estados loading, success y error, respuestas de API y comandos.',
-    code: "type State = { kind: 'loading' } | { kind: 'ready'; data: string[] } | { kind: 'error'; message: string };\nfunction unreachable(value: never): never { throw new Error('Unexpected state'); }",
+    codeLanguage: 'typescript',
+    code: "type State =\n  | { kind: 'loading' }\n  | { kind: 'ready'; data: string[] }\n  | { kind: 'error'; message: string };\nfunction unreachable(value: never): never {\n  throw new Error('Unexpected state');\n}",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1616,7 +1668,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Overloads define public call signatures; the implementation must satisfy all of them. I prefer a union when it expresses the contract more simply. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Las overloads ofrecen firmas públicas diferentes sobre una implementación compatible con todas. La implementación no es una overload que los callers puedan invocar directamente. Si una union simple expresa la relación entre argumentos y retorno, suele ser más mantenible que muchas firmas.',
-    code: "function parse(value: string): number;\nfunction parse(value: number): string;\nfunction parse(value: string | number): string | number { return typeof value === 'string' ? Number(value) : String(value); }",
+    codeLanguage: 'typescript',
+    code: "function parse(value: string): number;\nfunction parse(value: number): string;\nfunction parse(value: string | number): string | number {\n  return typeof value === 'string' ? Number(value) : String(value);\n}",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1648,7 +1701,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'unknown protects boundaries by requiring narrowing; any opts out of checking. never models impossible outcomes, while void says the return value is not part of the caller contract. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'unknown permite recibir cualquier valor pero exige narrowing antes de usarlo; any desactiva comprobaciones y propaga inseguridad. never representa una posibilidad imposible o una función que nunca retorna normalmente. void expresa que el caller no debe depender de un valor retornado, sin ser equivalente a null.',
-    code: "function consume(value: unknown) { if (typeof value === 'number') return value + 1; }\nfunction fail(message: string): never { throw new Error(message); }",
+    codeLanguage: 'typescript',
+    code: "function consume(value: unknown) {\n  if (typeof value === 'number') return value + 1;\n}\nfunction fail(message: string): never {\n  throw new Error(message);\n}",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1678,7 +1732,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'TypeScript is primarily structurally typed. Branded types can distinguish semantically different identifiers, but runtime validation and controlled constructors still matter. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'TypeScript compara formas, no nombres de clases o interfaces, en la mayoría de contratos. Los excess property checks de object literals no convierten el lenguaje en nominal typing. Puedes usar branded types para distinguir identificadores con la misma representación, pero debes mantener una estrategia coherente de creación y validación.',
-    code: "interface Identified { id: number; }\nconst detailed = { id: 1, name: 'Ana' };\nconst basic: Identified = detailed;",
+    codeLanguage: 'typescript',
+    code: "interface Identified {\n  id: number;\n}\nconst detailed = { id: 1, name: 'Ana' };\nconst basic: Identified = detailed;",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1708,6 +1763,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Template literal types constrain finite string vocabularies at compile time. Large combinations can hurt maintainability, and external strings still need validation. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Los template literal types componen unions de strings y permiten contratos como nombres de eventos y claves de traducción. Una union grande puede aumentar el trabajo del checker y resultar difícil de leer. Úsalos para vocabularios finitos y no como un sustituto de la validación de strings externos.',
+    codeLanguage: 'typescript',
     code: "type Action = 'created' | 'updated';\ntype EventName = `user:${Action}`;\nconst event: EventName = 'user:created';",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -1740,7 +1796,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I extract generics from real repeated use cases. A typed transformation should preserve an actual input-output relationship rather than promise a shape through a broad assertion. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Una función genérica reutilizable debe preservar información útil sin esconder errores con casts amplios. Diseña primero casos de uso concretos y luego extrae la relación de tipos; demasiados parámetros genéricos suelen indicar sobrearquitectura. Prefiere contratos que devuelvan unknown cuando no puedes demostrar la forma de salida.',
-    code: 'function pluck<T, K extends keyof T>(items: readonly T[], key: K): T[K][] {\n  return items.map(item => item[key]);\n}',
+    codeLanguage: 'typescript',
+    code: 'function pluck<T, K extends keyof T>(\n  items: readonly T[],\n  key: K,\n): T[K][] {\n  return items.map((item) => item[key]);\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1770,6 +1827,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Partial transforms a type-level contract. It does not transform or validate a runtime value, so I keep data mapping and boundary checks explicit. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Vuelve opcionales las propiedades de primer nivel; no hace una transformación profunda ni valida un patch. Estos utility types se calculan durante la compilación y se borran del JavaScript final. Son útiles para expresar APIs específicas sin mantener varias interfaces que se puedan desincronizar.',
+    codeLanguage: 'typescript',
     code: 'type UserPatch = Partial<User>;',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -1800,6 +1858,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Required transforms a type-level contract. It does not transform or validate a runtime value, so I keep data mapping and boundary checks explicit. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Quita el modificador optional de las propiedades; no elimina automáticamente null de un tipo nullable. Estos utility types se calculan durante la compilación y se borran del JavaScript final. Son útiles para expresar APIs específicas sin mantener varias interfaces que se puedan desincronizar.',
+    codeLanguage: 'typescript',
     code: 'type CompleteUser = Required<User>;',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -1830,7 +1889,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Pick transforms a type-level contract. It does not transform or validate a runtime value, so I keep data mapping and boundary checks explicit. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Selecciona un subconjunto de claves existentes y conserva sus tipos y modificadores. Estos utility types se calculan durante la compilación y se borran del JavaScript final. Son útiles para expresar APIs específicas sin mantener varias interfaces que se puedan desincronizar.',
-    code: 'type UserSummary = Pick<User, "id" | "name">;',
+    codeLanguage: 'typescript',
+    code: "type UserSummary = Pick<User, 'id' | 'name'>;",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1860,7 +1920,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Omit transforms a type-level contract. It does not transform or validate a runtime value, so I keep data mapping and boundary checks explicit. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Construye un contrato sin las claves seleccionadas, pero no borra propiedades en runtime. Estos utility types se calculan durante la compilación y se borran del JavaScript final. Son útiles para expresar APIs específicas sin mantener varias interfaces que se puedan desincronizar.',
-    code: 'type PublicUser = Omit<User, "passwordHash">;',
+    codeLanguage: 'typescript',
+    code: "type PublicUser = Omit<User, 'passwordHash'>;",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -1890,6 +1951,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Record transforms a type-level contract. It does not transform or validate a runtime value, so I keep data mapping and boundary checks explicit. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Describe un objeto cuyas claves se asocian con un tipo de valor. Para acceso parcial por claves arbitrarias, modela también la posibilidad de undefined. Estos utility types se calculan durante la compilación y se borran del JavaScript final. Son útiles para expresar APIs específicas sin mantener varias interfaces que se puedan desincronizar.',
+    codeLanguage: 'typescript',
     code: 'type Counts = Record<string, number | undefined>;',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -1920,6 +1982,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Readonly transforms a type-level contract. It does not transform or validate a runtime value, so I keep data mapping and boundary checks explicit. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Impide asignaciones a propiedades desde ese contrato; no congela objetos ni hace readonly profundo. Estos utility types se calculan durante la compilación y se borran del JavaScript final. Son útiles para expresar APIs específicas sin mantener varias interfaces que se puedan desincronizar.',
+    codeLanguage: 'typescript',
     code: 'type ReadonlyUser = Readonly<User>;',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -1951,6 +2014,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'ReturnType transforms a type-level contract. It does not transform or validate a runtime value, so I keep data mapping and boundary checks explicit. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Extrae el tipo de retorno de una función; para async normalmente obtendrás Promise<T> y puedes usar Awaited. Estos utility types se calculan durante la compilación y se borran del JavaScript final. Son útiles para expresar APIs específicas sin mantener varias interfaces que se puedan desincronizar.',
+    codeLanguage: 'typescript',
     code: 'type Output = ReturnType<typeof loadUser>;\ntype UserValue = Awaited<Output>;',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -1982,6 +2046,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Parameters transforms a type-level contract. It does not transform or validate a runtime value, so I keep data mapping and boundary checks explicit. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Extrae los parámetros de una función como tuple; ayuda a wrappers que preservan la firma de sus argumentos. Estos utility types se calculan durante la compilación y se borran del JavaScript final. Son útiles para expresar APIs específicas sin mantener varias interfaces que se puedan desincronizar.',
+    codeLanguage: 'typescript',
     code: 'type Args = Parameters<typeof fetchUser>;',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -2013,6 +2078,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'NonNullable transforms a type-level contract. It does not transform or validate a runtime value, so I keep data mapping and boundary checks explicit. I separate compile-time guarantees from runtime checks. A strong signature should preserve useful information without relying on assertions that hide invalid external data.',
     explanation:
       'Elimina null y undefined de una union a nivel de tipos; no hace un check sobre un valor. Estos utility types se calculan durante la compilación y se borran del JavaScript final. Son útiles para expresar APIs específicas sin mantener varias interfaces que se puedan desincronizar.',
+    codeLanguage: 'typescript',
     code: 'type ValidId = NonNullable<string | null | undefined>;',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -2043,7 +2109,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I organize by feature and make state ownership explicit. Components render and handle interactions, while service boundaries isolate meaningful orchestration and API access. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Angular organiza UI, estado y acceso a sistemas externos mediante componentes, servicios, DI y routing. Una arquitectura por features mantiene juntos contratos y casos de uso que cambian juntos. No conviertas cada helper en un servicio: define primero ownership del estado y límites de la feature, y extrae abstracciones cuando eliminan duplicación real.',
-    code: 'src/app/features/orders/\n  orders-page.ts\n  orders-state.service.ts\n  orders-api.service.ts\n  order.models.ts',
+    codeLanguage: 'typescript',
+    code: 'src / app / features / orders / orders - page.ts;\norders - state.service.ts;\norders - api.service.ts;\norder.models.ts;',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2075,7 +2142,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Standalone components simplify dependency visibility and lazy loading. NgModules remain relevant in legacy systems; migration must preserve provider scope and behavior. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Standalone Components declaran sus dependencias de template en imports y facilitan lazy loading por ruta. NgModules siguen siendo importantes al mantener aplicaciones legacy y librerías basadas en ese mecanismo. Migrar requiere verificar providers, scopes y routing: eliminar un módulo sin entender su ownership puede cambiar el lifetime de servicios.',
-    code: "@Component({ selector: 'app-user', imports: [RouterLink], template: '<a routerLink=\"/users\">Users</a>' })\nexport class UserPage {}",
+    codeLanguage: 'typescript',
+    code: "@Component({\n  selector: 'app-user',\n  imports: [RouterLink],\n  template: '<a routerLink=\"/users\">Users</a>',\n})\nexport class UserPage {}",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2105,7 +2173,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I separate initialization from DOM-dependent work. Render lifecycle APIs are appropriate for focus and measurements, while state and business logic should be updated before rendering. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'El constructor establece dependencias y estado inicial; los inputs requeridos pueden no estar disponibles todavía. ngOnInit procesa una inicialización que ya tiene inputs, y los hooks de vista corresponden al DOM creado. Para una operación DOM tras el siguiente render usa afterNextRender; no retrases lógica de negocio con timers para arreglar orden de ejecución.',
-    code: 'private readonly injector = inject(Injector);\nfocusNewRow() {\n  afterNextRender(() => this.firstInput()?.nativeElement.focus(), { injector: this.injector });\n}',
+    codeLanguage: 'typescript',
+    code: 'private readonly injector = inject(Injector);\nfocusNewRow() {\n  afterNextRender(() => this.firstInput()?.nativeElement.focus(), {\n    injector: this.injector,\n  });\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2137,7 +2206,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Provider scope determines state lifetime. I use root for stateless shared access and page-level providers for feature state that should be isolated. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'DI resuelve un token desde el injector local hacia sus ancestros. Un provider en un componente crea un lifetime distinto al de un servicio root; el alcance debe coincidir con el caso de uso. inject funciona en un injection context, no en cualquier callback asíncrono: captura las dependencias durante construcción o usa un contexto explícito.',
-    code: "@Injectable()\nexport class PageState {}\n@Component({ providers: [PageState], template: '' })\nexport class Page { readonly state = inject(PageState); }",
+    codeLanguage: 'typescript',
+    code: "@Injectable()\nexport class PageState {}\n@Component({ providers: [PageState], template: '' })\nexport class Page {\n  readonly state = inject(PageState);\n}",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2168,6 +2238,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Inputs carry owned data down and outputs communicate intent up. Shared services are useful across unrelated components, but should expose readonly state and explicit mutations. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Inputs expresan datos del owner al consumidor; outputs expresan intents o eventos sin transferir ownership al hijo. model combina un signal input/output para un valor editable cuando el two-way binding expresa bien el contrato. Para consumidores sin relación directa usa un servicio con selectors readonly y métodos explícitos de mutación.',
+    codeLanguage: 'typescript',
     code: 'readonly user = input.required<User>();\nreadonly saved = output<User>();\nreadonly selected = model(false);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -2200,7 +2271,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Signal APIs make component contracts explicit and typed. I avoid mirrored writable copies unless an edit-session policy clearly defines synchronization. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'input produce un valor readonly para el consumidor; output crea un canal de eventos tipado y model expone una edición con evento Change correspondiente. Declara readonly la referencia de estas APIs y separa values obligatorios de opcionales. Un alias cambia el nombre público del binding, no la variable que lees en el componente.',
-    code: "readonly count = input(0);\nreadonly closed = output<void>();\nreadonly value = model('');\nclose() { this.closed.emit(); }",
+    codeLanguage: 'typescript',
+    code: "readonly count = input(0);\nreadonly closed = output<void>();\nreadonly value = model('');\nclose() {\n  this.closed.emit();\n}",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2233,6 +2305,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'View queries inspect a component view, while content queries inspect projected content. Signal queries react to conditional views; neither is a shortcut through a child component boundary. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Las view queries buscan en la vista del componente; content queries buscan contenido proyectado por el caller. Las versiones signal viewChild y contentChild actualizan su resultado reactivamente cuando una vista condicional cambia. ng-content define slots de proyección, pero el componente debe documentar qué puede proyectarse y cómo se maneja la accesibilidad.',
+    codeLanguage: 'typescript',
     code: 'readonly editor = viewChild<ElementRef<HTMLInputElement>>(\'editor\');\nreadonly action = contentChild(ActionButton);\n// template: <ng-content select="[actions]" />',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -2266,7 +2339,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'OnPush is driven by more than input references: events and reactive dependencies also matter. I design explicit immutable updates rather than using manual detection to hide unclear ownership. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Change detection evalúa los bindings afectados y sincroniza el DOM. OnPush reduce las comprobaciones de subárboles según inputs, eventos y dependencias reactivas, pero no elimina la actualización por eventos ni signals. Una mutación silenciosa de objetos compartidos puede dejar UI stale; usa referencias y ownership claros en lugar de detectChanges como parche permanente.',
-    code: 'readonly users = signal<User[]>([]);\nactivate(id: number) { this.users.update(list => list.map(u => u.id === id ? { ...u, active: true } : u)); }',
+    codeLanguage: 'typescript',
+    code: 'readonly users = signal<User[]>([]);\nactivate(id: number) {\n  this.users.update((list) =>\n    list.map((u) => (u.id === id ? { ...u, active: true } : u)),\n  );\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2298,7 +2372,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Zoneless change detection relies on explicit framework notifications. Signals work naturally, but legacy mutable fields and third-party assumptions must be reviewed during migration. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Zone.js intercepta tareas asíncronas para ayudar a Angular a saber cuándo comprobar cambios. Zoneless Angular usa notificaciones explícitas como signals, eventos y APIs del framework, reduciendo dependencias de ese patching global. La migración debe identificar estado mutable que no notifica y comprobar librerías que asumían NgZone.',
-    code: 'readonly loading = signal(false);\nasync load() { this.loading.set(true); try { await this.fetch(); } finally { this.loading.set(false); } }',
+    codeLanguage: 'typescript',
+    code: 'readonly loading = signal(false);\nasync load() {\n  this.loading.set(true);\n  try {\n    await this.fetch();\n  } finally {\n    this.loading.set(false);\n  }\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2328,7 +2403,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Signals track value dependencies and make reactive updates explicit. I expose readonly selectors and keep write access with the state owner. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Una signal contiene un valor observable por Angular y sus dependencias. set reemplaza el valor y update calcula el siguiente desde el actual; ambos necesitan una actualización que respecte el equality configurado. Expón readonly signals para consumidores y reserva mutaciones para el owner del estado; esto simplifica tracing y pruebas.',
-    code: 'private readonly _count = signal(0);\nreadonly count = this._count.asReadonly();\nincrement() { this._count.update(value => value + 1); }',
+    codeLanguage: 'typescript',
+    code: 'private readonly _count = signal(0);\nreadonly count = this._count.asReadonly();\nincrement() {\n  this._count.update((value) => value + 1);\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2358,7 +2434,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Computed signals derive memoized state with dynamic dependencies. I keep them pure and use them instead of synchronizing redundant writable state. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'computed deriva un valor de signals y memoriza el resultado hasta que una dependencia cambia. Sus dependencias son dinámicas: solo se registran las leídas durante esa evaluación. Debe ser una transformación pura; no hagas requests, persistencia ni mutaciones dentro de una computed.',
-    code: 'readonly items = signal<Item[]>([]);\nreadonly total = computed(() => this.items().reduce((sum, item) => sum + item.price, 0));',
+    codeLanguage: 'typescript',
+    code: 'readonly items = signal<Item[]>([]);\nreadonly total = computed(() =>\n  this.items().reduce((sum, item) => sum + item.price, 0),\n);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2388,7 +2465,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I reserve effects for imperative synchronization. Derived state belongs in computed selectors; resource-producing effects need cleanup. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'effect es un puente entre signals y sistemas imperativos como charts, almacenamiento o logging. Se reejecuta al cambiar dependencias y debe limpiar recursos creados en la ejecución anterior cuando corresponda. No es el mecanismo normal para propagar estado derivado: computed o un handler explícito suelen expresar mejor ese flujo.',
-    code: 'effect(onCleanup => {\n  const id = setTimeout(() => log(this.query()), 300);\n  onCleanup(() => clearTimeout(id));\n});',
+    codeLanguage: 'typescript',
+    code: 'effect((onCleanup) => {\n  const id = setTimeout(() => log(this.query()), 300);\n  onCleanup(() => clearTimeout(id));\n});',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2418,7 +2496,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'linkedSignal is writable derived state. It is useful when a user selection should reconcile with refreshed options while preserving a still-valid previous value. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'linkedSignal modela estado editable que se reinicia o reconcilia al cambiar una fuente. A diferencia de computed, permite set y update; a diferencia de dos signals con un effect, expresa la relación de dependencia directamente. Puede usar el valor anterior para conservar una selección si sigue siendo válida tras refrescar la lista.',
-    code: 'readonly selectedId = linkedSignal({\n  source: this.options,\n  computation: (options, previous) => options.some(o => o.id === previous?.value) ? previous!.value : options[0]?.id ?? null,\n});',
+    codeLanguage: 'typescript',
+    code: 'readonly selectedId = linkedSignal({\n  source: this.options,\n  computation: (options, previous) =>\n    options.some((o) => o.id === previous?.value)\n      ? previous!.value\n      : (options[0]?.id ?? null),\n});',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2448,7 +2527,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Equality controls which updates propagate. A custom comparator must preserve every semantically relevant change; deep comparisons have their own performance cost. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Por defecto una signal detecta cambios con Object.is. Una equality personalizada puede evitar recomputaciones, pero una comparación demasiado amplia oculta cambios importantes y una deep comparison puede costar más que actualizar la UI. Define la semántica del dato antes de optimizar y mide escenarios representativos.',
-    code: "readonly filters = signal({ query: '', page: 1 }, {\n  equal: (a, b) => a.query === b.query && a.page === b.page,\n});",
+    codeLanguage: 'typescript',
+    code: "readonly filters = signal(\n  { query: '', page: 1 },\n  {\n    equal: (a, b) => a.query === b.query && a.page === b.page,\n  },\n);",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2481,7 +2561,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Signals are good for synchronous state reads; RxJS models asynchronous events and cancellation. Interop should create stable subscriptions with explicit initial and error behavior. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'toSignal convierte un Observable en una lectura de estado y necesita una política inicial antes de la primera emisión. toObservable expone una signal como stream, útil para pipelines de búsqueda y cancellation. Mantén una única suscripción por conversión y entiende que errors y completion del stream no son simplemente un valor extra de UI.',
-    code: "readonly query = signal('');\nreadonly results = toSignal(toObservable(this.query).pipe(debounceTime(250), switchMap(q => this.api.search(q))), { initialValue: [] });",
+    codeLanguage: 'typescript',
+    code: "readonly query = signal('');\nreadonly results = toSignal(\n  toObservable(this.query).pipe(\n    debounceTime(250),\n    switchMap((q) => this.api.search(q)),\n  ),\n  { initialValue: [] },\n);",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2514,7 +2595,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Reactive Forms exposes an explicit control model; template-driven forms favors template declarations. I choose based on complexity and maintenance context, and understand disabled-value semantics. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Reactive Forms ofrece un modelo explícito de controles, validators y streams; template-driven forms usa directivas como ngModel para formularios pequeños. Debes conocer ambos en entrevistas y migraciones legacy. En código moderno de esta aplicación se favorecen signals y APIs actuales, sin fingir que los modelos legacy dejaron de existir.',
-    code: "const form = new FormGroup({ email: new FormControl('', { nonNullable: true }) });\nform.controls.email.valueChanges.subscribe(value => console.log(value));",
+    codeLanguage: 'typescript',
+    code: "const form = new FormGroup({\n  email: new FormControl('', { nonNullable: true }),\n});\nform.controls.email.valueChanges.subscribe((value) =>\n  console.log(value),\n);",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2546,7 +2628,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Signal Forms separates model values from field state. I verify the installed Angular version and bind controls through its supported field directive rather than duplicating form values. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'La instalación de esta aplicación usa Angular 22.3.3, donde form y las APIs públicas de Signal Forms están disponibles en @angular/forms/signals. El backing model signal contiene los valores, y el field tree expone validación, touched y disabled. Verifica la documentación y las anotaciones de tu versión antes de migrar: el API experimental WebMCP es un mecanismo distinto y no cambia el estado de todo Signal Forms.',
-    code: "import { form, required, email, FormField } from '@angular/forms/signals';\nreadonly values = signal({ email: '' });\nreadonly fields = form(this.values, path => { required(path.email); email(path.email); });",
+    codeLanguage: 'typescript',
+    code: "import {\n  form,\n  required,\n  email,\n  FormField,\n} from '@angular/forms/signals';\n\nreadonly values = signal({ email: '' });\nreadonly fields = form(this.values, (path) => {\n  required(path.email);\n  email(path.email);\n});",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2578,7 +2661,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Validators should be pure and predictable. Async checks need pending, cancellation and error policies, while server constraints remain the final authority. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Un validator síncrono devuelve errores o null según el contrato del sistema de forms; no modifica otros controles como efecto secundario. Los async validators deben manejar cancellation, pending y errores de transporte sin bloquear para siempre el formulario. Validar disponibilidad de un nombre en el cliente no reemplaza una constraint del servidor.',
-    code: "const matching = (group: AbstractControl) => group.get('password')?.value === group.get('confirm')?.value ? null : { mismatch: true };",
+    codeLanguage: 'typescript',
+    code: "const matching = (group: AbstractControl) =>\n  group.get('password')?.value === group.get('confirm')?.value\n    ? null\n    : { mismatch: true };",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2610,7 +2694,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'A custom control must distinguish model writes from user changes. Stable identity matters in dynamic forms, and the control must implement value, touched and disabled contracts. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Dynamic forms construye campos a partir de un schema o de datos del dominio; conserva IDs estables para no perder foco y estado. ControlValueAccessor conecta un control personalizado con Reactive Forms mediante writeValue, callbacks change/touched y disabled. No debe emitir onChange como consecuencia de writeValue, porque eso crea feedback loops.',
-    code: 'writeValue(value: string): void { this.value = value; }\nregisterOnChange(fn: (value: string) => void): void { this.onChange = fn; }\nuserChanged(value: string): void { this.value = value; this.onChange(value); }',
+    codeLanguage: 'typescript',
+    code: 'writeValue(value: string): void {\n  this.value = value;\n}\nregisterOnChange(fn: (value: string) => void): void {\n  this.onChange = fn;\n}\nuserChanged(value: string): void {\n  this.value = value;\n  this.onChange(value);\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2642,7 +2727,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Routing maps URL state to UI state. Guards improve navigation behavior but are not authorization boundaries; resolvers should load only data that justifies delaying navigation. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'El Router mapea URLs a estados de pantalla y puede lazy-load features. Guards controlan navegación en el cliente y resolvers preparan datos, pero ninguno sustituye autorización del backend. Evita bloquear toda la navegación por datos secundarios; usa loading states y define errores y redirects de forma explícita.',
-    code: "export const authGuard: CanActivateFn = () => inject(AuthState).loggedIn() || inject(Router).createUrlTree(['/login']);",
+    codeLanguage: 'typescript',
+    code: "export const authGuard: CanActivateFn = () =>\n  inject(AuthState).loggedIn() ||\n  inject(Router).createUrlTree(['/login']);",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2674,7 +2760,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'HttpClient requests are cold and interceptors compose cross-cutting behavior. I clone requests, limit credential scope, and coordinate refresh flows instead of retrying blindly. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'HttpClient retorna Observables cold: la request se inicia al subscribirse. Los interceptors funcionales pueden agregar auth, tracing o errores comunes; clona requests porque sus propiedades son inmutables. Una política de refresh token debe coordinar requests concurrentes y no enviar credenciales a origins ajenos.',
-    code: "export const auth: HttpInterceptorFn = (request, next) => {\n  const token = inject(AuthState).token();\n  return next(token ? request.clone({ setHeaders: { Authorization: 'Bearer '+token } }) : request);\n};",
+    codeLanguage: 'typescript',
+    code: "export const auth: HttpInterceptorFn = (request, next) => {\n  const token = inject(AuthState).token();\n  return next(\n    token\n      ? request.clone({\n          setHeaders: { Authorization: 'Bearer ' + token },\n        })\n      : request,\n  );\n};",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2706,7 +2793,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Lazy routes and deferred views split different UI boundaries. I measure both initial delivery and the user-visible cost of loading a feature later. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Lazy routes separan código por feature y se cargan cuando una navegación lo necesita. @defer separa una parte del template según triggers y requiere placeholders, loading y error adecuados. No son equivalentes a server-side streaming ni una solución universal: evita diferir contenido crítico visible de inmediato.',
-    code: "{ path: 'reports', loadComponent: () => import('./reports').then(m => m.Reports) }\n// template: @defer (on viewport) { <heavy-chart/> } @placeholder { <chart-skeleton/> }",
+    codeLanguage: 'typescript',
+    code: "const routes = [\n  {\n    path: 'reports',\n    loadComponent: () =>\n      import('./reports').then((module) => module.Reports),\n  },\n];\n\n// Template:\n// @defer (on viewport) {\n//   <heavy-chart />\n// } @placeholder {\n//   <chart-skeleton />\n// }",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2736,7 +2824,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Dynamic components need explicit lifecycle and provider ownership. I use a typed component registry instead of arbitrary HTML or unchecked configuration. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Los componentes dinámicos permiten cargar contenido según configuración, pero deben conservar contratos claros y ownership de providers. Angular ofrece NgComponentOutlet y creación programática mediante ViewContainerRef; no necesitan construir HTML arbitrario. Define cleanup, inputs, outputs y una política de componentes permitidos antes de usar esta capacidad para un plugin system.',
-    code: "readonly host = viewChild.required('host', { read: ViewContainerRef });\nopen() { const ref = this.host().createComponent(Details); ref.setInput('id', 42); }",
+    codeLanguage: 'typescript',
+    code: "readonly host = viewChild.required('host', {\n  read: ViewContainerRef,\n});\nopen() {\n  const ref = this.host().createComponent(Details);\n  ref.setInput('id', 42);\n}",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2766,7 +2855,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Directives are useful for reusable element behavior. I keep business rules outside presentation directives and prefer declarative host bindings over unnecessary DOM mutation. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Una directiva encapsula comportamiento reutilizable asociado a un elemento o a un patrón de template. Puede usar inputs y host bindings para expresar el contrato sin duplicar componentes visuales. Evita acceso directo a DOM cuando un binding expresa lo mismo; limpia listeners y usa abstracciones compatibles con SSR cuando corresponda.',
-    code: "@Directive({ selector: '[appHighlight]', host: { '[class.highlight]': 'enabled()' } })\nexport class Highlight { readonly enabled = input(true); }",
+    codeLanguage: 'typescript',
+    code: "@Directive({\n  selector: '[appHighlight]',\n  host: { '[class.highlight]': 'enabled()' },\n})\nexport class Highlight {\n  readonly enabled = input(true);\n}",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2798,7 +2888,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Pure pipes depend on changed inputs; impure pipes can run frequently. Expensive collection derivation belongs in memoized state rather than repeated formatting work. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Un pipe pure se recalcula cuando cambian sus entradas por referencia o valor, no por cualquier mutación interna. Un pipe impure puede ejecutarse con mucha frecuencia y debe ser realmente barato. Para formatos simples usa pipes; para estado derivado complejo usa computed o selectors y evita filtrar una gran colección en cada comprobación.',
-    code: "@Pipe({ name: 'initials' })\nexport class Initials implements PipeTransform { transform(name: string): string { return name.split(' ').map(x => x[0]).join(''); } }",
+    codeLanguage: 'typescript',
+    code: "@Pipe({ name: 'initials' })\nexport class Initials implements PipeTransform {\n  transform(name: string): string {\n    return name\n      .split(' ')\n      .map((x) => x[0])\n      .join('');\n  }\n}",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2831,7 +2922,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Material provides themed accessible components; CDK provides lower-level interaction primitives. Application-level labeling, focus flow and contrast still need verification. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Material aporta componentes visuales con comportamiento accesible, y CDK ofrece primitivas de interacción sin imponer una apariencia completa. Usa los tokens de tema y las APIs documentadas en vez de selectores profundos frágiles. La accesibilidad no termina al importar Material: labels, foco, contraste y flujo de teclado siguen siendo responsabilidad de la aplicación.',
-    code: "import { MatDialog } from '@angular/material/dialog';\nprivate readonly dialog = inject(MatDialog);\nopen() { this.dialog.open(DetailsDialog, { restoreFocus: true }); }",
+    codeLanguage: 'typescript',
+    code: "import { MatDialog } from '@angular/material/dialog';\n\nprivate readonly dialog = inject(MatDialog);\nopen() {\n  this.dialog.open(DetailsDialog, { restoreFocus: true });\n}",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2861,6 +2953,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Virtualization limits rendered DOM, not necessarily loaded data. Stable identity and sizing matter; large datasets may also need server-side pagination. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Virtual scrolling renderiza un subconjunto visible y reduce nodos DOM, pero no reduce automáticamente el coste de descargar todos los datos. Item size, IDs estables y estrategias de alturas variables importan para que el scroll no salte. Combina virtualización con paginación o carga incremental cuando el dataset es muy grande.',
+    codeLanguage: 'typescript',
     code: '// template: <cdk-virtual-scroll-viewport itemSize="48">\n// <div *cdkVirtualFor="let row of rows; trackBy: trackId">{{row.name}}</div>\n// </cdk-virtual-scroll-viewport>',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -2891,7 +2984,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'SSR improves initial HTML delivery; hydration reuses it on the client. Browser-only APIs and inconsistent server-client data can break hydration. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'SSR genera HTML inicial en el servidor; hydration conecta Angular con ese HTML sin recrear todo el árbol. Evita acceder a window, localStorage o DOM durante código que también corre en servidor. Datos inconsistentes entre servidor y cliente pueden provocar mismatches, por lo que necesitas una estrategia coherente de transferencia de estado y rendering.',
-    code: 'afterNextRender(() => { /* browser-only DOM work */ });\n// Prefer HttpClient transfer caching for eligible SSR requests.',
+    codeLanguage: 'typescript',
+    code: 'afterNextRender(() => {\n  /* browser-only DOM work */\n});\n// Prefer HttpClient transfer caching for eligible SSR requests.',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2923,7 +3017,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I profile before optimizing. Reactive APIs help scheduling, but algorithm cost, DOM volume and delivery size still determine user-visible performance. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Optimiza después de medir: identifica long tasks, render repetido, transferencias y bundle cost. Signals y OnPush ayudan a limitar trabajo reactivo, pero una computed con un algoritmo caro sigue siendo cara. Usa lazy loading, IDs estables, virtualización y APIs de profiling para atacar el cuello de botella real.',
-    code: '@for (item of items(); track item.id) { <app-item [item]="item"/> }\nreadonly visible = computed(() => this.items().filter(item => item.active));',
+    codeLanguage: 'typescript',
+    code: 'readonly visible = computed(() =>\n  this.items().filter((item) => item.active),\n);\n\n// Template:\n// @for (item of items(); track item.id) {\n//   <app-item [item]="item" />\n// }',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -2953,6 +3048,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Angular provides contextual protections, not complete application security. I avoid bypass APIs for untrusted data and enforce authorization on the server. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Angular escapa interpolaciones y sanitiza varios contextos, pero no hace seguro todo HTML externo ni todas las URLs. No uses bypassSecurityTrustHtml sobre datos no confiables. Auth guards son UI behavior; la autorización, validación y protección de datos deben imponerse también en el backend.',
+    codeLanguage: 'typescript',
     code: '// Preferred: <p>{{userText}}</p>\n// Never blindly trust: bypassSecurityTrustHtml(externalHtml)',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -2983,6 +3079,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Accessibility requires meaningful semantics and focus behavior. Automated checks catch some problems; manual keyboard testing validates the actual user flow. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Estructura semántica, nombres accesibles y foco predecible hacen que la aplicación sea usable sin mouse. Los componentes dinámicos deben anunciar estados importantes y restaurar foco tras un diálogo. Usa pruebas manuales de teclado junto a automatización: un checker no sabe si el orden y las instrucciones son comprensibles.',
+    codeLanguage: 'typescript',
     code: '// <button type="button" aria-label="Close dialog">...</button>\n// <p role="status">Results loaded</p>\n// <main id="main-content" tabindex="-1">...</main>',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -3015,7 +3112,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I migrate incrementally with behavior-focused regression tests. Creation checks are insufficient for state transitions, API failures and real user interactions. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Una migración debe proteger comportamiento observado, no solo actualizar imports. Usa TestBed para DI y rendering, HTTP testing para requests y tests directos para lógica pura. Migra una feature a la vez, documenta contracts y elimina dependencias antiguas solo después de comprobar callers, rutas y casos de error.',
-    code: "TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });\nconst request = TestBed.inject(HttpTestingController).expectOne('/api/items');\nrequest.flush([{ id: 1 }]);",
+    codeLanguage: 'typescript',
+    code: "TestBed.configureTestingModule({\n  providers: [provideHttpClient(), provideHttpClientTesting()],\n});\nconst request = TestBed.inject(HttpTestingController).expectOne(\n  '/api/items',\n);\nrequest.flush([{ id: 1 }]);",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3045,6 +3143,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I keep one canonical owner for mutable state. Local interaction state stays local; shared state needs explicit scope, readonly selectors and mutation intents. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'El estado local pertenece a una interacción o componente; el compartido necesita un owner con lifetime explícito. No agregues un store global para un toggle local ni dupliques colecciones mutables entre servicio y componente. Deriva vistas de la colección canónica y expón intents de modificación claros.',
+    codeLanguage: 'typescript',
     code: 'private readonly _items = signal<Item[]>([]);\nreadonly items = this._items.asReadonly();\nreadonly total = computed(() => this.items().length);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -3077,7 +3176,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Signals and BehaviorSubject solve different consumption needs. Store consistency, cancellation and persistence remain explicit design responsibilities. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'BehaviorSubject es útil si el consumidor necesita streams con un valor actual y composición RxJS. Signals ofrecen lecturas síncronas y derivación con computed. Ninguno garantiza por sí solo consistencia, persistencia o cancelación: esas políticas pertenecen al store y a sus métodos.',
-    code: 'private readonly subject = new BehaviorSubject<State>({ items: [] });\nreadonly state$ = this.subject.asObservable();\nupdate(items: Item[]) { this.subject.next({ items }); }',
+    codeLanguage: 'typescript',
+    code: 'private readonly subject = new BehaviorSubject<State>({ items: [] });\nreadonly state$ = this.subject.asObservable();\nupdate(items: Item[]) {\n  this.subject.next({ items });\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3109,7 +3209,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'NgRx separates events, pure state transitions and external effects. I adopt it when predictable workflows and tooling justify the extra structure. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Actions describen eventos o intents, reducers producen el siguiente estado de manera pura y selectors derivan lecturas memoizadas. Effects manejan trabajo externo y deben elegir intencionalmente concurrency y cancellation. NgRx aporta disciplina y tooling, pero su coste de estructura debe justificarlo la complejidad y el equipo.',
-    code: "const increment = createAction('[Counter] Increment');\nconst reducer = createReducer({ count: 0 }, on(increment, state => ({ ...state, count: state.count + 1 })));",
+    codeLanguage: 'typescript',
+    code: "const increment = createAction('[Counter] Increment');\nconst reducer = createReducer(\n  { count: 0 },\n  on(increment, (state) => ({ ...state, count: state.count + 1 })),\n);",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3139,7 +3240,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'SignalStore gives composable conventions around signals. It still needs clear methods, concurrency policies and testing; less boilerplate is not the only architectural criterion. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'SignalStore compone estado, selectors y métodos sobre signals y puede integrarse con RxJS para flujos asíncronos. Es una opción para equipos que quieren convenciones de store sin todo el patrón clásico de actions/reducers. La decisión debe considerar testing, debugging, ownership y reglas de concurrency, no solo menos código.',
-    code: 'const CounterStore = signalStore(withState({ count: 0 }), withMethods(store => ({ increment: () => patchState(store, { count: store.count() + 1 }) })));',
+    codeLanguage: 'typescript',
+    code: 'const CounterStore = signalStore(\n  withState({ count: 0 }),\n  withMethods((store) => ({\n    increment: () => patchState(store, { count: store.count() + 1 }),\n  })),\n);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3171,7 +3273,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Normalization reduces duplication and makes updates targeted. I keep ordering and selection separately and preserve unchanged references through structural sharing. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'Normalizar entidades por ID evita actualizar copias inconsistentes y facilita lookup. Guarda orden o selección por separado cuando tienen un significado propio. Una actualización inmutable debe conservar referencias de entidades no cambiadas para que selectors y rendering puedan aprovechar estabilidad de identidad.',
-    code: "const state = { entities: { 1: { id: 1, name: 'Ana' } }, selectedId: 1 };\nconst next = { ...state, entities: { ...state.entities, 1: { ...state.entities[1], name: 'Sam' } } };",
+    codeLanguage: 'typescript',
+    code: "const state = {\n  entities: { 1: { id: 1, name: 'Ana' } },\n  selectedId: 1,\n};\nconst next = {\n  ...state,\n  entities: {\n    ...state.entities,\n    1: { ...state.entities[1], name: 'Sam' },\n  },\n};",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3204,7 +3307,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Persistence needs versioned validated snapshots, and asynchronous state needs stale-response protection. I apply results only if they still belong to the current request context. I would verify state ownership, component API boundaries and lifetime. I would test the interaction and cleanup behavior with the installed Angular version, not just whether the component can be created.',
     explanation:
       'La persistencia necesita versionado, validación de imports y una estrategia de serialización. Guardar toda la UI en LocalStorage no es apropiado para datos grandes o sensibles; IndexedDB permite operaciones asíncronas y transacciones. Para requests concurrentes identifica qué respuesta todavía pertenece al query actual antes de aplicar resultados.',
-    code: 'let requestId = 0;\nasync function search(query: string) { const id = ++requestId; const result = await api(query); if (id === requestId) setRows(result); }',
+    codeLanguage: 'typescript',
+    code: 'let requestId = 0;\nasync function search(query: string) {\n  const id = ++requestId;\n  const result = await api(query);\n  if (id === requestId) setRows(result);\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3235,7 +3339,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'An Observable models a stream and subscription lifecycle; a Promise models one settled outcome. Cancellation depends on the underlying producer. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'Una Promise representa un resultado único y suele comenzar al construirse; un Observable puede emitir cero, uno o múltiples valores y normalmente es lazy. Subscribirse produce ejecución y unsubscribe puede detener trabajo si el producer implementa cleanup. No todo Observable puede cancelar una operación subyacente, especialmente si solo envuelve una Promise ya iniciada.',
-    code: 'const stream$ = new Observable(subscriber => { subscriber.next(1); return () => console.log("cleanup"); });',
+    codeLanguage: 'javascript',
+    code: "const stream$ = new Observable((subscriber) => {\n  subscriber.next(1);\n  return () => console.log('cleanup');\n});",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3267,7 +3372,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Cold subscribers own separate executions; hot subscribers observe a shared producer. Sharing and replay are separate lifecycle decisions. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'Un Observable cold crea ejecución para cada subscriber; uno hot comparte un producer que existe independientemente de ese subscriber. HttpClient suele ser cold y eventos de un DOM element son hot. Compartir un stream requiere decidir replay, errores, lifetime y desconexión cuando ya no hay consumidores.',
-    code: 'const cold$ = defer(() => of(Math.random()));\nconst hot$ = fromEvent(button, "click");',
+    codeLanguage: 'javascript',
+    code: "const cold$ = defer(() => of(Math.random()));\nconst hot$ = fromEvent(button, 'click');",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3297,6 +3403,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'A Subject multicasts future emissions without retaining previous values. I keep mutation private and expose the observable side to consumers. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'Subject es un Observable y Observer que multicasts valores futuros a subscribers actuales. No retiene automáticamente un valor previo, por lo que un subscriber tardío puede no ver emisiones anteriores. Mantén next privado en el owner cuando el stream es parte de una API de estado.',
+    codeLanguage: 'javascript',
     code: 'private readonly events = new Subject<Event>();\nreadonly events$ = this.events.asObservable();',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -3327,7 +3434,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'BehaviorSubject retains one current value. Its initial value must encode a valid state rather than pretending that data has already loaded. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'BehaviorSubject necesita un valor inicial y entrega el actual a cada subscriber nuevo. Resulta útil para stores sencillos, pero el valor inicial debe representar un estado válido como idle o loading. No lo uses para esconder la diferencia entre no cargado y una colección realmente vacía.',
-    code: 'const state$ = new BehaviorSubject({ kind: "idle" });',
+    codeLanguage: 'javascript',
+    code: "const state$ = new BehaviorSubject({ kind: 'idle' });",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3360,7 +3468,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'ReplaySubject replays a configured history; AsyncSubject emits the final value upon completion. Buffer limits and completion behavior matter. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'ReplaySubject retiene un buffer de emisiones para nuevos subscribers y puede limitarlo por cantidad o tiempo. AsyncSubject entrega el último valor cuando completa, por lo que sin completion no produce ese resultado. Un replay buffer sin límite puede consumir memoria indefinidamente.',
-    code: 'const replay = new ReplaySubject<number>(2);\nconst last = new AsyncSubject<number>();',
+    codeLanguage: 'javascript',
+    code: 'replay = new ReplaySubject<number>(2);\nlast = new AsyncSubject<number>();',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3390,7 +3499,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'map transforms values, filter gates values and tap observes side effects. A tap return value does not replace the stream emission. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'map transforma cada emisión, filter decide si continúa y tap observa efectos secundarios sin cambiar el valor emitido. Un return dentro de tap no reemplaza el valor del stream. Mantén derivaciones puras y usa tap para logging o sincronización explícita, no para ocultar transformaciones.',
-    code: 'of(1, 2, 3).pipe(filter(n => n > 1), map(n => n * 2), tap(console.log));',
+    codeLanguage: 'javascript',
+    code: 'of(1, 2, 3).pipe(\n  filter((n) => n > 1),\n  map((n) => n * 2),\n  tap(console.log),\n);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3420,7 +3530,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'switchMap keeps the latest inner subscription. It fits latest-query search, but can discard important work when used carelessly for mutations. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'switchMap unsubscribe del inner anterior cuando llega una nueva emisión y conserva el más reciente. Es adecuado para búsquedas donde solo importa el query actual, pero puede descartar writes importantes si lo eliges para guardar. Cancellation de una request subyacente depende de que esa fuente soporte cleanup.',
-    code: 'query$.pipe(switchMap(query => api.search(query)));',
+    codeLanguage: 'javascript',
+    code: 'query$.pipe(switchMap((query) => api.search(query)));',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3450,7 +3561,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'mergeMap allows concurrent inner work and interleaved outputs. I bound concurrency and use it only when independent completion is acceptable. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'mergeMap permite inner subscriptions concurrentes y las salidas pueden intercalarse según sus tiempos. Tiene un límite opcional de concurrency para controlar presión sobre recursos. Úsalo cuando el orden no es obligatorio y cada operación puede terminar de forma independiente.',
-    code: 'tasks$.pipe(mergeMap(task => execute(task), 3));',
+    codeLanguage: 'javascript',
+    code: 'tasks$.pipe(mergeMap((task) => execute(task), 3));',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3480,7 +3592,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'concatMap queues inner work sequentially. It preserves execution order but requires bounded input or a policy for backlog and non-completing work. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'concatMap procesa inner streams uno por uno y guarda las emisiones siguientes en una cola. Preserva orden de ejecución, pero una fuente rápida o un inner que no completa puede crear backlog permanente. Para writes secuenciales suele ser apropiado cuando cada operación es necesaria.',
-    code: 'commands$.pipe(concatMap(command => save(command)));',
+    codeLanguage: 'javascript',
+    code: 'commands$.pipe(concatMap((command) => save(command)));',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3510,6 +3623,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'exhaustMap ignores triggers while work is active. It suits single-flight submit behavior, but does not queue or replay ignored events. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'exhaustMap ignora nuevas emisiones mientras un inner está activo. Es útil para evitar submit duplicado, pero no las guarda para después. La UI debe comunicar el estado busy y tu aplicación debe decidir si ignorar eventos es realmente el comportamiento requerido.',
+    codeLanguage: 'javascript',
     code: 'submit$.pipe(exhaustMap(() => api.save()));',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -3540,7 +3654,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'combineLatest produces the latest tuple once every source has emitted. Initial values and non-emitting sources determine whether the UI can produce a result. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'combineLatest emite la combinación más reciente después de que cada fuente haya emitido al menos una vez. Una fuente que nunca emite puede impedir resultados aunque las otras cambien. Para forms y filtros, define valores iniciales con startWith cuando corresponda al contrato.',
-    code: 'combineLatest([query$, page$]).pipe(switchMap(([query, page]) => load(query, page)));',
+    codeLanguage: 'javascript',
+    code: 'combineLatest([query$, page$]).pipe(\n  switchMap(([query, page]) => load(query, page)),\n);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3570,6 +3685,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'forkJoin collects final values from completing streams. It fits finite HTTP batches, but long-lived or empty sources change the result contract. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'forkJoin espera completion de todas las fuentes y entrega su último valor en una única emisión. Es apropiado para batches HTTP finitos, no para Subjects o interval streams que siguen activos. Una fuente que completa sin emitir puede impedir que se entregue un tuple de resultados.',
+    codeLanguage: 'javascript',
     code: 'forkJoin({ profile: api.profile(), permissions: api.permissions() });',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -3601,6 +3717,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'zip pairs values by emission index; withLatestFrom is driven by the primary source. The triggering event should match the application intent. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'zip empareja emisiones por posición y puede acumular buffers si una fuente avanza mucho más rápido. withLatestFrom emite solo cuando lo hace la fuente principal y toma los últimos valores auxiliares disponibles. Elegir uno u otro define qué evento controla la cadencia del flujo.',
+    codeLanguage: 'javascript',
     code: 'clicks$.pipe(withLatestFrom(selection$));\nzip(ids$, results$);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -3634,7 +3751,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Debouncing controls frequency and distinctUntilChanged filters consecutive duplicates. I define meaningful equality and separately protect against stale results. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'debounceTime espera silencio antes de emitir y distinctUntilChanged compara con la emisión previa. Para objetos, el comparator por defecto compara referencias; elige una clave o comparator que corresponda al query. Esto reduce requests repetidas pero no reemplaza cancellation de resultados stale.',
-    code: 'search$.pipe(debounceTime(250), distinctUntilChanged(), switchMap(q => api.search(q)));',
+    codeLanguage: 'javascript',
+    code: 'search$.pipe(\n  debounceTime(250),\n  distinctUntilChanged(),\n  switchMap((q) => api.search(q)),\n);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3664,7 +3782,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'shareReplay combines sharing and replay. Buffering, ref counting and cache invalidation must match the data lifetime and query context. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'shareReplay comparte una ejecución y entrega valores retenidos a subscribers tardíos. Su configuración de buffer y refCount afecta memoria, desconexión y cuánto vive la cache. Una request cached necesita invalidación explícita; compartir el stream no define cuándo el dato deja de ser vigente.',
-    code: 'const items$ = api.items().pipe(shareReplay({ bufferSize: 1, refCount: true }));',
+    codeLanguage: 'javascript',
+    code: 'const items$ = api\n  .items()\n  .pipe(shareReplay({ bufferSize: 1, refCount: true }));',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3694,7 +3813,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Error recovery placement determines which stream survives. Retries repeat producer effects and need bounded attempts and idempotency for writes. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'catchError reemplaza un stream fallido por otro Observable; su ubicación determina si el stream exterior sobrevive. retry resubscribe y puede repetir efectos del producer, por lo que en writes requiere idempotencia. No conviertas todos los errores en [] si la UI necesita diferenciar empty y failure.',
-    code: 'query$.pipe(switchMap(q => api.search(q).pipe(catchError(error => of({ kind: "error", error })))));',
+    codeLanguage: 'javascript',
+    code: "query$.pipe(\n  switchMap((q) =>\n    api\n      .search(q)\n      .pipe(catchError((error) => of({ kind: 'error', error }))),\n  ),\n);",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3724,6 +3844,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'finalize runs for completion, error and unsubscribe. Shared busy state still needs intentional concurrency ownership so one operation cannot release another. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'finalize ejecuta cleanup cuando el stream completa, falla o se cancela por unsubscribe. Es distinto del callback complete, que no se ejecuta ante error o cancellation. Un estado busy puede liberarse en finalize, pero si permites requests concurrentes debes evitar que una libere el estado de otra.',
+    codeLanguage: 'javascript',
     code: 'request$.pipe(finalize(() => loading.set(false)));',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -3756,7 +3877,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I tie long-lived subscriptions to their owner lifetime. Completion behavior and injection context matter; a completed notifier alone does not trigger takeUntil. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'take limita una cantidad de emisiones; takeUntil termina cuando un notifier emite y takeUntilDestroyed conecta cleanup con DestroyRef de Angular. Streams HTTP que completan solos no tienen el mismo lifetime que listeners o Subjects. Un notifier que solo completa sin emitir no dispara takeUntil.',
-    code: 'events$.pipe(takeUntilDestroyed()).subscribe(event => handle(event));',
+    codeLanguage: 'javascript',
+    code: 'events$.pipe(takeUntilDestroyed()).subscribe((event) => handle(event));',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3788,7 +3910,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Marble tests make timing and subscription behavior deterministic. I test cancellation and errors rather than relying only on final values. I would specify emission order, completion, errors and cancellation, then verify the stream with virtual-time tests. Operator choice is part of the business contract.',
     explanation:
       'Los tests de mármoles usan tiempo virtual para verificar orden, cancellation y completion sin esperar timers reales. Mantén subscriptions agregadas cuando no hay completion fiable y evita nested subscribe para flujos que pueden componerse. Testea particularmente errores internos y fuentes que nunca completan.',
-    code: 'scheduler.run(({ cold, expectObservable }) => {\n  expectObservable(cold("-a-b-|").pipe(map(x => x.toUpperCase()))).toBe("-A-B-|");\n});',
+    codeLanguage: 'javascript',
+    code: "scheduler.run(({ cold, expectObservable }) => {\n  expectObservable(\n    cold('-a-b-|').pipe(map((x) => x.toUpperCase())),\n  ).toBe('-A-B-|');\n});",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3820,7 +3943,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Semantic elements give controls their native meaning and keyboard behavior. I choose elements based on intent instead of reproducing native interaction with generic containers. I would check semantic structure, responsive constraints, zoom and keyboard navigation. Automated accessibility tooling complements a manual user-flow review.',
     explanation:
       'El HTML semántico comunica roles y estructura a navegadores, lectores de pantalla y herramientas. Usa button para acciones, a para navegación y headings que expresen jerarquía. El DOM es un árbol mutable del documento, pero su apariencia y comportamiento dependen también de CSS, eventos y estado del navegador.',
-    code: '<main><h1>Orders</h1><button type="button">Refresh</button><a href="/orders/new">Create order</a></main>',
+    codeLanguage: 'html',
+    code: '<main>\n  <h1>Orders</h1>\n  <button type="button">Refresh</button\n  ><a href="/orders/new">Create order</a>\n</main>',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3852,7 +3976,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Delegation handles dynamic descendants through an ancestor listener. preventDefault and stopPropagation solve different problems, and not every event bubbles. I would check semantic structure, responsive constraints, zoom and keyboard navigation. Automated accessibility tooling complements a manual user-flow review.',
     explanation:
       'Los eventos recorren fases de captura, target y bubbling cuando el tipo de evento lo soporta. Delegation usa un listener en un ancestro y reconoce el target, útil para listas dinámicas. preventDefault evita la acción por defecto; stopPropagation cambia propagación y no son equivalentes.',
-    code: "list.addEventListener('click', event => { const button = event.target.closest('button[data-id]'); if (button) select(button.dataset.id); });",
+    codeLanguage: 'javascript',
+    code: "list.addEventListener('click', (event) => {\n  const button = event.target.closest('button[data-id]');\n  if (button) select(button.dataset.id);\n});",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3884,7 +4009,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'The cascade resolves more than specificity. I keep selectors simple and use layers and design tokens to avoid escalating override conflicts. I would check semantic structure, responsive constraints, zoom and keyboard navigation. Automated accessibility tooling complements a manual user-flow review.',
     explanation:
       'La cascade considera origen, importancia, layers, specificity y orden, no solo el número de selectores. Un selector con alta specificity crea deuda al impedir overrides sencillos. Usa clases y design tokens, y evita !important como estrategia general de integración de componentes.',
-    code: '.card { color: var(--text); }\n.card.is-active { border-color: var(--primary); }',
+    codeLanguage: 'css',
+    code: '.card {\n  color: var(--text);\n}\n.card.is-active {\n  border-color: var(--primary);\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3915,7 +4041,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'border-box makes declared dimensions include padding and borders. Intrinsic sizing and flex item minimums still need explicit handling. I would check semantic structure, responsive constraints, zoom and keyboard navigation. Automated accessibility tooling complements a manual user-flow review.',
     explanation:
       'El box model combina content, padding, border y margin. Con content-box, width excluye padding y border; con border-box los incluye, facilitando layouts predecibles. Revisa también min-width de flex items y el tamaño intrínseco de contenidos que pueden desbordar.',
-    code: '* { box-sizing: border-box; }\n.panel { width: 100%; padding: 1rem; min-width: 0; }',
+    codeLanguage: 'css',
+    code: '* {\n  box-sizing: border-box;\n}\n\n.panel {\n  width: 100%;\n  padding: 1rem;\n  min-width: 0;\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3945,7 +4072,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Flexbox is a one-dimensional layout system. I account for basis, shrinking and intrinsic minimum sizes when building responsive panels. I would check semantic structure, responsive constraints, zoom and keyboard navigation. Automated accessibility tooling complements a manual user-flow review.',
     explanation:
       'Flexbox distribuye elementos en un eje principal y uno transversal; flex grow, shrink y basis influyen en el tamaño final. min-width:auto puede impedir que un hijo se reduzca aunque tenga flex-shrink. Es adecuado para grupos lineales; no lo conviertas en una simulación compleja de layouts bidimensionales.',
-    code: '.row { display: flex; gap: 1rem; }\n.main { flex: 1 1 0; min-width: 0; }\n.sidebar { flex: 0 0 15rem; }',
+    codeLanguage: 'css',
+    code: '.row {\n  display: flex;\n  gap: 1rem;\n}\n.main {\n  flex: 1 1 0;\n  min-width: 0;\n}\n.sidebar {\n  flex: 0 0 15rem;\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -3975,7 +4103,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Grid handles two-dimensional layouts. I use minmax and responsive tracks while preserving meaningful DOM order for accessibility. I would check semantic structure, responsive constraints, zoom and keyboard navigation. Automated accessibility tooling complements a manual user-flow review.',
     explanation:
       'Grid define columnas y filas explícitas o implícitas y facilita layouts bidimensionales. minmax(0,1fr) evita que contenido intrínseco ancho haga crecer columnas más de lo esperado. Usa auto-fit con un mínimo razonable para cards responsive, manteniendo un orden DOM comprensible.',
-    code: '.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }',
+    codeLanguage: 'css',
+    code: '.cards {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: 1rem;\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -4007,7 +4136,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Positioning depends on containing and scroll blocks. z-index is scoped by stacking contexts, so I inspect ancestor styles instead of escalating numbers. I would check semantic structure, responsive constraints, zoom and keyboard navigation. Automated accessibility tooling complements a manual user-flow review.',
     explanation:
       'absolute se posiciona según su containing block; fixed suele referirse al viewport y sticky depende del scroll container. Un stacking context encierra el orden de z-index: un número enorme no permite escapar del contexto de un ancestro. transform, opacity y otros estilos pueden crear contextos nuevos.',
-    code: '.panel { position: relative; }\n.action { position: absolute; inset-inline-end: 1rem; inset-block-start: 1rem; }',
+    codeLanguage: 'css',
+    code: '.panel {\n  position: relative;\n}\n.action {\n  position: absolute;\n  inset-inline-end: 1rem;\n  inset-block-start: 1rem;\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -4039,7 +4169,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Responsive design preserves functionality as available space changes. Design tokens centralize intent, and I test zoom, long content and keyboard flows. I would check semantic structure, responsive constraints, zoom and keyboard navigation. Automated accessibility tooling complements a manual user-flow review.',
     explanation:
       'Responsive design adapta contenido y controles a espacio disponible, no solo a nombres de dispositivos. Centraliza color, spacing y dimensiones en custom properties y usa breakpoints donde el contenido necesita cambiar. Comprueba textos largos, zoom y teclado, no únicamente un screenshot de escritorio.',
-    code: ':root { --space: 1rem; }\n.layout { gap: var(--space); }\n@media (max-width: 48rem) { .layout { grid-template-columns: 1fr; } }',
+    codeLanguage: 'css',
+    code: ':root {\n  --space: 1rem;\n}\n.layout {\n  gap: var(--space);\n}\n@media (max-width: 48rem) {\n  .layout {\n    grid-template-columns: 1fr;\n  }\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -4071,7 +4202,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Layout and paint have different costs. I batch DOM reads and writes and use profiling to verify whether a change causes forced layout or expensive repainting. I would check semantic structure, responsive constraints, zoom and keyboard navigation. Automated accessibility tooling complements a manual user-flow review.',
     explanation:
       'El navegador construye estructuras de estilo y layout, pinta y compone capas. Cambiar dimensiones puede disparar layout; leer medidas inmediatamente después de escribir estilos puede forzar trabajo síncrono. Agrupa lecturas y escrituras, evita layout thrashing y mide el resultado en DevTools.',
-    code: "const widths = elements.map(element => element.getBoundingClientRect().width);\nelements.forEach((element, i) => { element.style.width = widths[i] + 'px'; });",
+    codeLanguage: 'javascript',
+    code: "const widths = elements.map(\n  (element) => element.getBoundingClientRect().width,\n);\nelements.forEach((element, i) => {\n  element.style.width = widths[i] + 'px';\n});",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -4103,6 +4235,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'ARIA describes semantics but does not implement interaction. Native controls, predictable keyboard behavior and deliberate focus management are the foundation. I would check semantic structure, responsive constraints, zoom and keyboard navigation. Automated accessibility tooling complements a manual user-flow review.',
     explanation:
       'ARIA agrega significado cuando HTML nativo no lo expresa, pero no crea comportamiento de teclado. Una UI con tabs, menú o diálogo debe tener roles, nombres, teclas y foco coherentes. Restaura foco tras cerrar overlays y anuncia resultados importantes sin interrumpir al usuario en cada actualización.',
+    codeLanguage: 'html',
     code: '<button aria-expanded="false" aria-controls="menu">Options</button>\n<p role="status">3 results loaded</p>',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4135,6 +4268,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I choose test levels based on risk and behavior. Coverage helps find gaps, but a meaningful assertion and realistic failure scenario matter more than a number. I would select a test boundary based on risk, control external dependencies and assert meaningful outcomes. I would make the test fail for the original defect before relying on it as regression protection.',
     explanation:
       'Unit tests verifican lógica aislada, integration tests validan colaboración entre partes y E2E ejercitan un flujo desde el punto de vista del usuario. Ningún nivel reemplaza a todos los demás: equilibra coste, velocidad y fidelidad según el riesgo. Un test que solo replica la implementación suele ser frágil y poco informativo.',
+    codeLanguage: 'javascript',
     code: 'expect(calculateTotal([{ price: 10, quantity: 2 }])).toBe(20);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4167,6 +4301,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I isolate test state and use deterministic fixtures. Mocks should control boundaries, not replace the behavior that the test is meant to verify. I would select a test boundary based on risk, control external dependencies and assert meaningful outcomes. I would make the test fail for the original defect before relying on it as regression protection.',
     explanation:
       'Vitest integra tooling moderno basado en Vite y ofrece mocks, spies y timers similares a Jest. Tests deterministas no deben depender del orden de ejecución ni de red real. Restaura mocks y timers cuando cambias comportamiento compartido, y usa fixtures pequeñas que hagan visible el contrato.',
+    codeLanguage: 'javascript',
     code: 'const save = vi.fn().mockResolvedValue({ id: 1 });\nawait service.save();\nexpect(save).toHaveBeenCalledTimes(1);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4197,6 +4332,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Mocks control external boundaries; spies observe calls. I assert user-visible state transitions so the test remains useful through refactoring. I would select a test boundary based on risk, control external dependencies and assert meaningful outcomes. I would make the test fail for the original defect before relying on it as regression protection.',
     explanation:
       'Un mock reemplaza una dependencia y un spy observa o modifica un método existente. Debes testear el comportamiento público y elegir el menor conjunto de dependencias a controlar. Un exceso de mocks puede hacer que un test pase aunque las piezas reales no colaboren correctamente.',
+    codeLanguage: 'javascript',
     code: "const request = vi.spyOn(api, 'load').mockResolvedValue([]);\nawait state.refresh();\nexpect(state.items()).toEqual([]);",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4229,7 +4365,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'TestBed models Angular DI and rendering. Provider scope affects mocking, and pure state logic can be tested without rendering an entire page. I would select a test boundary based on risk, control external dependencies and assert meaningful outcomes. I would make the test fail for the original defect before relying on it as regression protection.',
     explanation:
       'TestBed construye un entorno de DI y permite crear componentes, configurar providers y probar templates reales. Para lógica que no necesita DOM, runInInjectionContext permite construir objetos con inject. Los providers declarados en un componente pueden requerir overrideComponent en vez de un mock a nivel de módulo.',
-    code: 'TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: mockApi }] });\nconst state = TestBed.runInInjectionContext(() => new State());',
+    codeLanguage: 'javascript',
+    code: 'TestBed.configureTestingModule({\n  providers: [{ provide: Api, useValue: mockApi }],\n});\nconst state = TestBed.runInInjectionContext(() => new State());',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -4259,6 +4396,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'HTTP tests verify request contracts and controlled responses. I cover failure cleanup and unexpected requests, not only happy-path payloads. I would select a test boundary based on risk, control external dependencies and assert meaningful outcomes. I would make the test fail for the original defect before relying on it as regression protection.',
     explanation:
       'HTTP testing intercepta requests del cliente y permite inspeccionar URL, método, parámetros y payload antes de responder. Cubre success, errores y cancellation cuando importan para el flujo. Verifica que no queden requests inesperadas después del test y evita llamadas de red reales para unit tests.',
+    codeLanguage: 'javascript',
     code: "const request = http.expectOne('/api/items');\nexpect(request.request.method).toBe('GET');\nrequest.flush([{ id: 1 }]);\nhttp.verify();",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4291,7 +4429,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I assert reactive outcomes and lifecycle semantics. Deterministic schedulers are better than arbitrary delays for timing-sensitive behavior. I would select a test boundary based on risk, control external dependencies and assert meaningful outcomes. I would make the test fail for the original defect before relying on it as regression protection.',
     explanation:
       'Los tests de signals deben comprobar valores derivados y transiciones relevantes, no el número de efectos internos. Los tests de streams también necesitan orden, completion, errores y cancellation. Para timing determinista usa TestScheduler o fake timers en lugar de sleeps arbitrarios.',
-    code: 'const count = signal(1); const double = computed(() => count() * 2);\ncount.set(3); expect(double()).toBe(6);',
+    codeLanguage: 'javascript',
+    code: 'const count = signal(1);\nconst double = computed(() => count() * 2);\ncount.set(3);\nexpect(double()).toBe(6);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -4323,7 +4462,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Async tests must await the actual outcome. Controlled promises and fake timers let me verify pending states and cleanup without real waiting. I would select a test boundary based on risk, control external dependencies and assert meaningful outcomes. I would make the test fail for the original defect before relying on it as regression protection.',
     explanation:
       'Await debe cubrir la operación que produce el resultado, y los timers falsos necesitan avanzar tanto scheduling como Promises cuando la librería lo requiere. Define una Promise controlada para mantener una request pendiente y comprobar concurrency. Un test de debounce debe verificar que no ejecuta temprano y que utiliza la última entrada.',
-    code: "vi.useFakeTimers();\nrunDebounced('A'); runDebounced('B');\nawait vi.advanceTimersByTimeAsync(300);\nexpect(save).toHaveBeenCalledExactlyOnceWith('B');",
+    codeLanguage: 'javascript',
+    code: "vi.useFakeTimers();\nrunDebounced('A');\nrunDebounced('B');\nawait vi.advanceTimersByTimeAsync(300);\nexpect(save).toHaveBeenCalledExactlyOnceWith('B');",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -4355,6 +4495,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Coverage is evidence of execution, not proof of correctness. I use behavior-focused regression tests and a test mix appropriate to the product risk. I would select a test boundary based on risk, control external dependencies and assert meaningful outcomes. I would make the test fail for the original defect before relying on it as regression protection.',
     explanation:
       'Coverage indica qué código se ejecutó, no si las aserciones detectan defects. La pirámide busca muchas pruebas rápidas y pocas lentas, pero su distribución depende del producto. TDD usa red, green y refactor para definir un contrato: escribir un test que ya pasa no demuestra que protege el bug esperado.',
+    codeLanguage: 'javascript',
     code: '// Regression: keep request A pending, trigger B, and assert A still owns busy state.',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4385,6 +4526,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I use stable behavior-oriented selectors and observable readiness. CI should produce reproducible checks and useful artifacts rather than hiding flaky behavior behind retries. I would select a test boundary based on risk, control external dependencies and assert meaningful outcomes. I would make the test fail for the original defect before relying on it as regression protection.',
     explanation:
       'BDD describe comportamiento con ejemplos comprensibles; E2E tools como Cypress o Playwright ejercitan ese flujo en navegador. La pipeline debe instalar dependencias reproducibles, ejecutar checks y publicar artefactos útiles para investigar fallos. No ocultes flaky tests con retries ilimitados: identifica el race o dependencia ambiental.',
+    codeLanguage: 'javascript',
     code: '// Given a saved draft, when the page reloads, then the editor restores that exact draft.',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4415,7 +4557,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Core Web Vitals describe loading, interaction and stability. I distinguish field data from lab measurements and prioritize changes based on actual user impact. I would establish a reproducible baseline and measure the relevant interaction before optimizing. I would distinguish laboratory results, real user data and theoretical algorithm growth.',
     explanation:
       'LCP mide contenido principal visible, INP mide respuesta de interacción y CLS mide estabilidad visual. Los datos de campo reflejan usuarios reales, mientras Lighthouse es una medición de laboratorio con condiciones controladas. Optimizar una métrica puede afectar otra: prioriza recursos críticos, reserva espacio y reduce long tasks.',
-    code: '// Reserve media dimensions and defer non-critical code.\n<img src="hero.webp" width="800" height="450" alt="Product overview"/>',
+    codeLanguage: 'javascript',
+    code: '// Reserve media dimensions and defer non-critical code.\n<img src="hero.webp" width="800" height="450" alt="Product overview" />;',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -4447,6 +4590,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Code splitting defers delivery and tree shaking removes unused code. I inspect dependency cost and route-level performance rather than optimizing only initial size. I would establish a reproducible baseline and measure the relevant interaction before optimizing. I would distinguish laboratory results, real user data and theoretical algorithm growth.',
     explanation:
       'Code splitting controla cuándo se entrega código, mientras tree shaking elimina exports no usados cuando el módulo permite análisis estático. Una dependencia aparentemente pequeña puede traer mucho código o side effects. Inspecciona los chunks de rutas frecuentes y mide transferencia y ejecución, no solo kilobytes del bundle inicial.',
+    codeLanguage: 'javascript',
     code: "const chart = await import('echarts');\n// Load the chart library only when the visualization is used.",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4479,6 +4623,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Caching needs a key and lifetime that match the data ownership. I optimize image size and priority separately from application data caching. I would establish a reproducible baseline and measure the relevant interaction before optimizing. I would distinguish laboratory results, real user data and theoretical algorithm growth.',
     explanation:
       'Cache-Control, validators como ETag y caches de aplicación tienen diferentes scopes y políticas. Datos personalizados requieren cuidado para evitar compartir respuestas entre usuarios. En imágenes, elige dimensiones adecuadas, formatos modernos y loading policy; lazy loading del recurso principal puede perjudicar LCP.',
+    codeLanguage: 'javascript',
     code: '// Static hashed assets: Cache-Control: public, max-age=31536000, immutable\n// Personalized responses need an appropriate private cache policy.',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4510,6 +4655,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I use profiling to test a hypothesis with reproducible conditions. Audit tools help discover issues, but real interaction traces guide the fix. I would establish a reproducible baseline and measure the relevant interaction before optimizing. I would distinguish laboratory results, real user data and theoretical algorithm growth.',
     explanation:
       'DevTools ayuda a investigar CPU, requests, memory y layout en condiciones concretas. Lighthouse detecta oportunidades y calcula scores, pero no reemplaza un perfil de interacción real. Formula una hipótesis, reproduce un flujo, mide antes y después y evita optimizaciones que solo mejoran un benchmark irrelevante.',
+    codeLanguage: 'javascript',
     code: "performance.mark('search-start');\n// render results\nperformance.mark('search-end');\nperformance.measure('search', 'search-start', 'search-end');",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4542,6 +4688,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'XSS prevention is contextual. I prefer text rendering, constrain allowed markup and use CSP as defense in depth rather than a replacement for safe rendering. I would define the trust boundary and the server responsibilities explicitly. Client checks improve UX but cannot be the authority for protecting data or enforcing authorization.',
     explanation:
       'XSS ejecuta script mediante contenido no confiable en un contexto vulnerable. Interpolación de texto, atributos, URLs y HTML necesitan políticas distintas. Evita HTML arbitrario, usa sanitización adecuada cuando sea necesario y no trates una CSP como sustituto de encoding y validación de contenidos.',
+    codeLanguage: 'javascript',
     code: 'element.textContent = userInput; // text, not HTML\n// Avoid element.innerHTML = userInput;',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4574,6 +4721,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'CSRF targets automatically attached credentials. Cookie policy and server-side request validation matter; CORS is not a universal CSRF defense. I would define the trust boundary and the server responsibilities explicitly. Client checks improve UX but cannot be the authority for protecting data or enforcing authorization.',
     explanation:
       'CSRF aprovecha credenciales que el navegador envía automáticamente para ejecutar una acción no deseada. SameSite reduce escenarios de cross-site requests, pero necesita configuración adecuada y puede requerir tokens CSRF para workflows específicos. El frontend no puede imponer por sí solo todas las defensas del servidor.',
+    codeLanguage: 'javascript',
     code: '// Server response: Set-Cookie: session=...; HttpOnly; Secure; SameSite=Lax',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4604,6 +4752,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'CORS controls browser cross-origin access, not API authorization. The server must define allowed origins and independently authenticate and authorize requests. I would define the trust boundary and the server responsibilities explicitly. Client checks improve UX but cannot be the authority for protecting data or enforcing authorization.',
     explanation:
       'CORS es una política del navegador que controla lectura cross-origin según headers del servidor. No es autorización y no impide a un cliente fuera del navegador llamar una API. Una configuración con credentials requiere origins específicos y una evaluación de qué consumidores deben recibir datos.',
+    codeLanguage: 'javascript',
     code: '// Server: Access-Control-Allow-Origin: https://app.example.com\n// Server: Access-Control-Allow-Credentials: true',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4637,6 +4786,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Token storage has trade-offs: JavaScript-readable storage increases XSS exposure, while cookies need CSRF considerations. Validation and authorization belong on the server. I would define the trust boundary and the server responsibilities explicitly. Client checks improve UX but cannot be the authority for protecting data or enforcing authorization.',
     explanation:
       'Un JWT firmado no es necesariamente cifrado; su payload puede leerse. LocalStorage es accesible a JavaScript y expone tokens ante XSS, mientras HttpOnly cookies reducen esa lectura pero requieren considerar CSRF. Elige almacenamiento, expiración, refresh y revocación como una política completa, no una receta aislada.',
+    codeLanguage: 'javascript',
     code: '// Frontend: do not log tokens or store secrets in source code.\n// Server: validate signature, issuer, audience, expiration and permissions.',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4669,6 +4819,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Storage choice depends on size, lifetime and consistency. IndexedDB supports asynchronous structured persistence; all browser storage still needs failure handling and schema versioning. I would define the trust boundary and the server responsibilities explicitly. Client checks improve UX but cannot be the authority for protecting data or enforcing authorization.',
     explanation:
       'LocalStorage y SessionStorage son APIs síncronas para valores string, con scopes de persistencia distintos. IndexedDB permite datos estructurados, acceso asíncrono y transacciones, útil para drafts y progreso local. Ninguna es un almacén secreto; valida imports, versiona schema y maneja falta de espacio o bloqueo.',
+    codeLanguage: 'javascript',
     code: "localStorage.setItem('theme', 'dark');\n// IndexedDB transactions store structured study snapshots asynchronously.",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4701,7 +4852,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Workers isolate CPU scheduling, not hostile-code capabilities. I use timeouts for local practice and document that a stronger trust boundary requires a different architecture. I would define the trust boundary and the server responsibilities explicitly. Client checks improve UX but cannot be the authority for protecting data or enforcing authorization.',
     explanation:
       'CSP limita fuentes de recursos y ejecución según una política del servidor, pero requiere probar third-party scripts y Workers. Un Web Worker separa trabajo CPU del hilo principal y puede terminarse ante timeout. No es una sandbox segura de código hostil: puede tener acceso a red y otros recursos del origin.',
-    code: "const worker = new Worker(new URL('./runner.worker', import.meta.url), { type: 'module' });\nconst timeout = setTimeout(() => worker.terminate(), 3000);",
+    codeLanguage: 'javascript',
+    code: "const worker = new Worker(new URL('./runner.worker', import.meta.url), {\n  type: 'module',\n});\nconst timeout = setTimeout(() => worker.terminate(), 3000);",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -4734,6 +4886,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Authentication establishes identity and authorization controls actions on resources. Frontend permission checks improve UX but are not the enforcement boundary. I would define the trust boundary and the server responsibilities explicitly. Client checks improve UX but cannot be the authority for protecting data or enforcing authorization.',
     explanation:
       'Authentication verifica identidad; authorization decide qué puede hacer esa identidad con un recurso. La UI puede esconder acciones no permitidas, pero el servidor debe validar cada operación y cada object ID. Modela permisos por caso de uso y no dependas de un rol visible en el navegador como fuente de autoridad.',
+    codeLanguage: 'javascript',
     code: "if (permissions.canEdit) showEditAction();\n// API must independently verify the user's permission for the specific resource.",
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4766,6 +4919,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I make client and server responsibilities explicit. The frontend is an untrusted execution environment, so critical integrity and authorization checks belong on the server. I would define the trust boundary and the server responsibilities explicitly. Client checks improve UX but cannot be the authority for protecting data or enforcing authorization.',
     explanation:
       'El frontend puede reducir exposición, manejar rendering seguro y no filtrar secretos, pero el backend debe imponer reglas de acceso, validación y rate limits. El cliente es modificable y sus checks no son confiables para integridad. Documenta límites y trade-offs, y prueba errores sin mostrar detalles internos sensibles.',
+    codeLanguage: 'javascript',
     code: '// UI: safe text, explicit permission affordances, generic error notices.\n// API: authorization, input validation, constraints, rate limiting.',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4798,7 +4952,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I apply SOLID to change boundaries rather than class counts. Clear responsibilities and dependency contracts should reduce coupling, not add ceremonial layers. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'SOLID ofrece preguntas sobre responsabilidades, extensión, sustitución, contratos y dependencias. En frontend evita aplicarlo como una obligación de crear muchas clases: lo relevante es que cambios de UI, estado y API no se propaguen innecesariamente. Un componente pequeño no implica single responsibility si mezcla autorización, networking y rendering.',
-    code: 'interface OrdersRepository { load(): Promise<Order[]>; }\nclass OrdersState { constructor(private repository: OrdersRepository) {} }',
+    codeLanguage: 'typescript',
+    code: 'interface OrdersRepository {\n  load(): Promise<Order[]>;\n}\nclass OrdersState {\n  constructor(private repository: OrdersRepository) {}\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -4830,7 +4985,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I invert dependencies at meaningful boundaries such as persistence. The goal is replaceable behavior and testable use cases, not a mandatory stack of pass-through layers. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'Dependency inversion coloca contratos alrededor de decisiones que pueden cambiar, como persistencia o acceso remoto. La lógica de progreso puede depender de una interfaz de repository en vez de IndexedDB directamente. No conviertas cada capa en un passthrough: una frontera debe proteger un caso de uso real o permitir una sustitución útil.',
-    code: 'interface StudyRepository { load(): Promise<Progress>; save(value: Progress): Promise<void>; }',
+    codeLanguage: 'typescript',
+    code: 'interface StudyRepository {\n  load(): Promise<Progress>;\n  save(value: Progress): Promise<void>;\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -4862,6 +5018,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Patterns are tools for recurring constraints. I favor feature cohesion and choose an adapter or strategy only when it removes real duplication or coupling. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'Patterns como adapter, strategy y observer ayudan a nombrar soluciones repetidas, pero deben aparecer por necesidad. Feature architecture agrupa UI, estado y contratos que cambian juntos, con shared utilities solo cuando son reutilizables. Evalúa el coste cognitivo de introducir un pattern frente a una función directa.',
+    codeLanguage: 'typescript',
     code: 'const runners = { javascript: jsRunner, typescript: tsRunner };\nconst runner = runners[language];',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4894,7 +5051,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I model resource states explicitly and key caches by query purpose. Failure boundaries allow independent sections to recover without pretending that errors are empty data. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'Un frontend con varios recursos necesita diferenciar loading, empty, error y stale data. La cache requiere claves por query, invalidación y ownership de datos; no basta con almacenar el último array global. Define qué parte de la pantalla puede fallar sin bloquear el resto y cómo reintentar sin duplicar operaciones.',
-    code: "type State<T> = { kind: 'loading' } | { kind: 'ready'; data: T; stale: boolean } | { kind: 'error'; message: string };",
+    codeLanguage: 'typescript',
+    code: "type State<T> =\n  | { kind: 'loading' }\n  | { kind: 'ready'; data: T; stale: boolean }\n  | { kind: 'error'; message: string };",
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -4926,6 +5084,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I clarify requirements first and make decisions traceable to constraints. A senior design explains ownership, failure behavior and trade-offs rather than just listing tools. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'Antes de dibujar componentes, pregunta por usuarios, volumen, latencia, consistencia, dispositivos y requisitos de negocio. Separa functional de non-functional requirements y prioriza un MVP coherente. Explica trade-offs con un escenario concreto y un criterio de decisión, en vez de enumerar tecnologías sin conexión.',
+    codeLanguage: 'plaintext',
     code: 'Requirements → UI boundaries → state ownership → API contract → caching → failures → tests',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4958,6 +5117,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Microfrontends trade integration complexity for team autonomy. I compare them with a modular monolith and require stable domain contracts and independent delivery needs. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'Microfrontends pueden dar autonomía de delivery a equipos con límites estables, pero agregan integración, versionado, routing y costes de performance. Define contratos compartidos y evita duplicar frameworks o auth state sin coordinación. Un monolito modular puede ser mejor cuando el equipo y el producto no necesitan deployment independiente.',
+    codeLanguage: 'plaintext',
     code: 'Shell → feature contracts → independently delivered domains\nShared: design tokens, auth contract, navigation protocol',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -4991,6 +5151,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I would clarify parallel widgets, filters and permissions before choosing the architecture. My design focuses on independent resource states and query-keyed caches, with explicit state ownership, failure handling and measurable performance goals. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'El escenario requiere parallel widgets, filters and permissions. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar independent resource states and query-keyed caches; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
+    codeLanguage: 'plaintext',
     code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5023,6 +5184,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I would clarify catalogue, cart and checkout before choosing the architecture. My design focuses on server-owned prices, inventory and payment transitions, with explicit state ownership, failure handling and measurable performance goals. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'El escenario requiere catalogue, cart and checkout. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar server-owned prices, inventory and payment transitions; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
+    codeLanguage: 'plaintext',
     code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5056,6 +5218,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I would clarify line items, discounts and totals before choosing the architecture. My design focuses on one canonical cart and derived totals with server validation, with explicit state ownership, failure handling and measurable performance goals. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'El escenario requiere line items, discounts and totals. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar one canonical cart and derived totals with server validation; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
+    codeLanguage: 'plaintext',
     code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5089,6 +5252,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I would clarify search, pagination and role management before choosing the architecture. My design focuses on stable list contracts and per-resource authorization, with explicit state ownership, failure handling and measurable performance goals. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'El escenario requiere search, pagination and role management. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar stable list contracts and per-resource authorization; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
+    codeLanguage: 'plaintext',
     code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5122,6 +5286,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I would clarify debounced queries and ranked results before choosing the architecture. My design focuses on cancellation, stale-response protection and accessible keyboard navigation, with explicit state ownership, failure handling and measurable performance goals. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'El escenario requiere debounced queries and ranked results. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar cancellation, stale-response protection and accessible keyboard navigation; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
+    codeLanguage: 'plaintext',
     code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5154,6 +5319,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I would clarify sorting, filtering and very large datasets before choosing the architecture. My design focuses on server pagination, stable keys and virtualized rendering, with explicit state ownership, failure handling and measurable performance goals. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'El escenario requiere sorting, filtering and very large datasets. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar server pagination, stable keys and virtualized rendering; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
+    codeLanguage: 'plaintext',
     code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5187,6 +5353,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I would clarify connection lifecycle and unread counts before choosing the architecture. My design focuses on reconnection policy, deduplication and ordered events, with explicit state ownership, failure handling and measurable performance goals. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'El escenario requiere connection lifecycle and unread counts. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar reconnection policy, deduplication and ordered events; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
+    codeLanguage: 'plaintext',
     code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5218,6 +5385,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I would clarify tokens, accessible controls and component APIs before choosing the architecture. My design focuses on versioned contracts, theme support and visual regression, with explicit state ownership, failure handling and measurable performance goals. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'El escenario requiere tokens, accessible controls and component APIs. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar versioned contracts, theme support and visual regression; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
+    codeLanguage: 'plaintext',
     code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5251,6 +5419,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I would clarify file selection, upload and retry before choosing the architecture. My design focuses on size/type validation, progress, resumability and server checks, with explicit state ownership, failure handling and measurable performance goals. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'El escenario requiere file selection, upload and retry. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar size/type validation, progress, resumability and server checks; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
+    codeLanguage: 'plaintext',
     code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5283,6 +5452,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I would clarify login, refresh and logout before choosing the architecture. My design focuses on secure credential policy and coordinated refresh concurrency, with explicit state ownership, failure handling and measurable performance goals. I would clarify functional and non-functional requirements, identify a canonical state owner and explain failure behavior. I would choose the simplest design that meets the constraints and document what would justify revisiting it.',
     explanation:
       'El escenario requiere login, refresh and logout. Define flujos principales, estados de carga/error y ownership del dato antes de elegir librerías. La propuesta debe tratar secure credential policy and coordinated refresh concurrency; incluye accesibilidad, observabilidad y un plan de pruebas. Para un MVP usa límites por feature y un contrato de API claro, y deja capacidades distribuidas para cuando el volumen y el equipo lo justifiquen.',
+    codeLanguage: 'plaintext',
     code: 'Shell → Feature page → State / facade → API adapter → Backend\n                  ↓\n          Accessible components',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5316,6 +5486,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I structure my story with context, my responsibility, specific actions and an evidence-backed result. I distinguish my contribution from the team outcome and explain what I learned. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'STAR estructura Situation, Task, Action y Result sin inventar logros. Describe tu contribución, límites y aprendizaje, y utiliza cifras solo si las puedes respaldar. Para presentarte, conecta experiencia real, fortalezas técnicas y el tipo de responsabilidad que quieres asumir.',
+    codeLanguage: 'plaintext',
     code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5349,6 +5520,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I explain how I clarified the problem, aligned the team and followed through after delivery. Ownership includes communicating risk and asking for help early when the situation requires it. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'Liderazgo técnico no requiere un cargo formal: puede ser aclarar decisiones, reducir riesgo y coordinar trabajo. Explica cómo identificaste el problema, acordaste criterios y mantuviste a otros informados. Ownership incluye seguimiento después de la entrega y reconocer cuándo pedir ayuda.',
+    codeLanguage: 'plaintext',
     code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5381,6 +5553,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I focus on shared constraints and evidence rather than personal preferences. I listen, propose a measurable comparison and support the agreed decision even when my initial option is not selected. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'Un desacuerdo técnico mejora cuando se comparan opciones con constraints compartidos y evidencia. Cuenta cómo escuchaste la preocupación, propusiste un experimento o criterio y apoyaste la decisión final. Evita atribuir malas intenciones a la otra persona o presentar cada conflicto como una victoria personal.',
+    codeLanguage: 'plaintext',
     code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5413,6 +5586,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I give actionable feedback with reasons and examples. My goal is to help another developer build judgment, and I distinguish correctness blockers from suggestions and style preferences. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'Mentoría efectiva ayuda a desarrollar criterio, no solo a corregir líneas. Describe preguntas, ejemplos y follow-up que permitieron a otra persona resolver problemas de forma más independiente. En code review diferencia blockers, recomendaciones y preferencias, y explica el impacto de cada comentario.',
+    codeLanguage: 'plaintext',
     code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5445,6 +5619,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I prioritize impact and risk, communicate scope clearly and protect critical validation. I also preserve a rollback path and use the incident to improve the process. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'Bajo presión prioriza por impacto y riesgo, comunica qué puede entregarse con seguridad y evita promesas sin evidencia. Describe cómo dividiste el trabajo, verificaste lo crítico y mantuviste rollback disponible. Un buen resultado incluye aprendizaje sobre cómo prevenir la misma urgencia.',
+    codeLanguage: 'plaintext',
     code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5476,6 +5651,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I turn ambiguity into explicit assumptions and focused questions. I validate the highest-risk uncertainty first and favor reversible decisions while requirements become clearer. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'La ambigüedad requiere preguntas concretas, supuestos explícitos y decisiones reversibles. Explica qué información faltaba, qué pudiste validar y cómo evitaste bloquear al equipo. Un prototype sirve para aprender, pero no debe presentarse como una solución completa sin límites.',
+    codeLanguage: 'plaintext',
     code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5508,6 +5684,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I prioritize debt by business risk and change frequency. Incremental migration with regression tests often delivers more value than a broad rewrite with unclear benefits. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'Technical debt describe costes futuros de decisiones y constraints actuales, no todo código que no te gusta. Explica el riesgo, frecuencia de cambio y oportunidad de refactor antes de pedir una reescritura. Usa migraciones incrementales y tests de regresión para mantener comportamiento importante.',
+    codeLanguage: 'plaintext',
     code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5540,6 +5717,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I translate technical constraints into business impact and align expectations through concrete options. I focus on the problem and the communication process rather than blaming people. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'Un stakeholder difícil puede tener prioridades o información que no has entendido. Explica cómo aclaraste expectativas, tradujiste constraints técnicos a impactos y acordaste un plan verificable. No uses una historia para desacreditar a una persona: muestra comunicación y resolución.',
+    codeLanguage: 'plaintext',
     code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5573,6 +5751,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I evaluate a technology through a representative use case and verified documentation. I distinguish experimentation from production experience and share the findings with the team. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'Aprender una tecnología incluye probar su compatibilidad, limites y coste de adopción en un caso real. Describe cómo comparaste opciones, consultaste documentación y compartiste conocimientos con el equipo. Evita confundir un tutorial completado con experiencia de producción.',
+    codeLanguage: 'plaintext',
     code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5604,6 +5783,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I describe the incident timeline, containment and evidence that guided the fix. I communicate uncertainty, preserve rollback options and follow up with prevention work. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'Una historia de incidente debe explicar detección, contención, comunicación, diagnóstico y prevención. Separa hechos de hipótesis y menciona evidencia y rollback cuando correspondan. No inventes métricas de impacto: deja el resultado editable hasta poder respaldarlo.',
+    codeLanguage: 'plaintext',
     code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5636,6 +5816,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I explain the real migration constraints, dependency checks and regression strategy. I report only outcomes I can substantiate and make my own contribution explicit. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'Una migración de Angular puede demostrar evaluación de dependencias, automatización y coordinación entre features. Completa la historia con tu versión de origen/destino, constraints y pruebas realmente realizadas. No presentes una migración idealizada como un logro propio si solo la estás usando como plantilla.',
+    codeLanguage: 'plaintext',
     code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5669,6 +5850,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I connect technical decisions to delivery quality and verify outcomes against a baseline. When exact metrics are unavailable, I state that openly instead of inventing numbers. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'Usa experiencias reales de unit testing, CI/CD y optimización para mostrar cómo conectas decisiones técnicas con calidad de entrega. Explica un baseline, un cambio verificable y cómo mediste el resultado. Si no tienes cifras, describe evidencia cualitativa honesta y lo que medirías después.',
+    codeLanguage: 'plaintext',
     code: 'Situation: [your real context]\nTask: [your responsibility]\nAction: [what you personally did]\nResult: [verified outcome]\nReflection: [what you would improve]',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5702,6 +5884,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Could you clarify the expected output? Can I assume the input is valid? My initial approach would be a simple scan, and then I would examine whether a hash map improves the complexity. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'Antes de escribir código confirma inputs, output, constraints y edge cases. Expresa un enfoque simple, analiza su coste y luego busca una optimización si el tiempo lo permite. Mantén al entrevistador informado: programar en silencio no demuestra tu razonamiento.',
+    codeLanguage: 'plaintext',
     code: 'Clarify → Explain → Implement → Test → Analyze → Reflect',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5734,6 +5917,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Let me walk you through the invariant. At each step, the map contains only previously visited values; that lets us find a valid complement without reusing the current element. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'Explica el invariant que mantienes y qué cambia en cada iteración, no solo cada línea. Usa un ejemplo pequeño y un caso límite antes de generalizar. Termina con complejidad temporal y espacial, incluyendo estructuras auxiliares y stack de recursión.',
+    codeLanguage: 'plaintext',
     code: 'Clarify → Explain → Implement → Test → Analyze → Reflect',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5766,6 +5950,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I noticed an issue with the boundary condition. Let me validate it with a small example and correct that before optimizing further. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'Cuando detectes un error, dilo con claridad, identifica la causa y corrige un caso pequeño verificable. No reinicies toda la solución sin explicar qué falló. Si te falta tiempo, prioriza una implementación correcta y comunica límites antes de prometer una optimización incompleta.',
+    codeLanguage: 'plaintext',
     code: 'Clarify → Explain → Implement → Test → Analyze → Reflect',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5799,6 +5984,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I would choose a feature-scoped state service because the data is shared within this page. A global store becomes more attractive if cross-feature coordination and auditability increase. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'Presenta una decisión junto al constraint que resuelve y el coste que introduce. Explica qué alternativa descartaste y bajo qué condiciones la reconsiderarías. Este formato muestra criterio y hace que el entrevistador pueda cuestionar una hipótesis específica.',
+    codeLanguage: 'plaintext',
     code: 'Clarify → Explain → Implement → Test → Analyze → Reflect',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5831,6 +6017,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I would first clarify the business flow and expected failure behavior. Then I would explain a simple design, validate the important assumptions and make the trade-offs explicit. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'La entrevista con cliente evalúa comunicación, comprensión del dominio y capacidad de diseñar soluciones bajo constraints reales. Practica explicar arquitectura, riesgos y validación en lenguaje claro y acompaña el segundo code challenge con razonamiento visible. No asumas que las preguntas de una empresa están garantizadas por reportes anecdóticos.',
+    codeLanguage: 'plaintext',
     code: 'Clarify → Explain → Implement → Test → Analyze → Reflect',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5863,6 +6050,7 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I assess my explanations against a rubric and use real test outcomes for code. I separate confidence and self-assessment from objectively verified correctness. I would use a real STAR story, make my contribution explicit and report only evidence-backed outcomes. I would explain the lesson and what I would do differently next time.',
     explanation:
       'Un mock útil tiene duración, prompts, constraints de herramientas y una rúbrica explícita. Autoevalúa claridad, corrección y trade-offs, y separa esa reflexión de los resultados objetivos de tests. Esta aplicación usa evidencia y autoevaluación; no simula un evaluador de inteligencia artificial.',
+    codeLanguage: 'plaintext',
     code: 'Clarify → Explain → Implement → Test → Analyze → Reflect',
     followUps: [
       'What changes when the input is empty or the operation fails?',
@@ -5896,7 +6084,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'I analyze growth rather than exact runtime and state whether the bound is expected, amortized or worst-case. Output and auxiliary structures contribute to space complexity. I would state the invariant, demonstrate a small example and cover empty and boundary inputs. I would account for output memory and auxiliary structures in the complexity analysis.',
     explanation:
       'Big O describe crecimiento asintótico, no milisegundos exactos. Cuenta trabajo según tamaño de entrada, operaciones repetidas y tamaño de salida. Distingue expected, amortized y worst-case cuando uses hash collections o estructuras dinámicas; el espacio auxiliar no incluye automáticamente el input original.',
-    code: 'for (const value of values) { seen.add(value); } // expected O(n)\nfor (const a of values) for (const b of values) compare(a, b); // O(n²)',
+    codeLanguage: 'javascript',
+    code: 'for (const value of values) {\n  seen.add(value);\n} // expected O(n)\nfor (const a of values) for (const b of values) compare(a, b); // O(n²)',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -5928,7 +6117,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'A frequency map replaces repeated scans with keyed counting. I clarify output order and key semantics before implementing the single-pass approach. I would state the invariant, demonstrate a small example and cover empty and boundary inputs. I would account for output memory and auxiliary structures in the complexity analysis.',
     explanation:
       'Una tabla de frecuencias permite resumir ocurrencias en una pasada y consultar counts sin rescans. Mantén el valor previo y la condición de agregar un duplicate para no repetirlo en el output. El orden de salida y el tipo de clave son parte del contrato que debes aclarar.',
-    code: 'const counts = new Map();\nfor (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);',
+    codeLanguage: 'javascript',
+    code: 'const counts = new Map();\nfor (const value of values)\n  counts.set(value, (counts.get(value) ?? 0) + 1);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -5958,7 +6148,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Two pointers needs an invariant that justifies discarding candidates. Sorted input enables directional decisions; without that precondition the same algorithm is not valid. I would state the invariant, demonstrate a small example and cover empty and boundary inputs. I would account for output memory and auxiliary structures in the complexity analysis.',
     explanation:
       'Two pointers funciona cuando una propiedad permite descartar candidatos sin perder soluciones, como un array ordenado o una comparación simétrica. El invariant explica por qué mover izquierda o derecha es correcto. No uses el patrón en datos sin el orden requerido solo porque logra un loop lineal.',
-    code: 'while (left < right) { const sum = values[left] + values[right]; if (sum === target) return [left, right]; if (sum < target) left++; else right--; }',
+    codeLanguage: 'javascript',
+    code: 'while (left < right) {\n  const sum = values[left] + values[right];\n  if (sum === target) return [left, right];\n  if (sum < target) left++;\n  else right--;\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -5988,7 +6179,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'A sliding window maintains an invariant over a moving range. Each element enters and leaves at most once, so nested-looking loops can still be linear overall. I would state the invariant, demonstrate a small example and cover empty and boundary inputs. I would account for output memory and auxiliary structures in the complexity analysis.',
     explanation:
       'Una sliding window mantiene un rango y actualiza su estado al agregar o quitar extremos. Es útil cuando la validez se puede restaurar avanzando un extremo, como un substring sin repetidos. Incluye el coste de cada avance: aunque haya un while dentro del for, cada elemento puede entrar y salir una sola vez.',
-    code: 'while (seen.has(text[right])) { seen.delete(text[left]); left++; }\nseen.add(text[right]); best = Math.max(best, right-left+1);',
+    codeLanguage: 'javascript',
+    code: 'while (seen.has(text[right])) {\n  seen.delete(text[left]);\n  left++;\n}\nseen.add(text[right]);\nbest = Math.max(best, right - left + 1);',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -6018,7 +6210,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Binary search relies on sorted or monotonic structure. I state my interval convention and ensure every iteration strictly reduces the search space. I would state the invariant, demonstrate a small example and cover empty and boundary inputs. I would account for output memory and auxiliary structures in the complexity analysis.',
     explanation:
       'Binary search descarta la mitad del espacio de búsqueda manteniendo un invariant sobre dónde puede existir el target. Necesita un orden o predicate monotónico; los límites inclusivos y exclusivos requieren fórmulas consistentes. Valida input vacío, target fuera del rango y casos con uno o dos elementos.',
-    code: 'while (left <= right) { const mid = left + Math.floor((right-left)/2); if (a[mid] === target) return mid; if (a[mid] < target) left=mid+1; else right=mid-1; }',
+    codeLanguage: 'javascript',
+    code: 'while (left <= right) {\n  const mid = left + Math.floor((right - left) / 2);\n  if (a[mid] === target) return mid;\n  if (a[mid] < target) left = mid + 1;\n  else right = mid - 1;\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -6050,7 +6243,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'A stack checks nesting order, not just counts. Every closing bracket must match the current top, and the final stack must be empty. I would state the invariant, demonstrate a small example and cover empty and boundary inputs. I would account for output memory and auxiliary structures in the complexity analysis.',
     explanation:
       'Una stack modela último en entrar, primero en salir. Al validar brackets, guarda aperturas y comprueba que cada cierre corresponde a la cima; un count total no detecta nesting incorrecto. El resultado es válido solo si no hubo mismatch y la stack terminó vacía.',
-    code: 'const stack = [];\nfor (const char of text) { if (opening.has(char)) stack.push(char); else if (stack.pop() !== matching[char]) return false; }',
+    codeLanguage: 'javascript',
+    code: 'const stack = [];\nfor (const char of text) {\n  if (opening.has(char)) stack.push(char);\n  else if (stack.pop() !== matching[char]) return false;\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -6082,7 +6276,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Kadane keeps the best sum ending at the current position and a global best. Input-based initialization handles all-negative arrays correctly. I would state the invariant, demonstrate a small example and cover empty and boundary inputs. I would account for output memory and auxiliary structures in the complexity analysis.',
     explanation:
       'Kadane decide en cada posición si conviene extender la suma anterior o comenzar un nuevo rango. El mejor global debe inicializarse con un valor de entrada para soportar arrays con todos los números negativos. Define explícitamente qué hacer con input vacío antes de elegir una inicialización.',
-    code: 'let current = values[0], best = values[0];\nfor (let i=1;i<values.length;i++) { current=Math.max(values[i], current+values[i]); best=Math.max(best,current); }',
+    codeLanguage: 'javascript',
+    code: 'let current = values[0],\n  best = values[0];\nfor (let i = 1; i < values.length; i++) {\n  current = Math.max(values[i], current + values[i]);\n  best = Math.max(best, current);\n}',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',
@@ -6112,7 +6307,8 @@ export const QUESTIONS: readonly InterviewQuestion[] = [
       'Sorted merging is linear with two indices. I account for output space and preserve input order or mutation constraints explicitly. I would state the invariant, demonstrate a small example and cover empty and boundary inputs. I would account for output memory and auxiliary structures in the complexity analysis.',
     explanation:
       'Ordenar permite técnicas posteriores como two pointers, pero cambia la complejidad y puede alterar el orden original. Para unir arrays ya ordenados, dos índices producen un resultado lineal y evitan volver a ordenar todo. Diferencia mutation permitida, estabilidad de sort y coste de construir el output.',
-    code: 'while (i<a.length && j<b.length) result.push(a[i] <= b[j] ? a[i++] : b[j++]);\nreturn result.concat(a.slice(i), b.slice(j));',
+    codeLanguage: 'javascript',
+    code: 'while (i < a.length && j < b.length)\n  result.push(a[i] <= b[j] ? a[i++] : b[j++]);\nreturn result.concat(a.slice(i), b.slice(j));',
     followUps: [
       'What changes when the input is empty or the operation fails?',
       'Which alternative would you choose, and under which constraints?',

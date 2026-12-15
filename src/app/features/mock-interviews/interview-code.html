@@ -50,12 +50,8 @@
       <summary [class.success]="t.passed" [class.error]="!t.passed">
         {{ t.passed ? 'Pass' : 'Fail' }} · {{ t.label }}
       </summary>
-      <p>
-        Expected: <code>{{ pretty(t.expected) }}</code>
-      </p>
-      <p>
-        Actual: <code>{{ pretty(t.actual) }}</code>
-      </p>
+      <lab-code-block [code]="pretty(t.expected)" language="json" label="Expected result" />
+      <lab-code-block [code]="pretty(t.actual)" language="json" label="Actual result" />
       @if (t.error) {
         <p>{{ t.error }}</p>
       }

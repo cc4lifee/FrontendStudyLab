@@ -1,3 +1,4 @@
+import { CodeBlock } from '../../shared/components/code-block/code-block';
 import { Component, computed, signal } from '@angular/core';
 import type { EChartsOption } from 'echarts';
 import { Chart } from '../../shared/components/chart/chart';
@@ -9,10 +10,40 @@ export const GROWTH = [
   ['O(n²)', (n: number) => n * n],
   ['O(2ⁿ)', (n: number) => 2 ** n],
 ] as const;
-@Component({ selector: 'lab-big-o', imports: [Chart], templateUrl: './big-o.html' })
+@Component({ selector: 'lab-big-o', imports: [Chart, CodeBlock], templateUrl: './big-o.html' })
 export class BigO {
-  readonly quizCode =
-    'function sumPairs(values) {\n  let total = 0;\n  for (let i = 0; i < values.length; i++)\n    for (let j = i + 1; j < values.length; j++)\n      total += values[i] + values[j];\n  return total;\n}';
+  readonly patterns = `O(1):
+  return values[0];
+
+O(log n):
+  binarySearch(sortedValues, target);
+
+O(n):
+  for (const value of values) {
+    visit(value);
+  }
+
+O(n log n):
+  comparisonMergeSort(values);
+
+O(n²):
+  for each a:
+    for each b:
+      compare(a, b);
+
+O(2ⁿ):
+  enumerate every subset of n items;`;
+  readonly quizCode = `function sumPairs(values: number[]): number {
+  let total = 0;
+
+  for (let i = 0; i < values.length; i++) {
+    for (let j = i + 1; j < values.length; j++) {
+      total += values[i] + values[j];
+    }
+  }
+
+  return total;
+}`;
   readonly size = signal(32);
   readonly logarithmic = signal(true);
   readonly answer = signal('');

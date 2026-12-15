@@ -1,3 +1,4 @@
+import { CodeBlock } from '../../shared/components/code-block/code-block';
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Catalogue } from '../../core/services/catalogue.service';
@@ -7,7 +8,7 @@ import { LearningStatus } from '../../core/models/study.models';
 import { Icon } from '../../shared/components/icon/icon';
 @Component({
   selector: 'lab-lesson',
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, CodeBlock],
   templateUrl: './lesson.html',
   styleUrl: './lesson.scss',
 })

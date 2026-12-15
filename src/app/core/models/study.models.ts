@@ -200,6 +200,7 @@ export interface InterviewQuestion {
   seniorAnswer: string;
   explanation: string;
   code: string;
+  codeLanguage?: string;
   followUps: readonly string[];
   mistakes: readonly string[];
   references: readonly LearningReference[];

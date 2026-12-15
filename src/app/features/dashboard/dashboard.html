@@ -30,35 +30,7 @@
       <div class="terminal-top">
         <span></span><span></span><span></span><small>your-next-interview.ts</small>
       </div>
-      <div class="terminal-code">
-        <div>
-          <span class="line">1</span><span class="purple">const</span> journey =
-          <span class="purple">new</span> <span class="yellow">SeniorFrontend</span>();
-        </div>
-        <div><span class="line">2</span></div>
-        <div>
-          <span class="line">3</span><span class="comment">// Small steps. Real progress.</span>
-        </div>
-        <div>
-          <span class="line">4</span><span class="purple">await</span> journey.<span class="blue"
-            >learn</span
-          >();
-        </div>
-        <div>
-          <span class="line">5</span><span class="purple">await</span> journey.<span class="blue"
-            >practice</span
-          >();
-        </div>
-        <div>
-          <span class="line">6</span><span class="purple">await</span> journey.<span class="blue"
-            >reflect</span
-          >();
-        </div>
-        <div><span class="line">7</span></div>
-        <div>
-          <span class="line">8</span>journey.<span class="blue">showUpWithConfidence</span>();
-        </div>
-      </div>
+      <lab-code-block [code]="journeyCode" language="typescript" label="Preparation workflow" />
       <div class="terminal-bottom">
         <span class="success">●</span> Local-first. No account required.
       </div>
@@ -131,8 +103,7 @@
           @for (item of technology(); track item.category) {
             <div>
               <div class="between">
-                <span>{{ item.category }}</span
-                ><small>{{ item.done }} / {{ item.total }}</small>
+                <span>{{ item.category }}</span><small>{{ item.done }} / {{ item.total }}</small>
               </div>
               <div class="progress-bar">
                 <span [style.width.%]="percent(item.done, item.total)"></span>
@@ -261,8 +232,7 @@
         </div>
         @for (item of difficulty(); track item.difficulty) {
           <div class="between difficulty-row">
-            <span>{{ item.difficulty }}</span
-            ><strong>{{ item.count }}</strong>
+            <span>{{ item.difficulty }}</span><strong>{{ item.count }}</strong>
           </div>
         }
       </section>

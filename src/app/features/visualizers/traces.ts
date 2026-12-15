@@ -44,13 +44,13 @@ export const TRACE_CODE: Readonly<Record<string, string>> = {
   reverse:
     'const result = [...values];\nlet left = 0, right = result.length - 1;\nwhile (left < right) {\n  [result[left], result[right]] = [result[right], result[left]];\n  left++; right--;\n}\nreturn result;',
   binary:
-    'let left = 0, right = values.length - 1;\nwhile (left <= right) {\n  const mid = left + Math.floor((right-left)/2);\n  if (values[mid] === target) return mid;\n  if (values[mid] < target) left = mid + 1;\n  else right = mid - 1;\n}\nreturn -1;',
+    'let left = 0, right = values.length - 1;\nwhile (left <= right) {\n  const mid = left + Math.floor((right - left) / 2);\n  if (values[mid] === target) return mid;\n  if (values[mid] < target) left = mid + 1;\n  else right = mid - 1;\n}\nreturn -1;',
   frequency:
     'const frequencies = new Map();\nfor (const char of text) {\n  frequencies.set(char, (frequencies.get(char) ?? 0) + 1);\n}\nreturn frequencies;',
   sliding:
-    'const seen = new Set();\nlet left = 0, best = 0;\nfor (let right = 0; right < text.length; right++) {\n  while (seen.has(text[right])) seen.delete(text[left++]);\n  seen.add(text[right]);\n  best = Math.max(best, right-left+1);\n}\nreturn best;',
+    'const seen = new Set();\nlet left = 0, best = 0;\nfor (let right = 0; right < text.length; right++) {\n  while (seen.has(text[right])) seen.delete(text[left++]);\n  seen.add(text[right]);\n  best = Math.max(best, right - left + 1);\n}\nreturn best;',
   'two-pointers':
-    'let left = 0, right = values.length-1;\nwhile (left < right) {\n  const sum = values[left] + values[right];\n  if (sum === target) return [left, right];\n  if (sum < target) left++;\n  else right--;\n}\nreturn [];',
+    'let left = 0, right = values.length - 1;\nwhile (left < right) {\n  const sum = values[left] + values[right];\n  if (sum === target) return [left, right];\n  if (sum < target) left++;\n  else right--;\n}\nreturn [];',
   stack:
     'const stack = [];\nfor (const char of text) {\n  if ("([{".includes(char)) stack.push(char);\n  else if (stack.pop() !== matching[char]) return false;\n}\nreturn stack.length === 0;',
   maximum:
