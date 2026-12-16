@@ -146,6 +146,7 @@ export interface CodingChallenge {
   references: readonly LearningReference[];
   variants?: readonly (ChallengeSolution & { title: string })[];
   files?: Readonly<Record<string, string>>;
+  legacyFiles?: Readonly<Record<string, string>>;
   rubric?: readonly string[];
 }
 export interface TestResult {

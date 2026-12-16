@@ -81,6 +81,12 @@
           @if (item.mode === 'guided') {
             <div class="info-box">
               <strong>Guided Angular workspace</strong>
+              @if (item.category === 'angular') {
+                <p>
+                  Starter files include Angular declarations and workspace setup.
+                  Complete the TODOs to implement the exercise.
+                </p>
+              }
               <p>
                 These files require a real Angular project. Local review is self-assessment, not
                 component compilation.

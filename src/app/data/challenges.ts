@@ -1,4 +1,5 @@
 import { CodingChallenge } from '../core/models/study.models';
+import { ANGULAR_STARTERS } from './angular-starters';
 export const CHALLENGES: readonly CodingChallenge[] = [
   {
     id: 'find-duplicate-elements',
@@ -7815,7 +7816,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Define state transitions and accessible UI behavior before adding styling.',
       'Use the acceptance checklist and validate the complete files in Angular.',
     ],
-    starter: '// Build the registration state and validators.\n',
+    legacyStarter: '// Build the registration state and validators.\n',
+    starter: ANGULAR_STARTERS['build-a-registration-form']['app.ts'],
     tests: [],
     basic: {
       code: "// app.ts\nimport { Component, signal } from '@angular/core';\nimport {\n  form,\n  required,\n  email,\n  FormField,\n} from '@angular/forms/signals';\n@Component({\n  selector: 'app-root',\n  imports: [FormField],\n  templateUrl: './app.html',\n})\nexport class App {\n  readonly values = signal({\n    name: '',\n    email: '',\n    password: '',\n  });\n  readonly fields = form(this.values, (p) => {\n    required(p.name);\n    required(p.email);\n    email(p.email);\n    required(p.password);\n  });\n  readonly saved = signal(false);\n  save() {\n    if (this.fields().valid()) this.saved.set(true);\n  }\n}\n\n// app.html\n<form>\n  <label>Name<input [formField]=\"fields.name\" /></label\n  ><label\n    >Email<input\n      type=\"email\"\n      [formField]=\"fields.email\" /></label\n  ><label\n    >Password<input\n      type=\"password\"\n      [formField]=\"fields.password\" /></label\n  ><button\n    type=\"button\"\n    (click)=\"save()\"\n    [disabled]=\"!fields().valid()\"\n  >\n    Register\n  </button>\n  @if (saved()) {\n    <p role=\"status\">Registration validated locally.</p>\n  }\n</form>\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './app';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
@@ -7871,13 +7873,14 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
-    files: {
+    legacyFiles: {
       'app.ts': '// Build the registration state and validators.\n',
       'app.html': '<!-- Add labeled controls and submit feedback. -->',
       'app.config.ts': '// Implement this file using the challenge contract.\n',
       'main.ts': '// Implement this file using the challenge contract.\n',
       'workspace.md': '# Implement the workspace notes.\n',
     },
+    files: ANGULAR_STARTERS['build-a-registration-form'],
     rubric: [
       'Each input has a visible label and correct input type.',
       'Invalid email and empty required fields prevent submit.',
@@ -7931,7 +7934,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Define state transitions and accessible UI behavior before adding styling.',
       'Use the acceptance checklist and validate the complete files in Angular.',
     ],
-    starter: '// Implement a pure matching-password validator.\n',
+    legacyStarter: '// Implement a pure matching-password validator.\n',
+    starter: ANGULAR_STARTERS['password-confirmation-validator']['validator.ts'],
     tests: [],
     basic: {
       code: "// validator.ts\nimport {\n  AbstractControl,\n  ValidationErrors,\n} from '@angular/forms';\nexport function passwordMatch(\n  control: AbstractControl,\n): ValidationErrors | null {\n  return control.get('password')?.value ===\n    control.get('confirm')?.value\n    ? null\n    : { passwordMismatch: true };\n}\n\n// app.ts\nimport { Component } from '@angular/core';\nimport {\n  FormControl,\n  FormGroup,\n  ReactiveFormsModule,\n  Validators,\n} from '@angular/forms';\nimport { passwordMatch } from './validator';\n@Component({\n  selector: 'app-root',\n  imports: [ReactiveFormsModule],\n  template: `<form [formGroup]=\"group\" (ngSubmit)=\"submit()\">\n    <label\n      >Password<input\n        type=\"password\"\n        formControlName=\"password\" /></label\n    ><label\n      >Confirm<input type=\"password\" formControlName=\"confirm\"\n    /></label>\n    @if (\n      group.hasError('passwordMismatch') &&\n      group.controls.confirm.touched\n    ) {\n      <p role=\"alert\">Passwords do not match.</p>\n    }\n    <button [disabled]=\"group.invalid\">Validate</button>\n    @if (saved) {\n      <p role=\"status\">Validated locally.</p>\n    }\n  </form>`,\n})\nexport class App {\n  readonly group = new FormGroup(\n    {\n      password: new FormControl('', {\n        nonNullable: true,\n        validators: [\n          Validators.required,\n          Validators.minLength(8),\n        ],\n      }),\n      confirm: new FormControl('', {\n        nonNullable: true,\n        validators: Validators.required,\n      }),\n    },\n    { validators: passwordMatch },\n  );\n  saved = false;\n  submit(): void {\n    this.saved = this.group.valid;\n  }\n}\n\n// validator.spec.ts\nimport { describe, it, expect } from 'vitest';\nimport { FormControl, FormGroup } from '@angular/forms';\nimport { passwordMatch } from './validator';\ndescribe('passwordMatch', () => {\n  it('validates at group level and recovers after changes', () => {\n    const group = new FormGroup(\n      {\n        password: new FormControl('abcdefgh'),\n        confirm: new FormControl('different'),\n      },\n      { validators: passwordMatch },\n    );\n    expect(group.hasError('passwordMismatch')).toBe(true);\n    group.controls.confirm.setValue('abcdefgh');\n    expect(group.errors).toBeNull();\n  });\n});\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './app';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
@@ -7991,7 +7995,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
-    files: {
+    legacyFiles: {
       'validator.ts': '// Implement a pure matching-password validator.\n',
       'app.ts': '// Implement this file using the challenge contract.\n',
       'validator.spec.ts': '// Implement this file using the challenge contract.\n',
@@ -7999,6 +8003,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'main.ts': '// Implement this file using the challenge contract.\n',
       'workspace.md': '# Implement the workspace notes.\n',
     },
+    files: ANGULAR_STARTERS['password-confirmation-validator'],
     rubric: [
       'Equal values are accepted, differing values return a named error.',
       'The validator does not modify controls or launch side effects.',
@@ -8051,7 +8056,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Define state transitions and accessible UI behavior before adding styling.',
       'Use the acceptance checklist and validate the complete files in Angular.',
     ],
-    starter: '// Add typed request state.\n',
+    legacyStarter: '// Add typed request state.\n',
+    starter: ANGULAR_STARTERS['consume-and-display-api-data']['app.ts'],
     tests: [],
     basic: {
       code: "// app.ts\nimport { Component, signal, inject } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport { firstValueFrom } from 'rxjs';\ntype Item = { id: number; name: string };\n@Component({\n  selector: 'app-root',\n  template:\n    '@if(loading()){<p>Loading…</p>}@else if(error()){<p role=\"alert\">{{error()}}</p>}@else{@for(item of items();track item.id){<p>{{item.name}}</p>}@empty{<p>No items</p>}}',\n})\nexport class App {\n  private http = inject(HttpClient);\n  readonly items = signal<Item[]>([]);\n  readonly loading = signal(false);\n  readonly error = signal('');\n  constructor() {\n    void this.load();\n  }\n  async load() {\n    this.loading.set(true);\n    this.error.set('');\n    try {\n      this.items.set(\n        await firstValueFrom(\n          this.http.get<Item[]>('/api/items'),\n        ),\n      );\n    } catch {\n      this.error.set('Could not load items.');\n    } finally {\n      this.loading.set(false);\n    }\n  }\n}\n\n// app.config.ts\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig = { providers: [provideHttpClient()] };\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './app';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
@@ -8103,12 +8109,13 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
-    files: {
+    legacyFiles: {
       'app.ts': '// Add typed request state.\n',
       'app.config.ts': '// Implement this file using the challenge contract.\n',
       'main.ts': '// Implement this file using the challenge contract.\n',
       'workspace.md': '# Implement the workspace notes.\n',
     },
+    files: ANGULAR_STARTERS['consume-and-display-api-data'],
     rubric: [
       'The request has a typed response and injectable HTTP boundary.',
       'Loading, error and empty states have different UI.',
@@ -8161,7 +8168,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Cancel the previous request when the query changes, even if the next request has not started.',
       'Place the debounce delay inside the stream that switchMap cancels.',
     ],
-    starter: '// Compose the query stream.\n',
+    legacyStarter: '// Compose the query stream.\n',
+    starter: ANGULAR_STARTERS['search-autocomplete']['search.ts'],
     tests: [],
     basic: {
       code: "// search.ts\nimport { Component, inject, signal } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport { toSignal } from '@angular/core/rxjs-interop';\nimport {\n  catchError,\n  distinctUntilChanged,\n  map,\n  of,\n  startWith,\n  Subject,\n  switchMap,\n  timer,\n} from 'rxjs';\ninterface Suggestion {\n  id: string;\n  name: string;\n}\ntype State = {\n  kind: 'idle' | 'loading' | 'ready' | 'error';\n  items: Suggestion[];\n};\n@Component({\n  selector: 'app-root',\n  template: `<label\n      >Search<input (input)=\"change($event)\"\n    /></label>\n    <p role=\"status\">\n      {{ state().kind }} · {{ state().items.length }} results\n    </p>\n    @if (state().kind === 'error') {\n      <p role=\"alert\">\n        Search failed. Change the query to retry.\n      </p>\n    }\n    <ul>\n      @for (item of state().items; track item.id) {\n        <li>\n          <button (click)=\"selected.set(item.name)\">\n            {{ item.name }}\n          </button>\n        </li>\n      }\n    </ul>\n    <p>Selected: {{ selected() }}</p>`,\n})\nexport class App {\n  private readonly http = inject(HttpClient);\n  private readonly queries = new Subject<string>();\n  readonly selected = signal('');\n  readonly state = toSignal(\n    this.queries.pipe(\n      distinctUntilChanged(),\n      switchMap((query) => {\n        if (!query) return of<State>({ kind: 'idle', items: [] });\n\n        return timer(250).pipe(\n          switchMap(() =>\n            this.http.get<Suggestion[]>('/api/suggestions', {\n              params: { q: query },\n            }),\n          ),\n          map((items): State => ({ kind: 'ready', items })),\n          catchError(() => of<State>({ kind: 'error', items: [] })),\n          startWith<State>({ kind: 'loading', items: [] }),\n        );\n      }),\n    ),\n    { initialValue: { kind: 'idle', items: [] } as State },\n  );\n\n  change(event: Event): void {\n    this.queries.next((event.target as HTMLInputElement).value.trim());\n  }\n}\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './search';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
@@ -8213,12 +8221,13 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
-    files: {
+    legacyFiles: {
       'search.ts': '// Compose the query stream.\n',
       'app.config.ts': '// Implement this file using the challenge contract.\n',
       'main.ts': '// Implement this file using the challenge contract.\n',
       'workspace.md': '# Implement the workspace notes.\n',
     },
+    files: ANGULAR_STARTERS['search-autocomplete'],
     rubric: [
       'Typing quickly does not apply a stale query result.',
       'The query is debounced and consecutive duplicates are ignored.',
@@ -8272,7 +8281,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Define state transitions and accessible UI behavior before adding styling.',
       'Use the acceptance checklist and validate the complete files in Angular.',
     ],
-    starter: '// Define rows and derived total.\n',
+    legacyStarter: '// Define rows and derived total.\n',
+    starter: ANGULAR_STARTERS['dynamic-table-with-totals']['cart.ts'],
     tests: [],
     basic: {
       code: '// cart.ts\nimport { Component, computed, signal } from \'@angular/core\';\ninterface Row {\n  id: string;\n  price: number;\n  quantity: number;\n}\n@Component({\n  selector: \'app-root\',\n  templateUrl: \'./table.html\',\n})\nexport class App {\n  readonly rows = signal<Row[]>([]);\n  readonly total = computed(() =>\n    this.rows().reduce(\n      (sum, row) => sum + row.price * row.quantity,\n      0,\n    ),\n  );\n  add(): void {\n    this.rows.update((rows) => [\n      ...rows,\n      { id: crypto.randomUUID(), price: 10, quantity: 1 },\n    ]);\n  }\n  update(id: string, event: Event): void {\n    const quantity = Number(\n      (event.target as HTMLInputElement).value,\n    );\n    if (!Number.isInteger(quantity) || quantity < 0) return;\n    this.rows.update((rows) =>\n      rows.map((row) =>\n        row.id === id ? { ...row, quantity } : row,\n      ),\n    );\n  }\n  remove(id: string): void {\n    this.rows.update((rows) =>\n      rows.filter((row) => row.id !== id),\n    );\n  }\n}\n\n// table.html\n<button (click)="add()">Add $10 item</button>\n<table>\n  <caption>\n    Line items\n  </caption>\n  <thead>\n    <tr>\n      <th>Price</th>\n      <th>Quantity</th>\n      <th>Subtotal</th>\n      <th>Action</th>\n    </tr>\n  </thead>\n  <tbody>\n    @for (row of rows(); track row.id) {\n      <tr>\n        <td>{{ row.price }}</td>\n        <td>\n          <input\n            type="number"\n            min="0"\n            [value]="row.quantity"\n            (change)="update(row.id, $event)"\n            [attr.aria-label]="\'Quantity for \' + row.id"\n          />\n        </td>\n        <td>{{ row.price * row.quantity }}</td>\n        <td>\n          <button (click)="remove(row.id)">Remove</button>\n        </td>\n      </tr>\n    } @empty {\n      <tr>\n        <td colspan="4">No items.</td>\n      </tr>\n    }\n  </tbody>\n  <tfoot>\n    <tr>\n      <td colspan="4">Total: {{ total() }}</td>\n    </tr>\n  </tfoot>\n</table>\n\n// app.config.ts\nimport { ApplicationConfig } from \'@angular/core\';\nimport { provideHttpClient } from \'@angular/common/http\';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from \'@angular/platform-browser\';\nimport { App } from \'./cart\';\nimport { appConfig } from \'./app.config\';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n',
@@ -8328,13 +8338,14 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
-    files: {
+    legacyFiles: {
       'cart.ts': '// Define rows and derived total.\n',
       'table.html': '<!-- Implement the template. -->\n',
       'app.config.ts': '// Implement this file using the challenge contract.\n',
       'main.ts': '// Implement this file using the challenge contract.\n',
       'workspace.md': '# Implement the workspace notes.\n',
     },
+    files: ANGULAR_STARTERS['dynamic-table-with-totals'],
     rubric: [
       'Totals are derived, not copied by effects.',
       'Rows have stable IDs and immutable quantity updates.',
@@ -8388,7 +8399,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Define state transitions and accessible UI behavior before adding styling.',
       'Use the acceptance checklist and validate the complete files in Angular.',
     ],
-    starter: '// Combine finite request Observables.\n',
+    legacyStarter: '// Combine finite request Observables.\n',
+    starter: ANGULAR_STARTERS['parallel-http-requests-with-forkjoin']['load.ts'],
     tests: [],
     basic: {
       code: "// load.ts\nimport { Component, inject, signal } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport { takeUntilDestroyed } from '@angular/core/rxjs-interop';\nimport { forkJoin, finalize } from 'rxjs';\ninterface Profile {\n  id: string;\n  name: string;\n}\n@Component({\n  selector: 'app-root',\n  template: `@if (loading()) {\n      <p role=\"status\">Loading required resources…</p>\n    } @else if (error()) {\n      <p role=\"alert\">{{ error() }}</p>\n    } @else {\n      <p>{{ profile()?.name }}</p>\n      <p>Permissions: {{ permissions().join(', ') }}</p>\n    }`,\n})\nexport class App {\n  private readonly http = inject(HttpClient);\n  readonly loading = signal(true);\n  readonly error = signal('');\n  readonly profile = signal<Profile | null>(null);\n  readonly permissions = signal<string[]>([]);\n  constructor() {\n    forkJoin({\n      profile: this.http.get<Profile>('/api/profile'),\n      permissions: this.http.get<string[]>('/api/permissions'),\n    })\n      .pipe(\n        takeUntilDestroyed(),\n        finalize(() => this.loading.set(false)),\n      )\n      .subscribe({\n        next: ({ profile, permissions }) => {\n          this.profile.set(profile);\n          this.permissions.set(permissions);\n        },\n        error: () =>\n          this.error.set('Could not load required resources.'),\n      });\n  }\n}\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './load';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
@@ -8440,12 +8452,13 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
-    files: {
+    legacyFiles: {
       'load.ts': '// Combine finite request Observables.\n',
       'app.config.ts': '// Implement this file using the challenge contract.\n',
       'main.ts': '// Implement this file using the challenge contract.\n',
       'workspace.md': '# Implement the workspace notes.\n',
     },
+    files: ANGULAR_STARTERS['parallel-http-requests-with-forkjoin'],
     rubric: [
       'Requests run concurrently and the result is keyed or ordered intentionally.',
       'No non-completing Subject is passed to forkJoin.',
@@ -8595,7 +8608,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Define state transitions and accessible UI behavior before adding styling.',
       'Use the acceptance checklist and validate the complete files in Angular.',
     ],
-    starter: '// Implement cart state.\n',
+    legacyStarter: '// Implement cart state.\n',
+    starter: ANGULAR_STARTERS['shopping-cart-with-signals']['cart.ts'],
     tests: [],
     basic: {
       code: "// cart.ts\nimport { Injectable, computed, signal } from '@angular/core';\nexport interface CartItem {\n  id: string;\n  price: number;\n  quantity: number;\n}\n@Injectable({ providedIn: 'root' })\nexport class CartState {\n  private readonly value = signal<CartItem[]>([]);\n  readonly items = this.value.asReadonly();\n  readonly total = computed(() =>\n    this.items().reduce(\n      (sum, item) => sum + item.price * item.quantity,\n      0,\n    ),\n  );\n  add(item: CartItem): void {\n    this.value.update((items) => {\n      const existing = items.find((i) => i.id === item.id);\n      return existing\n        ? items.map((i) =>\n            i.id === item.id\n              ? { ...i, quantity: i.quantity + item.quantity }\n              : i,\n          )\n        : [...items, { ...item }];\n    });\n  }\n  remove(id: string): void {\n    this.value.update((items) =>\n      items.filter((item) => item.id !== id),\n    );\n  }\n}\n\n// app.ts\nimport { Component, inject } from '@angular/core';\nimport { CartState } from './cart';\n@Component({\n  selector: 'app-root',\n  template: `<button\n      (click)=\"cart.add({ id: 'book', price: 20, quantity: 1 })\"\n    >\n      Add book\n    </button>\n    @for (item of cart.items(); track item.id) {\n      <p>\n        {{ item.id }} × {{ item.quantity }}\n        <button (click)=\"cart.remove(item.id)\">Remove</button>\n      </p>\n    }\n    <p>Total: {{ cart.total() }}</p>`,\n})\nexport class App {\n  readonly cart = inject(CartState);\n}\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './app';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
@@ -8651,13 +8665,14 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
-    files: {
+    legacyFiles: {
       'cart.ts': '// Implement cart state.\n',
       'app.ts': '// Implement this file using the challenge contract.\n',
       'app.config.ts': '// Implement this file using the challenge contract.\n',
       'main.ts': '// Implement this file using the challenge contract.\n',
       'workspace.md': '# Implement the workspace notes.\n',
     },
+    files: ANGULAR_STARTERS['shopping-cart-with-signals'],
     rubric: [
       'The writable collection has one owner and consumers read readonly state.',
       'Totals change after additions, quantity updates and removal.',
@@ -8711,7 +8726,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Define state transitions and accessible UI behavior before adding styling.',
       'Use the acceptance checklist and validate the complete files in Angular.',
     ],
-    starter: '// Define a scoped state service.\n',
+    legacyStarter: '// Define a scoped state service.\n',
+    starter: ANGULAR_STARTERS['shared-component-state']['state.ts'],
     tests: [],
     basic: {
       code: "// state.ts\nimport {\n  Component,\n  Injectable,\n  inject,\n  signal,\n} from '@angular/core';\n@Injectable()\nexport class SelectionState {\n  private readonly value = signal<string | null>(null);\n  readonly selected = this.value.asReadonly();\n  select(id: string | null): void {\n    this.value.set(id);\n  }\n}\n@Component({\n  selector: 'item-list',\n  template: `<button (click)=\"state.select('A')\">\n      Select A</button\n    ><button (click)=\"state.select('B')\">Select B</button>`,\n})\nexport class ItemList {\n  readonly state = inject(SelectionState);\n}\n@Component({\n  selector: 'item-details',\n  template: `<p>Selected: {{ state.selected() ?? 'None' }}</p>\n    <button (click)=\"state.select(null)\">Clear</button>`,\n})\nexport class ItemDetails {\n  readonly state = inject(SelectionState);\n}\n@Component({\n  selector: 'app-root',\n  providers: [SelectionState],\n  imports: [ItemList, ItemDetails],\n  template: '<item-list/><item-details/>',\n})\nexport class App {}\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './state';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
@@ -8763,12 +8779,13 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
-    files: {
+    legacyFiles: {
       'state.ts': '// Define a scoped state service.\n',
       'app.config.ts': '// Implement this file using the challenge contract.\n',
       'main.ts': '// Implement this file using the challenge contract.\n',
       'workspace.md': '# Implement the workspace notes.\n',
     },
+    files: ANGULAR_STARTERS['shared-component-state'],
     rubric: [
       'State lifetime is scoped to the owner feature.',
       'Children use readonly selectors and explicit service intents.',
@@ -8822,7 +8839,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Define state transitions and accessible UI behavior before adding styling.',
       'Use the acceptance checklist and validate the complete files in Angular.',
     ],
-    starter: '// Implement a functional interceptor.\n',
+    legacyStarter: '// Implement a functional interceptor.\n',
+    starter: ANGULAR_STARTERS['http-authentication-interceptor']['auth.interceptor.ts'],
     tests: [],
     basic: {
       code: "// auth.interceptor.ts\nimport { Injectable, inject, signal } from '@angular/core';\nimport { HttpInterceptorFn } from '@angular/common/http';\n@Injectable({ providedIn: 'root' })\nexport class AuthState {\n  readonly token = signal<string | null>(null);\n}\nexport const authInterceptor: HttpInterceptorFn = (\n  request,\n  next,\n) => {\n  const token = inject(AuthState).token();\n  const url = new URL(request.url, location.origin);\n  const allowed =\n    url.origin === location.origin &&\n    url.pathname.startsWith('/api/');\n  return next(\n    allowed && token\n      ? request.clone({\n          setHeaders: { Authorization: 'Bearer ' + token },\n        })\n      : request,\n  );\n};\n\n// app.ts\nimport { Component, inject } from '@angular/core';\nimport { AuthState } from './auth.interceptor';\n@Component({\n  selector: 'app-root',\n  template:\n    '<p>The interceptor attaches an in-memory token only to same-origin /api/ requests.</p>',\n})\nexport class App {\n  readonly auth = inject(AuthState);\n}\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport {\n  provideHttpClient,\n  withInterceptors,\n} from '@angular/common/http';\nimport { authInterceptor } from './auth.interceptor';\nexport const appConfig: ApplicationConfig = {\n  providers: [\n    provideHttpClient(withInterceptors([authInterceptor])),\n  ],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './app';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
@@ -8878,13 +8896,14 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
-    files: {
+    legacyFiles: {
       'auth.interceptor.ts': '// Implement a functional interceptor.\n',
       'app.ts': '// Implement this file using the challenge contract.\n',
       'app.config.ts': '// Implement this file using the challenge contract.\n',
       'main.ts': '// Implement this file using the challenge contract.\n',
       'workspace.md': '# Implement the workspace notes.\n',
     },
+    files: ANGULAR_STARTERS['http-authentication-interceptor'],
     rubric: [
       'The token is not sent to arbitrary origins or unrelated resources.',
       'Request cloning preserves HttpClient immutability.',
@@ -8938,7 +8957,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Define state transitions and accessible UI behavior before adding styling.',
       'Use the acceptance checklist and validate the complete files in Angular.',
     ],
-    starter: '// Define page and sort state.\n',
+    legacyStarter: '// Define page and sort state.\n',
+    starter: ANGULAR_STARTERS['pagination-and-sorting']['query.ts'],
     tests: [],
     basic: {
       code: "// query.ts\nimport {\n  Component,\n  computed,\n  inject,\n  signal,\n} from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport {\n  toObservable,\n  toSignal,\n} from '@angular/core/rxjs-interop';\nimport {\n  catchError,\n  map,\n  of,\n  startWith,\n  switchMap,\n} from 'rxjs';\ninterface Item {\n  id: string;\n  name: string;\n}\ninterface Result {\n  items: Item[];\n  error: string;\n  loading: boolean;\n}\n@Component({\n  selector: 'app-root',\n  template: `<label\n      >Sort<select [value]=\"sort()\" (change)=\"setSort($event)\">\n        <option value=\"name:asc\">Name ascending</option>\n        <option value=\"name:desc\">Name descending</option>\n      </select></label\n    ><button\n      (click)=\"page.set(page() - 1)\"\n      [disabled]=\"page() === 0\"\n    >\n      Previous</button\n    ><button\n      (click)=\"page.set(page() + 1)\"\n      [disabled]=\"\n        result().loading || result().items.length < pageSize()\n      \"\n    >\n      Next\n    </button>\n    <p>Page {{ page() + 1 }}</p>\n    @if (result().error) {\n      <p role=\"alert\">{{ result().error }}</p>\n    }\n    @if (result().loading) {\n      <p role=\"status\">Loading…</p>\n    }\n    @for (item of result().items; track item.id) {\n      <p>{{ item.name }}</p>\n    }`,\n})\nexport class App {\n  private readonly http = inject(HttpClient);\n  readonly page = signal(0);\n  readonly pageSize = signal(20);\n  readonly sort = signal('name:asc');\n  readonly query = computed(() => ({\n    page: this.page(),\n    pageSize: this.pageSize(),\n    sort: this.sort(),\n  }));\n  readonly result = toSignal(\n    toObservable(this.query).pipe(\n      switchMap((query) =>\n        this.http\n          .get<Item[]>('/api/items', { params: query })\n          .pipe(\n            map((items) => ({\n              items,\n              error: '',\n              loading: false,\n            })),\n            catchError(() =>\n              of<Result>({\n                items: [],\n                error:\n                  'Load failed. Change page or sort to retry.',\n                loading: false,\n              }),\n            ),\n            startWith<Result>({\n              items: [],\n              error: '',\n              loading: true,\n            }),\n          ),\n      ),\n    ),\n    { initialValue: { items: [], error: '', loading: false } },\n  );\n  setSort(event: Event): void {\n    this.sort.set((event.target as HTMLSelectElement).value);\n    this.page.set(0);\n  }\n}\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './query';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
@@ -8990,12 +9010,13 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
-    files: {
+    legacyFiles: {
       'query.ts': '// Define page and sort state.\n',
       'app.config.ts': '// Implement this file using the challenge contract.\n',
       'main.ts': '// Implement this file using the challenge contract.\n',
       'workspace.md': '# Implement the workspace notes.\n',
     },
+    files: ANGULAR_STARTERS['pagination-and-sorting'],
     rubric: [
       'Changing sort resets the page intentionally.',
       'Concurrent queries cannot overwrite newer results.',
@@ -9049,7 +9070,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Define state transitions and accessible UI behavior before adding styling.',
       'Use the acceptance checklist and validate the complete files in Angular.',
     ],
-    starter: '// Define explicit states and rendering.\n',
+    legacyStarter: '// Define explicit states and rendering.\n',
+    starter: ANGULAR_STARTERS['loading-error-and-empty-states']['state.ts'],
     tests: [],
     basic: {
       code: "// state.ts\nimport {\n  Component,\n  DestroyRef,\n  computed,\n  inject,\n  signal,\n} from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport { takeUntilDestroyed } from '@angular/core/rxjs-interop';\ninterface Item {\n  id: string;\n  name: string;\n}\ntype LoadState =\n  | { kind: 'idle' }\n  | { kind: 'loading' }\n  | { kind: 'error'; message: string }\n  | { kind: 'ready'; data: Item[] };\n@Component({ selector: 'app-root', templateUrl: './view.html' })\nexport class App {\n  private readonly http = inject(HttpClient);\n  private readonly destroy = inject(DestroyRef);\n  readonly state = signal<LoadState>({ kind: 'idle' });\n  readonly readyItems = computed(() => {\n    const state = this.state();\n    return state.kind === 'ready' ? state.data : [];\n  });\n  load(): void {\n    if (this.state().kind === 'loading') return;\n    this.state.set({ kind: 'loading' });\n    this.http\n      .get<Item[]>('/api/items')\n      .pipe(takeUntilDestroyed(this.destroy))\n      .subscribe({\n        next: (data) => this.state.set({ kind: 'ready', data }),\n        error: () =>\n          this.state.set({\n            kind: 'error',\n            message: 'Could not load data.',\n          }),\n      });\n  }\n}\n\n// view.html\n@switch (state().kind) {\n  @case ('idle') {\n    <button type=\"button\" (click)=\"load()\">Load</button>\n  }\n  @case ('loading') {\n    <p role=\"status\">Loading…</p>\n  }\n  @case ('error') {\n    <p role=\"alert\">Could not load data.</p>\n    <button type=\"button\" (click)=\"load()\">Retry</button>\n  }\n  @case ('ready') {\n    @for (item of readyItems(); track item.id) {\n      <p>{{ item.name }}</p>\n    } @empty {\n      <p>No results for this query.</p>\n    }\n  }\n}\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './state';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
@@ -9105,13 +9127,14 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
-    files: {
+    legacyFiles: {
       'state.ts': '// Define explicit states and rendering.\n',
       'view.html': '<!-- Implement the template. -->\n',
       'app.config.ts': '// Implement this file using the challenge contract.\n',
       'main.ts': '// Implement this file using the challenge contract.\n',
       'workspace.md': '# Implement the workspace notes.\n',
     },
+    files: ANGULAR_STARTERS['loading-error-and-empty-states'],
     rubric: [
       'An unrequested resource is not presented as a successful empty result.',
       'Failure does not leave the page blocked and offers a real retry.',
@@ -9165,7 +9188,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Define state transitions and accessible UI behavior before adding styling.',
       'Use the acceptance checklist and validate the complete files in Angular.',
     ],
-    starter: '// Create a pure initials pipe.\n',
+    legacyStarter: '// Create a pure initials pipe.\n',
+    starter: ANGULAR_STARTERS['implement-a-custom-pipe']['initials.pipe.ts'],
     tests: [],
     basic: {
       code: "// initials.pipe.ts\nimport { Pipe, PipeTransform } from '@angular/core';\n@Pipe({ name: 'initials', pure: true })\nexport class InitialsPipe implements PipeTransform {\n  transform(value: string | null | undefined): string {\n    return (value ?? '')\n      .trim()\n      .split(/\\s+/)\n      .filter(Boolean)\n      .map((part) => Array.from(part)[0])\n      .join('')\n      .toUpperCase();\n  }\n}\n\n// app.ts\nimport { Component } from '@angular/core';\nimport { InitialsPipe } from './initials.pipe';\n@Component({\n  selector: 'app-root',\n  imports: [InitialsPipe],\n  template: `<p>{{ 'Ada Lovelace' | initials }}</p>\n    <p>{{ null | initials }}</p>`,\n})\nexport class App {}\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './app';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
@@ -9221,13 +9245,14 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
-    files: {
+    legacyFiles: {
       'initials.pipe.ts': '// Create a pure initials pipe.\n',
       'app.ts': '// Implement this file using the challenge contract.\n',
       'app.config.ts': '// Implement this file using the challenge contract.\n',
       'main.ts': '// Implement this file using the challenge contract.\n',
       'workspace.md': '# Implement the workspace notes.\n',
     },
+    files: ANGULAR_STARTERS['implement-a-custom-pipe'],
     rubric: [
       'Empty and nullable values produce a defined result.',
       'The pipe is pure and has no network or state side effects.',
@@ -9281,7 +9306,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Define state transitions and accessible UI behavior before adding styling.',
       'Use the acceptance checklist and validate the complete files in Angular.',
     ],
-    starter: '// Define the dialog contract and lifecycle.\n',
+    legacyStarter: '// Define the dialog contract and lifecycle.\n',
+    starter: ANGULAR_STARTERS['build-a-reusable-modal']['modal.ts'],
     tests: [],
     basic: {
       code: "// modal.ts\nimport { Component, inject } from '@angular/core';\nimport {\n  MatDialog,\n  MatDialogModule,\n  MatDialogRef,\n  MAT_DIALOG_DATA,\n} from '@angular/material/dialog';\n@Component({\n  selector: 'lab-modal',\n  imports: [MatDialogModule],\n  template: `<h2 mat-dialog-title>{{ title }}</h2>\n    <mat-dialog-content\n      >Confirm that you reviewed the\n      details.</mat-dialog-content\n    ><mat-dialog-actions\n      ><button (click)=\"ref.close(false)\">Cancel</button\n      ><button (click)=\"ref.close(true)\">\n        Confirm\n      </button></mat-dialog-actions\n    >`,\n})\nexport class Modal {\n  readonly title = inject<string>(MAT_DIALOG_DATA);\n  readonly ref = inject(MatDialogRef<Modal, boolean>);\n}\n@Component({\n  selector: 'app-root',\n  template: `<button (click)=\"open()\">Open details</button>\n    <p>{{ message }}</p>`,\n})\nexport class App {\n  private readonly dialog = inject(MatDialog);\n  message = '';\n  open(): void {\n    this.dialog\n      .open(Modal, {\n        data: 'Review details',\n        restoreFocus: true,\n        autoFocus: 'first-tabbable',\n      })\n      .afterClosed()\n      .subscribe((confirmed) => {\n        this.message = confirmed ? 'Confirmed' : 'Cancelled';\n      });\n  }\n}\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './modal';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
@@ -9333,12 +9359,13 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
-    files: {
+    legacyFiles: {
       'modal.ts': '// Define the dialog contract and lifecycle.\n',
       'app.config.ts': '// Implement this file using the challenge contract.\n',
       'main.ts': '// Implement this file using the challenge contract.\n',
       'workspace.md': '# Implement the workspace notes.\n',
     },
+    files: ANGULAR_STARTERS['build-a-reusable-modal'],
     rubric: [
       'Focus enters the dialog and stays inside while open.',
       'Escape and close actions dismiss it and restore focus.',
@@ -9392,7 +9419,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Define state transitions and accessible UI behavior before adding styling.',
       'Use the acceptance checklist and validate the complete files in Angular.',
     ],
-    starter: '// Define active tab and keyboard navigation.\n',
+    legacyStarter: '// Define active tab and keyboard navigation.\n',
+    starter: ANGULAR_STARTERS['build-a-tabs-component']['tabs.ts'],
     tests: [],
     basic: {
       code: "// tabs.ts\nimport { Component, signal } from '@angular/core';\n@Component({\n  selector: 'app-root',\n  template: `<div role=\"tablist\" aria-label=\"Study topics\">\n      @for (tab of tabs; track tab.id; let i = $index) {\n        <button\n          role=\"tab\"\n          [id]=\"'tab-' + tab.id\"\n          [attr.aria-selected]=\"active() === i\"\n          [attr.aria-controls]=\"'panel-' + tab.id\"\n          [tabIndex]=\"active() === i ? 0 : -1\"\n          (click)=\"active.set(i)\"\n          (keydown)=\"key($event, i)\"\n        >\n          {{ tab.label }}\n        </button>\n      }\n    </div>\n    @for (tab of tabs; track tab.id; let i = $index) {\n      <section\n        role=\"tabpanel\"\n        [id]=\"'panel-' + tab.id\"\n        [attr.aria-labelledby]=\"'tab-' + tab.id\"\n        [hidden]=\"active() !== i\"\n        tabindex=\"0\"\n      >\n        <p>{{ tab.content }}</p>\n      </section>\n    }`,\n})\nexport class App {\n  readonly active = signal(0);\n  readonly tabs = [\n    {\n      id: 'js',\n      label: 'JavaScript',\n      content: 'Explain lexical scope.',\n    },\n    {\n      id: 'angular',\n      label: 'Angular',\n      content: 'Explain computed state.',\n    },\n    {\n      id: 'rxjs',\n      label: 'RxJS',\n      content: 'Explain cancellation.',\n    },\n  ];\n  key(event: KeyboardEvent, index: number): void {\n    let next = index;\n    if (event.key === 'ArrowRight')\n      next = (index + 1) % this.tabs.length;\n    else if (event.key === 'ArrowLeft')\n      next = (index + this.tabs.length - 1) % this.tabs.length;\n    else if (event.key === 'Home') next = 0;\n    else if (event.key === 'End') next = this.tabs.length - 1;\n    else return;\n    event.preventDefault();\n    this.active.set(next);\n    (event.currentTarget as HTMLElement).parentElement\n      ?.querySelectorAll<HTMLButtonElement>('[role=tab]')\n      [next]?.focus();\n  }\n}\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './tabs';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
@@ -9444,12 +9472,13 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
-    files: {
+    legacyFiles: {
       'tabs.ts': '// Define active tab and keyboard navigation.\n',
       'app.config.ts': '// Implement this file using the challenge contract.\n',
       'main.ts': '// Implement this file using the challenge contract.\n',
       'workspace.md': '# Implement the workspace notes.\n',
     },
+    files: ANGULAR_STARTERS['build-a-tabs-component'],
     rubric: [
       'Tabs have tablist/tab/tabpanel roles and accessible relationships.',
       'Arrow keys, Home/End and focus behavior follow the chosen tabs pattern.',
@@ -9503,7 +9532,8 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'Define state transitions and accessible UI behavior before adding styling.',
       'Use the acceptance checklist and validate the complete files in Angular.',
     ],
-    starter: '<!-- Implement the accessible control. -->',
+    legacyStarter: '<!-- Implement the accessible control. -->',
+    starter: ANGULAR_STARTERS['build-an-accessible-dropdown']['dropdown.ts'],
     tests: [],
     basic: {
       code: "// dropdown.html\n<label\n  >Role<select [value]=\"selected()\" (change)=\"change($event)\">\n    <option value=\"\">Choose a role</option>\n    @for (option of options(); track option.id) {\n      <option [value]=\"option.id\">{{ option.label }}</option>\n    }\n  </select></label\n>\n\n// dropdown.ts\nimport { Component, input, model } from '@angular/core';\n@Component({\n  selector: 'role-picker',\n  templateUrl: './dropdown.html',\n})\nexport class RolePicker {\n  readonly options =\n    input.required<readonly { id: string; label: string }[]>();\n  readonly selected = model('');\n  change(event: Event): void {\n    this.selected.set(\n      (event.target as HTMLSelectElement).value,\n    );\n  }\n}\n\n// app.ts\nimport { Component, signal } from '@angular/core';\nimport { RolePicker } from './dropdown';\n@Component({\n  selector: 'app-root',\n  imports: [RolePicker],\n  template: `<role-picker\n      [options]=\"roles\"\n      [(selected)]=\"role\"\n    />\n    <p>Selected: {{ role() || 'None' }}</p>`,\n})\nexport class App {\n  readonly role = signal('');\n  readonly roles = [\n    { id: 'reader', label: 'Reader' },\n    { id: 'editor', label: 'Editor' },\n  ];\n}\n\n// app.config.ts\nimport { ApplicationConfig } from '@angular/core';\nimport { provideHttpClient } from '@angular/common/http';\nexport const appConfig: ApplicationConfig = {\n  providers: [provideHttpClient()],\n};\n\n// main.ts\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './app';\nimport { appConfig } from './app.config';\nbootstrapApplication(App, appConfig).catch(console.error);\n\n// workspace.md\nUse an Angular 22 standalone workspace. Put these files together under src/app, adapt the main.ts import path, and use <app-root></app-root> in index.html. Install matching @angular/material and @angular/cdk for the modal. API exercises require the documented /api endpoints or HttpClientTesting mocks; this lab does not provide a backend. Run the Angular workspace build and its tests there; this local guided editor does not compile components.\n",
@@ -9563,7 +9593,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
         'Compare local component state with a feature-scoped service when multiple consumers need the same data.',
       ],
     },
-    files: {
+    legacyFiles: {
       'dropdown.html': '<!-- Implement the accessible control. -->',
       'dropdown.ts': '// Implement this file using the challenge contract.\n',
       'app.ts': '// Implement this file using the challenge contract.\n',
@@ -9571,6 +9601,7 @@ export const CHALLENGES: readonly CodingChallenge[] = [
       'main.ts': '// Implement this file using the challenge contract.\n',
       'workspace.md': '# Implement the workspace notes.\n',
     },
+    files: ANGULAR_STARTERS['build-an-accessible-dropdown'],
     rubric: [
       'The selected value has one canonical owner.',
       'Labels, keyboard behavior and focus are verified.',

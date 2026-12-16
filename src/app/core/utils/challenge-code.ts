@@ -36,6 +36,20 @@ export function starterCode(challenge: CodingChallenge, language: ChallengeLangu
     ? (challenge.starterJavascript ?? challenge.starter)
     : challenge.starter;
 }
+export function guidedDraft(
+  challenge: CodingChallenge,
+  file: string,
+  drafts: Readonly<Record<string, string>>,
+): string {
+  const starter = challenge.files?.[file] ?? '';
+  const saved = drafts[challenge.id + '::' + file];
+  if (saved === undefined) return starter;
+
+  const legacy = challenge.legacyFiles?.[file];
+  const normalize = (text: string): string => text.replace(/\r\n?/g, '\n').trim();
+  return legacy !== undefined && normalize(saved) === normalize(legacy) ? starter : saved;
+}
+
 export function challengeDraft(
   challenge: CodingChallenge,
   language: ChallengeLanguage,

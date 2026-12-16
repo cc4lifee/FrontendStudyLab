@@ -27,6 +27,7 @@ import { CodeBlock } from '../../shared/components/code-block/code-block';
 import {
   ChallengeLanguage,
   challengeDraft,
+  guidedDraft,
   legacyDraftLanguage,
   preferredChallengeLanguage,
   solutionCode,
@@ -112,12 +113,12 @@ export class Playground {
   );
   readonly code = linkedSignal({
     source: this.key,
-    computation: (key) =>
+    computation: () =>
       untracked(() => {
         const challenge = this.challenge();
         if (!challenge) return '';
         return challenge.mode === 'guided'
-          ? (this.study.progress().drafts[key] ?? challenge.files?.[this.file()] ?? '')
+          ? guidedDraft(challenge, this.file(), this.study.progress().drafts)
           : challengeDraft(
               challenge,
               this.language(),
@@ -405,9 +406,7 @@ export class Playground {
         name,
         name === this.file()
           ? this.code()
-          : (this.study.progress().drafts[challenge.id + '::' + name] ??
-            challenge.files?.[name] ??
-            ''),
+          : guidedDraft(challenge, name, this.study.progress().drafts),
       ]),
     );
     const result: ExecutionResult = {
